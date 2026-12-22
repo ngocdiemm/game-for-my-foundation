@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mochi's PhD</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="home">
+<div class="shop"><div class="awn"></div><div class="in">
+ <div class="intro"><h1>Mochi's PhD</h1>
+ <p>Mochi wants a PhD in AI for healthcare. You will learn everything together, from "what is a function" to diffusion models and peer review. 48 lessons, each with practice problems and a game.</p>
+ <button class="b go" id="cont"></button><div class="may bob" id="hero"></div></div>
+ <div class="cake" id="cake"></div>
+</div></div>
+<div class="book"><div class="in"><h2>How to study</h2><p>Start at the bottom layer and climb. In every lesson: read slowly, copy the worked example by hand, solve practice problems until they feel easy, then play the level. You can jump ahead at any time.</p><details class="sym"><summary>Symbols you will meet</summary><div id="sym"></div></details>
+<h2 class="sec">Lab notebook</h2><p>Finish a level to unlock its page: the idea, the formula, a medical use, Python code, something to read and an exercise.</p>
+<div class="nest"><span><b>Artificial intelligence:</b> any method that makes a machine solve tasks that seem to need thinking, including hand-written rules.</span><div><span><b>Machine learning:</b> AI that finds its rules from data.</span><div><span><b>Deep learning:</b> machine learning with neural networks of many layers.</span><div><span><b>Deep generative models:</b> deep learning that models the data itself, so it can create new text, images or molecules.</span></div></div></div></div>
+<div class="cards" id="cards"></div>
+<h2 class="sec">Beyond the game</h2><p>This game builds intuition. A PhD application also needs proof that you can do research. Tick these off as you go.</p><div class="path" id="path"></div>
+<div class="end"><span id="tot"></span><button class="b" id="rst">Reset progress</button></div>
+<h2 class="sec">Back up your progress</h2><p>Stars are saved only in this browser, at this address. To move them to another device or another link, copy your code there and restore it.</p>
+<div class="bak"><label for="bk">Your progress code</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="b go" id="bkc">Show and copy my code</button><button class="b" id="bkr">Restore from this code</button></div><p id="bkm" role="status"></p></div>
+<p class="cap">All patients, scans and scores in the levels are invented for teaching, except the kidney stone data in "The kidney stone puzzle". Nothing here is medical advice.</p></div></div>
+</main>
+<main id="play" hidden><div class="bar"><div class="in"><button id="back">Home</button><h1 id="ttl"></h1><button id="mode"></button><button id="snd"></button></div></div>
+<div class="in lesson" id="lesson" hidden></div><div class="in game"><div class="stage" id="stage"></div><div class="side"><div class="talk"><div id="face"></div><p id="say" aria-live="polite"></p></div><div class="goal" id="goal"></div><div class="ctl" id="ctl"></div></div></div></main>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+<script src="core.js"></script>
+<script src="kit.js"></script>
+<script src="maths-calculus.js"></script>
+<script src="maths-linear-algebra.js"></script>
+<script src="maths-statistics.js"></script>
+<script src="levels-cs-ml.js"></script>
+<script src="levels-clinical-dl.js"></script>
+<script src="levels-gen-research.js"></script>
+<script src="lessons.js"></script>
+<script src="main.js"></script>
+</body></html>
