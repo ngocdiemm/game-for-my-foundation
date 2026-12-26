@@ -1,0 +1,39 @@
+/* The whole look in one place: white, blue and pink pastels.
+   Lessons use these names too (fill="var(--pink)"), so a new palette only needs changes here. */
+:root {
+  color-scheme: light;
+
+  /* text */
+  --ink: #2c4770;
+  --ink-soft: #4d6a96;
+
+  /* pink: class 1, "your" curve */
+  --pink: #e8659a;
+  --pink-mid: #ff9fc3;
+  --pink-soft: #ffc6da;
+  --pink-pale: #ffeaf2;
+
+  /* blue: class 0, target curve */
+  --blue: #448fd8;
+  --blue-mid: #a3d0f5;
+  --blue-soft: #cbe5fb;
+  --blue-pale: #e9f4fe;
+
+  /* small accents, only for highlights in plots and stars */
+  --aqua: #62c3cb;
+  --peach: #ffab7d;
+  --butter: #ffe08f;
+  --star-line: #e8b95c;
+  --wrong: #ef7189;
+  --wrong-pale: #ffe3e8;
+
+  /* surfaces */
+  --paper: #fbfdff;
+  --cream: #fffafc;
+  --line: #c3dcf3;
+  --grid: #e4f0fb;
+  --shadow: 0 6px 0 var(--blue-soft);
+
+  --font-display: 'Baloo 2', Nunito, 'Segoe UI', sans-serif;
+  --font-body: Nunito, 'Segoe UI', system-ui, sans-serif;
+}
