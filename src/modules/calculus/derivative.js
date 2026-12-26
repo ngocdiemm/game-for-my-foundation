@@ -3,7 +3,6 @@ defineLesson({
   label: 'Slope',
   title: 'Zoom in on the slope',
   icon: '<path d="M5 28c12 0 18-8 24-24M8 26 34 10"/>',
-  goal: 'Shrink h, watch the secant become the tangent, and name the exact slope 3 times. At most 1 mistake earns full stars.',
   idea: 'The <b>derivative</b> is the limit of secant slopes as the two points move together. It is the best straight-line description of the curve at one point. All of deep learning rests on this number: it says in which direction to change a weight.',
   medical:
     'A glucose monitor reports the value and its trend arrow. The arrow is a derivative, and it can matter more than the value.',
@@ -24,6 +23,12 @@ slope(lambda x: x**2, 3)     # 6.0`,
     [
       'How steep is a curve?',
       `A line has one slope. A curve has a different slope at every point. The <b>derivative</b> f′(x) is the slope of the curve at the point x. It tells you how fast the output changes when you change the input a little.`,
+      checkQuestion(
+        'What does f′(2) tell you?',
+        'The slope of the curve at x = 2',
+        ['The height of the curve at x = 2', 'The area up to x = 2'],
+        'The height is f(2). The derivative is the steepness.',
+      ),
     ],
     [
       'Limits: getting closer and closer',
@@ -33,6 +38,12 @@ slope(lambda x: x**2, 3)     # 6.0`,
 > Close to 2: x = 2.1 gives 4.1, x = 2.01 gives 4.01, x = 2.001 gives 4.001
 > Algebra agrees: x² − 4 = (x − 2)(x + 2), so the fraction equals x + 2, which approaches 4
 A function is <b>continuous</b> if its limit at each point equals its value there. In simple words: no jumps and no holes.`,
+      checkQuestion(
+        'What does (x² − 9)/(x − 3) approach as x → 3?',
+        '6',
+        ['0', 'It has no limit'],
+        'The fraction equals x + 3, which approaches 6.',
+      ),
     ],
     [
       'From secant to tangent',
@@ -40,6 +51,12 @@ A function is <b>continuous</b> if its limit at each point equals its value ther
 = ( f(x + h) − f(x) ) / h
 Now let h shrink towards 0. The secant turns into the <b>tangent</b>, and its slope becomes the derivative:
 = f′(x) = lim(h→0) ( f(x + h) − f(x) ) / h`,
+      checkQuestion(
+        'What does the secant become when h → 0?',
+        'The tangent',
+        ['The x axis', 'A parabola'],
+        'The two points merge into one.',
+      ),
     ],
     [
       'Do it once by hand',
@@ -49,6 +66,7 @@ Now let h shrink towards 0. The secant turns into the <b>tangent</b>, and its sl
 > Divide by h: 2x + h
 > Let h → 0: f′(x) = 2x
 So at x = 3 the parabola has slope 6. At x = 0 it is flat.`,
+      checkQuestion('f(x) = x². What is the slope at x = 5?', '10', ['25', '5'], 'f′(x) = 2x, so 2·5.'),
     ],
     [
       'How to read a derivative',
@@ -57,10 +75,22 @@ So at x = 3 the parabola has slope 6. At x = 0 it is flat.`,
 - f′(x) = 0: it is flat, maybe at a top or at a bottom.
 Units help. If f is distance in km and x is time in hours, f′ is speed in km per hour. If f is the drug level in mg/L, f′ is mg/L per hour.
 We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny change in x that caused it".`,
+      checkQuestion(
+        'C(t) is the drug level in mg/L and C′(3) = −2. What does it mean?',
+        'At hour 3 the level falls by 2 mg/L per hour',
+        ['The level at hour 3 is −2', 'The level fell by 2 in total'],
+        'A derivative is a rate with units of output per input.',
+      ),
     ],
     [
       'Where no derivative exists',
       `At a sharp corner the left slope and the right slope differ. |x| has a corner at 0. ReLU, the most common activation function in deep learning, also has one. In practice software just picks a value there, usually 0.`,
+      checkQuestion(
+        'Why has |x| no derivative at 0?',
+        'The left slope is −1 and the right slope is 1',
+        ['It is not defined at 0', 'It has a jump at 0'],
+        'The graph has a corner, so no single tangent fits.',
+      ),
     ],
   ],
   problems: [
@@ -71,25 +101,6 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
         2 * x,
         `f′(${fmt(x)}) = 2·(${fmt(x)}) = ${fmt(2 * x)}.`,
         [x * x, x],
-      );
-    },
-    () => {
-      const a = randInt(2, 7);
-      return numberProblem(
-        `What is lim(x→${a}) (x² − ${a * a}) / (x − ${a})?`,
-        2 * a,
-        `x² − ${a * a} = (x − ${a})(x + ${a}). The fraction is x + ${a}, which approaches ${2 * a}.`,
-        [0, a, a * a],
-      );
-    },
-    () => {
-      const x = randInt(1, 4),
-        h = pick([1, 0.5, 0.1]);
-      return numberProblem(
-        `f(x) = x². What is the slope of the secant between x = ${x} and x = ${fmt(x + h)}?`,
-        2 * x + h,
-        `(${fmt((x + h) ** 2)} − ${x * x}) / ${h} = ${fmt(2 * x + h)}. The exact derivative is ${2 * x}, and a smaller h gets closer to it.`,
-        [2 * x, (x + h) ** 2 - x * x === 2 * x + h ? x : (x + h) ** 2 - x * x],
       );
     },
     () => {
@@ -105,81 +116,24 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
         `The sign of the derivative gives the direction. It says nothing about the height f(5).`,
       );
     },
+    () => {
+      const x = randInt(1, 4),
+        h = pick([1, 0.5, 0.1]);
+      return numberProblem(
+        `f(x) = x². What is the slope of the secant between x = ${x} and x = ${fmt(x + h)}?`,
+        2 * x + h,
+        `(${fmt((x + h) ** 2)} − ${x * x}) / ${h} = ${fmt(2 * x + h)}. The exact derivative is ${2 * x}, and a smaller h gets closer to it.`,
+        [2 * x, (x + h) ** 2 - x * x === 2 * x + h ? x : (x + h) ** 2 - x * x],
+      );
+    },
+    () => {
+      const a = randInt(2, 7);
+      return numberProblem(
+        `What is lim(x→${a}) (x² − ${a * a}) / (x − ${a})?`,
+        2 * a,
+        `x² − ${a * a} = (x − ${a})(x + ${a}). The fraction is x + ${a}, which approaches ${2 * a}.`,
+        [0, a, a * a],
+      );
+    },
   ],
-  run(c) {
-    const Q = shuffle([
-      [(x) => (x * x) / 2, (x) => x, 'f(x) = x²/2', pick([1, 2, 3])],
-      [(x) => x * x - 3, (x) => 2 * x, 'f(x) = x² − 3', pick([-1, 1])],
-      [(x) => x ** 3 / 4, (x) => 0.75 * x * x, 'f(x) = x³/4', 2],
-      [(x) => 4 - (x * x) / 2, (x) => -x, 'f(x) = 4 − x²/2', pick([1, 2])],
-    ]).slice(0, 3);
-    let k = 0,
-      h = 1.5,
-      miss = 0,
-      lk = 0;
-    const p = createPlane(c, 5, 'Yellow line: secant through two points. The slope is rise divided by run.'),
-      s1 = c.stat('Round'),
-      s2 = c.stat('h'),
-      s3 = c.stat('Secant slope');
-    const set = c.slider(
-      'Distance h',
-      0.01,
-      1.5,
-      0.01,
-      h,
-      (v) => {
-        h = v;
-        dr();
-      },
-      (v) => fmt(v),
-    );
-    const dr = () => {
-      const [f, d, t, x] = Q[k],
-        m = (f(x + h) - f(x)) / h;
-      p.draw(
-        p.curve(f, 'var(--pink)') +
-          p.curve((u) => f(x) + m * (u - x), 'var(--peach)') +
-          dot(p.sx(x), p.sy(f(x)), 7, 'var(--ink)') +
-          dot(p.sx(x + h), p.sy(f(x + h)), 6, 'var(--blue)') +
-          `<text x="20" y="28">${t}, point x = ${fmt(x)}</text>`,
-      );
-      s1(k + 1 + '/3');
-      s2(fmt(h));
-      s3(fmt(m, 3));
-      const v = d(x),
-        o = [...new Set([v, -v, v + 1, v + 0.5, f(x)].map((a) => fmt(a)))].slice(0, 4);
-      c.ask(
-        `What is the exact derivative at x = ${fmt(x)}?`,
-        shuffle(o).map((a) => [a, a]),
-        (a) => {
-          if (lk) return;
-          if (h > 0.1)
-            return c.say('Shrink h to 0.1 or less first, and watch where the slope is heading.', 'think');
-          if (a !== fmt(v)) {
-            miss++;
-            return c.no(
-              'Look at the secant slope while h goes to 0. Which round number does it approach?',
-              'think',
-            );
-          }
-          if (k === 2)
-            return c.win(
-              miss <= 1 ? 2 : 1,
-              'Three limits found by eye. The rules in the next lesson make this quick.',
-            );
-          lk = 1;
-          playSound('good');
-          c.say('Exactly. The tangent has slope ' + fmt(v) + '.');
-          c.after(1100, () => {
-            k++;
-            lk = 0;
-            h = 1.5;
-            set(1.5);
-          });
-        },
-      );
-    };
-    c.say('Two points define a line. Move the blue point towards the dark one by shrinking h.');
-    dr();
-  },
 });

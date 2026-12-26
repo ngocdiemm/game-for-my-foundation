@@ -3,7 +3,6 @@ defineLesson({
   label: 'Search',
   title: 'Find the record',
   icon: '<circle cx="16" cy="14" r="9"/><path d="M23 21l9 9"/>',
-  goal: 'Find the patient among 600 sorted records. 10 drawers or fewer earns full stars, 13 is the limit.',
   idea: '<b>Binary search</b> halves the search range at every step, so 600 sorted records need at most 10 checks. Linear search may need all 600. We write this growth as <b>O(log n)</b> against <b>O(n)</b>. Double the data and binary search needs just one more step. In this level the record always hides in the larger half, so luck cannot help you. That is what "worst case" means.',
   medical:
     'Hospital databases hold millions of rows. Indexes keep them sorted in tree structures, so a patient lookup takes milliseconds instead of a full scan.',
@@ -32,15 +31,28 @@ defineLesson({
     [
       'What is an algorithm?',
       `An <b>algorithm</b> is an exact recipe: a finite list of steps that turns an input into an output. A computer follows it blindly, so every step must be clear. A <b>data structure</b> is a way to store data so that some steps become fast.`,
+      checkQuestion(
+        'What must an algorithm be?',
+        'A finite list of clear steps',
+        ['A computer program in Python', 'A formula'],
+        'You could follow it by hand too.',
+      ),
     ],
     [
       'Arrays and indexes',
       `An <b>array</b> (a list in Python) stores items side by side. Every place has a number, its <b>index</b>, starting at 0. Jumping to index 500 takes the same time as jumping to index 0.
 > a = [3, 8, 15, 21]: a[0] is 3, a[3] is 21, and the length is 4`,
+      checkQuestion('a = [4, 9, 2, 7]. What is a[2]?', '2', ['9', '7'], 'Indexes start at 0.'),
     ],
     [
       'Linear search',
       `To find a value in an unsorted list you must check items one by one. In the worst case you check all n. For 1,000,000 records that is 1,000,000 checks.`,
+      checkQuestion(
+        'A list has 5,000 unsorted items. What is the worst case for linear search?',
+        '5,000 checks',
+        ['12 checks', '2,500 checks'],
+        'The item may be last, or missing.',
+      ),
     ],
     [
       'Binary search',
@@ -49,6 +61,12 @@ defineLesson({
 > Middle is 21 at index 3. Found with 1 check
 > Find 42: middle 21 is too small, keep [30, 42, 50]. Middle 42. Found with 2 checks
 n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks are enough.`,
+      checkQuestion(
+        'What does binary search need?',
+        'A sorted list',
+        ['A list of numbers only', 'A list with a power of 2 items'],
+        'Without order, the middle tells you nothing about the halves.',
+      ),
     ],
     [
       'Big-O: how does work grow?',
@@ -59,6 +77,12 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
 - O(n log n): good sorting algorithms
 - O(n²): a loop inside a loop, like comparing all pairs
 - O(2ⁿ): trying every subset, hopeless beyond n ≈ 40`,
+      checkQuestion(
+        'What is O(5n² + 100n)?',
+        'O(n²)',
+        ['O(n)', 'O(5n²)'],
+        'Keep the fastest growing term and drop the constant.',
+      ),
     ],
     [
       'Count loops to find Big-O',
@@ -66,9 +90,22 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
 > for i in range(n): for j in range(n): work → O(n²)
 > two loops one after the other → O(n + n) = O(n)
 <b>Space</b> matters too. An attention matrix for n words needs n² numbers of memory, which is why long texts are expensive.`,
+      checkQuestion(
+        'A loop over n patients runs inside a loop over n patients. What is the Big-O?',
+        'O(n²)',
+        ['O(2n)', 'O(n)'],
+        'n rounds with n steps each.',
+      ),
     ],
   ],
   problems: [
+    () =>
+      textProblem(
+        'When does binary search fail?',
+        'When the list is not sorted',
+        ['When the list is very long', 'When the target is the first item', 'When all numbers are even'],
+        'Throwing away half is only safe if the order tells you which half.',
+      ),
     () => {
       const n = pick([100, 500, 1000, 5000, 100000]);
       return numberProblem(
@@ -102,93 +139,5 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         [k, 2 * k, k ** 3],
       );
     },
-    () =>
-      textProblem(
-        'When does binary search fail?',
-        'When the list is not sorted',
-        ['When the list is very long', 'When the target is the first item', 'When all numbers are even'],
-        'Throwing away half is only safe if the order tells you which half.',
-      ),
   ],
-  run(c) {
-    let lo = 1,
-      hi = 600,
-      g = 100,
-      n = 0;
-    const p = c.stage.appendChild(createEl('div')),
-      s1 = c.stat('Drawers opened'),
-      s2 = c.stat('Records still possible');
-    let op = [];
-    const dr = () => {
-      const x = (v) => 12 + (376 * (v - 1)) / 599;
-      p.innerHTML = `<svg viewBox="0 0 400 270"><rect x="6" y="40" width="388" height="150" rx="14" fill="var(--peach)"/><rect x="12" y="48" width="376" height="134" rx="8" fill="var(--butter)"/>${Array.from(
-        {
-          length: 60,
-        },
-        (_, i) =>
-          `<rect x="${13 + i * 6.26}" y="${56 + ((i * 7) % 5) * 4}" width="5" height="${126 - ((i * 7) % 5) * 4}" rx="1.5" fill="${['var(--pink-mid)', 'var(--blue)', 'var(--cream)', 'var(--blue)'][i % 4]}"/>`,
-      ).join(
-        '',
-      )}<rect x="12" y="48" width="${Math.max(0, x(lo) - 12)}" height="134" fill="var(--ink)" opacity=".72"/><rect x="${x(hi)}" y="48" width="${Math.max(0, 388 - x(hi))}" height="134" fill="var(--ink)" opacity=".72"/>${op.map((v, i) => `<path d="M${x(v)} 48v134" stroke="var(--butter)" stroke-width="2"/>`).join('')}<path d="M${x(g)} 44l-9-16h18Z" fill="var(--pink)"/><path d="M${x(g)} 44v142" stroke="var(--pink)" stroke-width="3"/><text x="${clamp(x(g), 44, 356)}" y="22" text-anchor="middle">Record ${g}</text><text x="12" y="212">1</text><text x="388" y="212" text-anchor="end">600</text><text x="200" y="244" text-anchor="middle" style="font-size:16px">Possible range: ${lo} to ${hi}</text></svg>`;
-      s1(n);
-      s2(hi - lo + 1);
-    };
-    const set = c.slider('Drawer to open', 1, 600, 1, g, (v) => {
-      g = v;
-      dr();
-    });
-    c.btn(
-      'Open drawer',
-      () => {
-        if (g < lo || g > hi)
-          return c.no('That drawer is already ruled out. Stay inside the bright range.', 'think');
-        n++;
-        op.push(g);
-        const a = g - lo,
-          b = hi - g;
-        if (!a && !b) {
-          lo = hi = g;
-          dr();
-          return c.win(
-            n <= 10 ? 2 : 1,
-            `Found record ${g} after ${n} drawers. Linear search could have needed 600.`,
-          );
-        }
-        if (a > b) {
-          hi = g - 1;
-          c.say('The patient comes before this record. ' + a + ' records are left.');
-        } else {
-          lo = g + 1;
-          c.say('The patient comes after this record. ' + b + ' records are left.');
-        }
-        playSound('tap');
-        dr();
-        if (n >= 13) {
-          c.no(
-            'That was drawer 13, so the ward lost patience. A new search starts. Which drawer removes the most records, whatever the answer is?',
-          );
-          lo = 1;
-          hi = 600;
-          n = 0;
-          op = [];
-          dr();
-        }
-      },
-      1,
-    );
-    c.btn('−1', () => set(Math.max(1, g - 1)));
-    c.btn('+1', () => set(Math.min(600, g + 1)));
-    c.btn('Start over', () => {
-      lo = 1;
-      hi = 600;
-      n = 0;
-      op = [];
-      dr();
-    });
-    c.say(
-      'The records are sorted by ID. Each drawer you open tells you whether the patient comes before or after it. Which drawer should you open first?',
-      'think',
-    );
-    dr();
-  },
 });

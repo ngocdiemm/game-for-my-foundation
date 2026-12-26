@@ -1,4 +1,4 @@
-/* Small maths helpers shared by lessons and levels. */
+/* Small maths helpers shared by lessons. */
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const sigmoid = (z) => 1 / (1 + Math.exp(-z));
 
@@ -27,6 +27,5 @@ const normalCdf = (z) => {
 const searchSteps = (n) => Math.ceil(Math.log2(n + 1));
 
 /* Polynomials are arrays of coefficients, highest power first. */
-const polyValue = (coefficients, x) => coefficients.reduce((sum, k) => sum * x + k, 0);
 const polyDerivative = (coefficients) =>
   coefficients.slice(0, -1).map((k, i) => k * (coefficients.length - 1 - i));

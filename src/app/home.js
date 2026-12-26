@@ -11,40 +11,39 @@ const progressBar = (lessons) => {
 const houseButton = (lesson) => {
   const stars = progress.stars(lesson.id);
   const isNext = lesson.index === nextLessonIndex();
-  return `<button class="home-lesson${isNext ? ' now' : ''}" data-lesson="${lesson.index}" aria-label="Lesson ${lesson.index + 1}: ${lesson.title}, ${stars} of 3 stars">
+  return `<button class="home-lesson${isNext ? ' now' : ''}" data-lesson="${lesson.index}" aria-label="Lesson ${lesson.code}: ${lesson.title}, ${stars} of 3 stars">
     ${mushroomHouse(lesson.index, lesson.icon)}
-    <span class="home-lesson-name">${lesson.index + 1}. ${lesson.label}</span><span class="stars">${starRow(stars)}</span></button>`;
+    <span class="home-lesson-name">${lesson.code} ${lesson.label}</span><span class="stars">${starRow(stars)}</span></button>`;
 };
 
 const chapterHtml = (chapter) => {
   const lessons = lessonsOf(chapter);
-  const houses = `<div class="houses${chapter.title ? '' : ' module-houses'}">${lessons.map(houseButton).join('')}</div>`;
-  if (!chapter.title) return houses;
+  const houses = `<div class="houses">${lessons.map(houseButton).join('')}</div>`;
   return `<section class="chapter chapter-${chapter.id}${chapter.featured ? ' featured' : ''}">
     ${chapter.featured ? featuredScene(chapter.featured) : ''}
-    <div class="chapter-body"><h3>${chapter.title}</h3><p>${chapter.blurb}</p>${houses}</div></section>`;
+    <div class="chapter-body"><h3>${chapter.number} ${chapter.title}</h3><p>${chapter.blurb}</p>${houses}${examCard(chapter)}</div></section>`;
 };
 
 const moduleHtml = (module) => {
-  const hasChapters = module.chapters.length > 1;
   const chapter = homeTabs.openChapter(module);
   return `<section class="module"><div class="in">
     <header class="module-head">
       <div class="module-guide bob">${villager(module.guide)}</div>
-      <div class="module-title"><h2>${module.title}</h2><p class="bubble">${module.greeting}</p>${progressBar(lessonsOf(module))}</div>
+      <div class="module-title"><h2>${module.number}. ${module.title}</h2><p class="bubble">${module.greeting}</p>${progressBar(lessonsOf(module))}</div>
       <div class="module-scene">${moduleScene(MODULES.indexOf(module))}</div>
     </header>
-    ${hasChapters ? chapterTabsHtml(module) : ''}
-    <div${hasChapters ? ` id="chapter-panel" role="tabpanel" aria-labelledby="tab-chapter-${chapter.id}"` : ''}>${chapterHtml(chapter)}</div>
+    ${chapterTabsHtml(module)}
+    <div id="chapter-panel" role="tabpanel" aria-labelledby="tab-chapter-${chapter.id}">${chapterHtml(chapter)}</div>
+    ${examCard(module)}
   </div></section>`;
 };
 
-/** Formula, code, reading and exercise: used in the notebook and after a level. */
+/** Formula, code, reading and exercise: used in the notebook and after a quiz. */
 const lessonExtras = (lesson) => `<p class="f">${lesson.formula}</p><pre>${lesson.code}</pre>
   <p><b>Read:</b> <a href="${lesson.reading[1]}">${lesson.reading[0]}</a></p><p><b>Exercise:</b> ${lesson.exercise}</p>`;
 
 const notebookCard = (lesson) => {
-  const name = `${lesson.index + 1}. ${lesson.title}`;
+  const name = `${lesson.code} ${lesson.title}`;
   if (!progress.stars(lesson.id)) {
     return `<button class="lock" data-lesson="${lesson.index}">${name}<span>Learn</span></button>`;
   }
@@ -70,12 +69,14 @@ const renderHome = () => {
   const done = countDone(LESSONS);
   const stars = LESSONS.reduce((sum, lesson) => sum + progress.stars(lesson.id), 0);
   $('#continue').textContent =
-    next < 0 ? 'Play again from lesson 1' : `${done ? 'Continue' : 'Start'}: ${LESSONS[next].title}`;
+    next < 0
+      ? 'Play again from the start'
+      : `${done ? 'Continue' : 'Start'}: ${LESSONS[next].code} ${LESSONS[next].title}`;
   if (!homeTabs.active) homeTabs.showLesson(LESSONS[Math.max(0, next)]);
   renderHomeTabs();
   $('#notebook').innerHTML = MODULES.map(
     (module) =>
-      `<h3>${module.title}</h3><div class="cards">${lessonsOf(module).map(notebookCard).join('')}</div>`,
+      `<h3>${module.number}. ${module.title}</h3><div class="cards">${lessonsOf(module).map(notebookCard).join('')}</div>`,
   ).join('');
   for (const { id } of RESEARCH_PATH) $(`#path-${id}`).checked = progress.isChecked(id);
   $('#total').textContent =
@@ -108,10 +109,15 @@ const initHome = () => {
   };
   $('#home').addEventListener('click', (event) => {
     const lessonButton = event.target.closest('[data-lesson]');
+    const examButton = event.target.closest('[data-exam]');
     const tab = event.target.closest('[role="tab"]');
     if (lessonButton) {
       playSound('tap');
       goTo(Number(lessonButton.dataset.lesson), lessonButton.dataset.view);
+    }
+    if (examButton) {
+      playSound('tap');
+      goToExam(examButton.dataset.exam);
     }
     if (tab) {
       playSound('tap');

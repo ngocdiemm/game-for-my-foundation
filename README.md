@@ -1,15 +1,22 @@
 # Mochi's PhD
 
-Game học toán và AI trong một ngôi làng nấm màu pastel. 54 bài, mỗi bài có bài giảng, bài tập và một màn chơi. Nội dung game bằng tiếng Anh.
+Game học toán và AI trong một ngôi làng nấm màu pastel. 112 bài trong 22 chương. Mỗi bài gồm các thẻ đọc ngắn, câu hỏi trắc nghiệm sau từng phần, bộ bài tập và một quiz 10 câu. Nội dung game bằng tiếng Anh.
 
-| Module | Nội dung |
+| Module | Chương |
 | --- | --- |
-| 1. Linear Algebra | 8 bài, từ vector đến eigenvector |
-| 2. Calculus | 8 bài, từ hàm số đến tích phân |
-| 3. Probability and Statistics | 8 bài, từ biến cố đến p-value |
-| 4. AI / ML / DL | Algorithms, Machine Learning, Clinical Evaluation, Deep Learning, PhD Research (22 bài) |
-| → Diffusion Models | VAE, Diffusion, Score, Guidance |
-| → World Models (JEPA) | World model, JEPA, Collapse, Planning |
+| 1. Linear Algebra (21 bài) | Vectors and Matrices, Linear Systems, Vector Spaces, Orthogonality, Eigenvalues and SVD |
+| 2. Calculus (20 bài) | Functions and Limits, Derivatives, Using Derivatives, Integrals and Series, Several Variables |
+| 3. Probability and Statistics (21 bài) | Probability, Random Variables, Random Processes, Estimation, Testing |
+| 4. AI / ML / DL (50 bài) | Algorithms, Machine Learning, Clinical Evaluation, Deep Learning, PhD Research, Diffusion Models, World Models (JEPA) |
+
+## Cách học
+
+Đi theo số: module 1 → 2 → 3 → 4. Mỗi bài có mã riêng (2.3.1 là bài 1 của chương 3 trong module 2) và ghi rõ cần học bài nào trước.
+
+1. Đọc từng thẻ, trả lời câu hỏi ngay bên dưới. Game nhớ thẻ đang đọc dở.
+2. Làm bộ bài tập từ dễ đến khó. Số trong đề đổi mỗi lần làm lại.
+3. Làm quiz 10 câu: đúng 5 câu được 1 sao, 7 câu được 2 sao, 9 câu được 3 sao.
+4. Cuối chương có bài kiểm tra 10 câu, cuối module có bài thi 20 câu. Đạt từ 80%.
 
 ## Chơi trên máy tính
 
@@ -22,18 +29,19 @@ index.html              khung trang và danh sách script
 assets/fonts/           phông chữ
 styles/
   theme.css             toàn bộ màu sắc: đổi theme ở đây
-  base.css  home.css  play.css  levels.css
+  base.css  home.css  play.css
 src/
   core/                 hàm nền: random, math, format, dom, progress (lưu sao), audio, registry
   art/                  hình vẽ SVG: villagers (nhân vật), scenery (nhà nấm, cây, hoa), scenes (tranh lớn)
-  kit/                  đồ nghề cho bài học: markup, problems, plots, level-types
+  kit/                  đồ nghề cho bài học: markup, problems, figures (hình minh họa)
   modules/              nội dung, mỗi bài một file
-    curriculum.js       thứ tự module, chương và bài
+    curriculum.js       thứ tự module, chương và bài (mã bài 2.3.1 tự sinh từ đây)
+    prerequisites.js    mỗi bài cần học bài nào trước
     linear-algebra/  calculus/  probability-statistics/
     ai/
       algorithms/  machine-learning/  evaluation/  deep-learning/  research/
       diffusion-models/  world-models/
-  app/                  các màn hình: home, home-tabs, lesson-view, level-view, results-dialog, router, backup, main
+  app/                  các màn hình: home, home-tabs, lesson-view, quiz-view, exam-view, results-dialog, router, backup, main
 ```
 
 Code dùng script thường, không dùng ES modules, vì trình duyệt chặn ES modules khi mở file trực tiếp từ ổ đĩa. Vì vậy thứ tự thẻ `<script>` trong `index.html` là quan trọng.
@@ -41,7 +49,7 @@ Code dùng script thường, không dùng ES modules, vì trình duyệt chặn 
 ### Thêm một bài mới
 
 1. Tạo `src/modules/<module>/<id>.js` và gọi `defineLesson({ ... })`. Các trường được mô tả trong `src/core/registry.js`.
-2. Thêm `id` vào đúng chương trong `src/modules/curriculum.js`.
+2. Thêm `id` vào đúng chương trong `src/modules/curriculum.js`, và ghi bài cần học trước trong `src/modules/prerequisites.js`.
 3. Thêm một thẻ `<script>` vào `index.html`, trước `curriculum.js`.
 
 Không đổi `id` của bài đã có: số sao được lưu theo `id`.

@@ -3,7 +3,6 @@ defineLesson({
   label: 'Functions',
   title: 'Shape a function',
   icon: '<path d="M6 4v25h28M8 8c4 22 18 22 22 0"/>',
-  goal: 'Cover 3 target curves with your own. At most 1 wrong check earns full stars.',
   idea: 'A <b>function</b> gives one output for every input. Its <b>parameters</b> (here a, h and k) control its shape. In machine learning the model is a function with many parameters, and training moves them until the curve fits the data. You just did this by hand.',
   medical: 'A dose-response curve is a function: the dose goes in, the expected effect comes out.',
   formula: 'y = a·f(x − h) + k',
@@ -28,10 +27,17 @@ y = f(x, a=0.5, h=1, k=-2)`,
 > Replace every x by 3: f(3) = 2·3 + 1 = 7
 > Replace every x by −2: f(−2) = 2·(−2) + 1 = −3
 The same input always gives the same output. Two different inputs may share an output: for f(x) = x², both 3 and −3 give 9.`,
+      checkQuestion('f(x) = 3x − 2. What is f(4)?', '10', ['12', '5'], '3·4 − 2 = 10.'),
     ],
     [
       'The graph',
       `Put x on the horizontal axis and y on the vertical axis. For every x, draw a point at height f(x). All points together form the graph. If you can read a graph, you can read most figures in a research paper.`,
+      checkQuestion(
+        'On a graph, what is the height of the curve above x = 2?',
+        'f(2)',
+        ['2', 'f′(2)'],
+        'The graph shows the output as height.',
+      ),
     ],
     [
       'Straight lines',
@@ -42,11 +48,18 @@ The same input always gives the same output. Two different inputs may share an o
 > m = change in y / change in x = (11 − 5) / (3 − 1) = 3
 > Use the point (1, 5): 5 = 3·1 + b, so b = 2
 > The line is y = 3x + 2`,
+      checkQuestion(
+        'What is the slope of y = −2x + 7?',
+        '−2',
+        ['7', '2'],
+        'The slope is the number in front of x.',
+      ),
     ],
     [
       'Powers and polynomials',
       `xⁿ means x multiplied by itself n times. x² = x·x is a parabola, a U shape. A polynomial adds several powers, like 2x³ − x + 4. Rules you need all the time:
 = xᵃ · xᵇ = xᵃ⁺ᵇ     (xᵃ)ᵇ = xᵃᵇ     x⁻ⁿ = 1/xⁿ     x^(1/2) = √x     x⁰ = 1`,
+      checkQuestion('What is x³ · x²?', 'x⁵', ['x⁶', '2x⁵'], 'Same base: add the powers.'),
     ],
     [
       'Move and stretch a graph',
@@ -54,12 +67,24 @@ The same input always gives the same output. Two different inputs may share an o
 - <b>k</b> moves the graph up.
 - <b>h</b> moves it to the right. The minus sign surprises everyone: (x − 2) moves it 2 to the right.
 - <b>a</b> stretches it vertically. A negative a flips it upside down.`,
+      checkQuestion(
+        'How does y = (x + 3)² differ from y = x²?',
+        'It is moved 3 to the left',
+        ['It is moved 3 to the right', 'It is moved 3 up'],
+        'The bottom is where x + 3 = 0, so at x = −3.',
+      ),
     ],
     [
       'Put functions inside functions',
       `g(f(x)) means: first apply f, then give the result to g. This is <b>composition</b>. A neural network is a long composition of simple functions, so this small idea carries the whole of deep learning.
 > f(x) = x + 1 and g(x) = x²
 > g(f(2)) = g(3) = 9, but f(g(2)) = f(4) = 5. The order matters.`,
+      checkQuestion(
+        'f(x) = 2x, g(x) = x + 1. What is g(f(3))?',
+        '7',
+        ['8', '6'],
+        'First f(3) = 6, then g(6) = 7.',
+      ),
     ],
     [
       'The sum sign Σ',
@@ -67,6 +92,7 @@ The same input always gives the same output. Two different inputs may share an o
 = Σ xᵢ (i from 1 to 3) = x₁ + x₂ + x₃
 > For x = (4, 1, 7): Σ xᵢ = 12, and Σ xᵢ² = 16 + 1 + 49 = 66
 The mean of n numbers is (1/n)·Σ xᵢ.`,
+      checkQuestion('x = (2, 3, 5). What is Σ xᵢ?', '10', ['30', '38'], 'Σ means add: 2 + 3 + 5.'),
     ],
   ],
   problems: [
@@ -94,6 +120,15 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
       );
     },
     () => {
+      const v = [randInt(1, 6), randInt(1, 6), randInt(1, 6)];
+      return numberProblem(
+        `x = (${v.join(', ')}). What is Σ xᵢ²?`,
+        v.reduce((s, a) => s + a * a, 0),
+        `Square first, then add: ${v.map((a) => a * a).join(' + ')} = ${v.reduce((s, a) => s + a * a, 0)}.`,
+        [v.reduce((s, a) => s + a, 0) ** 2, v.reduce((s, a) => s + a, 0)],
+      );
+    },
+    () => {
       const a = randInt(1, 4),
         b = randInt(1, 4),
         x = randInt(1, 3);
@@ -114,57 +149,5 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
         `The square is smallest (zero) when x = ${fmt(h)}. Then y = ${fmt(k)}.`,
       );
     },
-    () => {
-      const v = [randInt(1, 6), randInt(1, 6), randInt(1, 6)];
-      return numberProblem(
-        `x = (${v.join(', ')}). What is Σ xᵢ²?`,
-        v.reduce((s, a) => s + a * a, 0),
-        `Square first, then add: ${v.map((a) => a * a).join(' + ')} = ${v.reduce((s, a) => s + a * a, 0)}.`,
-        [v.reduce((s, a) => s + a, 0) ** 2, v.reduce((s, a) => s + a, 0)],
-      );
-    },
   ],
-  run: matchCurveLevel([
-    {
-      t: 'A line: y = m·x + b',
-      s: (p) => `y = ${polyHtml(p)}`,
-      f: (x, p) => p[0] * x + p[1],
-      ps: [
-        ['Slope m', -3, 3, 0.5, 0],
-        ['Intercept b', -4, 4, 1, 0],
-      ],
-      x: [-5, 5],
-      y: [-8, 8],
-      tg: () => [pick([-2, -1, 1.5, 2]), randNonZero(-3, 3)],
-      h: 'The slope sets how steep the line is. The intercept is its height at x = 0.',
-    },
-    {
-      t: 'A parabola: y = a(x − h)² + k',
-      s: (p) => `y = ${fmt(p[0])}(x − ${fmt(p[1])})² + ${fmt(p[2])}`,
-      f: (x, p) => p[0] * (x - p[1]) ** 2 + p[2],
-      ps: [
-        ['Stretch a', -2, 2, 0.5, 1],
-        ['Shift right h', -4, 4, 1, 0],
-        ['Shift up k', -5, 5, 1, 0],
-      ],
-      x: [-5, 5],
-      y: [-8, 8],
-      tg: () => [pick([-1, -0.5, 0.5, 2]), randNonZero(-3, 3), randNonZero(-4, 4)],
-      h: 'Find the turning point first: it sits at (h, k). Then set the width with a.',
-    },
-    {
-      t: 'A wave: y = a·sin(w·x) + k, like a breathing signal',
-      s: (p) => `y = ${fmt(p[0])}·sin(${fmt(p[1])}x) + ${fmt(p[2])}`,
-      f: (x, p) => p[0] * Math.sin(p[1] * x) + p[2],
-      ps: [
-        ['Height a', 0, 5, 0.5, 1],
-        ['Speed w', 0.5, 4, 0.5, 1],
-        ['Shift up k', -3, 3, 1, 0],
-      ],
-      x: [0, 6.3],
-      y: [-8, 8],
-      tg: () => [pick([2, 3, 4]), pick([1.5, 2, 3]), randNonZero(-2, 2)],
-      h: 'Count the waves to find w. Half the distance from top to bottom is a.',
-    },
-  ]),
 });

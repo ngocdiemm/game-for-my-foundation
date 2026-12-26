@@ -3,7 +3,6 @@ defineLesson({
   label: 'Matrices',
   title: 'Move the plane',
   icon: '<path d="M10 5H6v24h4M30 5h4v24h-4M14 12h3M23 12h3M14 22h3M23 22h3"/>',
-  goal: 'Find the matrix that turns the pink flag into the dashed one, 3 times. At most 2 wrong checks earns full stars.',
   idea: 'A <b>matrix</b> is an action on space. Its columns show where the basis vectors land, and everything else follows. A neural network layer is a matrix followed by a simple bend.',
   medical:
     'Aligning two brain scans of the same patient uses a matrix that rotates, scales and shears one image onto the other.',
@@ -24,6 +23,12 @@ A @ np.array([3, 1])         # [-1, 3]`,
     [
       'A table of numbers',
       `A <b>matrix</b> is a table with rows and columns. A 2 × 3 matrix has 2 rows and 3 columns, always rows first. The entry Aᵢⱼ sits in row i and column j. A dataset is a matrix too: one row per patient, one column per feature.`,
+      checkQuestion(
+        'A dataset has 200 patients and 8 features. What is the shape of the data matrix?',
+        '200 × 8',
+        ['8 × 200', '1600 × 1'],
+        'Rows come first: one row per patient, one column per feature.',
+      ),
     ],
     [
       'Matrix times vector',
@@ -33,10 +38,22 @@ A @ np.array([3, 1])         # [-1, 3]`,
 > First: 2·4 + 1·5 = 13. Second: 0·4 + 3·5 = 15
 > The result is (13, 15)
 An m × n matrix takes a vector with n numbers and returns one with m numbers.`,
+      checkQuestion(
+        'A 3 × 5 matrix multiplies a vector. How many numbers must the vector have?',
+        '5',
+        ['3', '15'],
+        'Each row has 5 numbers and needs a partner for every one.',
+      ),
     ],
     [
       'The second view: mixing columns',
       `The same result is a combination of the columns: x times the first column plus y times the second column. So the columns tell you <b>where the basis vectors land</b>. The first column is where (1, 0) goes, the second is where (0, 1) goes.`,
+      checkQuestion(
+        'Where does a matrix send (0, 1)?',
+        'To its second column',
+        ['To its second row', 'To the origin'],
+        '0 times the first column plus 1 times the second column.',
+      ),
     ],
     [
       'A matrix moves space',
@@ -46,18 +63,46 @@ An m × n matrix takes a vector with n numbers and returns one with m numbers.`,
 - ( 0 −1 ; 1 0 ) turns by 90° to the left
 - ( 1 1 ; 0 1 ) shears, like pushing a stack of cards
 - ( 1 0 ; 0 1 ) is the <b>identity</b> I. It changes nothing.`,
+      checkQuestion(
+        'What does ( 3 0 ; 0 3 ) do to the plane?',
+        'It makes every arrow 3 times longer',
+        ['It turns every arrow by 3°', 'It moves every point 3 to the right'],
+        'Every arrow keeps its direction and is stretched by 3.',
+      ),
     ],
     [
       'Transpose',
       `Aᵀ swaps rows and columns. A 2 × 3 matrix becomes 3 × 2. A matrix with A = Aᵀ is <b>symmetric</b>. Covariance matrices are symmetric.`,
+      checkQuestion(
+        'A is a 4 × 7 matrix. What is the shape of Aᵀ?',
+        '7 × 4',
+        ['4 × 7', '7 × 7'],
+        'Rows and columns swap places.',
+      ),
     ],
     [
       'A neural network layer',
       `= h = activation( W·x + b )
 W is a matrix with one row for each neuron. A layer from 784 inputs to 100 neurons has a W with 100 rows and 784 columns, so 78,400 weights, plus 100 biases. The matrix turns and stretches the data, the activation bends it.`,
+      checkQuestion(
+        'A layer maps 10 inputs to 5 neurons. How many weights are in W, without biases?',
+        '50',
+        ['15', '55'],
+        '5 rows with 10 columns each.',
+      ),
     ],
   ],
   problems: [
+    () => {
+      const m = randInt(2, 5),
+        n = randInt(2, 5);
+      return textProblem(
+        `A is a ${m} × ${n} matrix. How many numbers must x have so that A·x works, and how many come out?`,
+        `${n} in, ${m} out`,
+        [`${m} in, ${n} out`, `${m} in, ${m} out`, `${n} in, ${n} out`, `${m * n} in, 1 out`],
+        `Every row has ${n} entries and needs a partner for each. There are ${m} rows, so ${m} results.`,
+      );
+    },
     () => {
       const A = [
           [randInt(-3, 4), randInt(-3, 4)],
@@ -77,26 +122,6 @@ W is a matrix with one row for each neuron. A layer from 784 inputs to 100 neuro
           vectorText([r[0], r[1] - 1]),
         ],
         `Row 1: ${fmt(A[0][0])}·(${fmt(x[0])}) + ${fmt(A[0][1])}·(${fmt(x[1])}) = ${fmt(r[0])}. Row 2 gives ${fmt(r[1])}.`,
-      );
-    },
-    () => {
-      const m = randInt(2, 5),
-        n = randInt(2, 5);
-      return textProblem(
-        `A is a ${m} × ${n} matrix. How many numbers must x have so that A·x works, and how many come out?`,
-        `${n} in, ${m} out`,
-        [`${m} in, ${n} out`, `${m} in, ${m} out`, `${n} in, ${n} out`, `${m * n} in, 1 out`],
-        `Every row has ${n} entries and needs a partner for each. There are ${m} rows, so ${m} results.`,
-      );
-    },
-    () => {
-      const i = randInt(3, 20) * 10,
-        o = randInt(2, 9) * 10;
-      return numberProblem(
-        `A layer maps ${i} inputs to ${o} neurons, with biases. How many parameters does it have?`,
-        i * o + o,
-        `Weights: ${i}·${o} = ${i * o}. One bias per neuron: ${o}. Total ${i * o + o}.`,
-        [i * o, i + o, i * o + i],
       );
     },
     () => {
@@ -142,103 +167,15 @@ W is a matrix with one row for each neuron. A layer from 784 inputs to 100 neuro
         'Read the columns: they show where (1, 0) and (0, 1) land.',
       );
     },
-  ],
-  run(c) {
-    const S = [
-        [0, 0],
-        [0, 2],
-        [1.3, 1.5],
-        [0, 1],
-      ],
-      Q = [
-        pick([
-          [2, 0, 0, 1],
-          [-1, 0, 0, 1],
-          [1, 0, 0, -1],
-        ]),
-        pick([
-          [0, -1, 1, 0],
-          [0, 1, -1, 0],
-        ]),
-        pick([
-          [1, 1, 0, 2],
-          [2, -1, 0, 1],
-          [1, 0, 1, 2],
-        ]),
-      ];
-    let k = 0,
-      m = [1, 0, 0, 1],
-      miss = 0,
-      lk = 0;
-    const p = createPlane(
-        c,
-        5,
-        'Column 1 (pink arrow) is where (1, 0) lands. Column 2 (blue arrow) is where (0, 1) lands.',
-      ),
-      s1 = c.stat('Round'),
-      bx = createEl('div');
-    c.ctl.prepend(bx);
-    const mp = (M, q) => [M[0] * q[0] + M[1] * q[1], M[2] * q[0] + M[3] * q[1]],
-      sh = (M, st) =>
-        `<path d="${S.map((q, i) => {
-          const r = mp(M, q);
-          return (i ? 'L' : 'M') + p.sx(r[0]) + ' ' + p.sy(r[1]);
-        }).join('')}" ${st}/>`;
-    const dr = () => {
-      p.draw(
-        sh(
-          m,
-          'fill="var(--pink-mid)" opacity=".7" stroke="var(--pink)" stroke-width="4" stroke-linejoin="round"',
-        ) +
-          sh(
-            Q[k],
-            'fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round"',
-          ) +
-          p.arrow(m[0], m[2], 'var(--pink)') +
-          p.arrow(m[1], m[3], 'var(--blue)'),
+    () => {
+      const i = randInt(3, 20) * 10,
+        o = randInt(2, 9) * 10;
+      return numberProblem(
+        `A layer maps ${i} inputs to ${o} neurons, with biases. How many parameters does it have?`,
+        i * o + o,
+        `Weights: ${i}·${o} = ${i * o}. One bias per neuron: ${o}. Total ${i * o + o}.`,
+        [i * o, i + o, i * o + i],
       );
-      s1(k + 1 + '/3');
-      bx.innerHTML =
-        'A = ' +
-        matrixHtml([
-          [m[0], m[1]],
-          [m[2], m[3]],
-        ]);
-    };
-    const st = ['a (column 1, x)', 'b (column 2, x)', 'c (column 1, y)', 'd (column 2, y)'].map((t, i) =>
-      c.slider(t, -2, 2, 1, m[i], (v) => {
-        m[i] = v;
-        dr();
-      }),
-    );
-    c.btn(
-      'Check',
-      () => {
-        if (lk) return;
-        if (m.some((v, i) => v !== Q[k][i])) {
-          miss++;
-          return c.no(
-            'The pole of the flag is the vertical direction, so it shows column 2. Set b and d first, then column 1.',
-            'think',
-          );
-        }
-        if (k === 2)
-          return c.win(miss <= 2 ? 2 : 1, 'You built three transformations by placing two arrows each time.');
-        lk = 1;
-        playSound('good');
-        c.say(k ? 'A rotation needs no stretch at all.' : 'Correct. Next, a turn.');
-        c.after(1100, () => {
-          k++;
-          lk = 0;
-          m = [1, 0, 0, 1];
-          st.forEach((f, i) => f([1, 0, 0, 1][i]));
-        });
-      },
-      1,
-    );
-    c.say(
-      'The pink flag starts where the identity matrix leaves it. Change the four numbers until it covers the dashed flag.',
-    );
-    dr();
-  },
+    },
+  ],
 });

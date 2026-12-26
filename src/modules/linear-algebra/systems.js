@@ -3,7 +3,6 @@ defineLesson({
   label: 'Systems',
   title: 'Solve by elimination',
   icon: '<path d="M5 28 33 7M7 6l24 22"/><circle cx="19.500" cy="17" r="3"/>',
-  goal: 'Solve 2 systems step by step. At most 1 mistake earns full stars.',
   idea: '<b>Elimination</b> removes one unknown at a time until the answer can be read off. The same procedure solves systems with thousands of unknowns. A system can have one, none or infinitely many solutions.',
   medical:
     'Dose planning, image reconstruction in CT and mixed models in genetics all end in large linear systems.',
@@ -28,6 +27,12 @@ np.linalg.solve(A, b)        # [3. 1.]`,
 > x − y = 2
 One pair (x, y) must satisfy both. Each equation is a line, and the solution is the point where the lines cross. With matrices the whole system is one line of text:
 = A·x = b`,
+      checkQuestion(
+        'What does the solution of two linear equations in x and y look like in a drawing?',
+        'The point where two lines cross',
+        ['The area between two lines', 'The steeper of the two lines'],
+        'A solution must lie on both lines at once.',
+      ),
     ],
     [
       'Elimination',
@@ -37,6 +42,12 @@ One pair (x, y) must satisfy both. Each equation is a line, and the solution is 
 > Put it back: 2x + 1 = 7, so x = 3
 > Check in equation 2: 3 − 1 = 2 ✓
 You may multiply an equation by a number, swap two equations, or add a multiple of one to another. The solution stays the same.`,
+      checkQuestion(
+        'Which step may change the solution?',
+        'Multiplying one equation by 0',
+        ['Swapping two equations', 'Adding one equation to another'],
+        'Multiplying by 0 destroys the information of that equation.',
+      ),
     ],
     [
       'How many solutions?',
@@ -44,6 +55,12 @@ You may multiply an equation by a number, swap two equations, or add a multiple 
 - <b>None</b>: the lines are parallel.
 - <b>Infinitely many</b>: both equations describe the same line.
 More unknowns than equations usually means infinitely many solutions. A neural network with more weights than data points is in this situation.`,
+      checkQuestion(
+        'x + y = 2 and x + y = 5. How many solutions?',
+        'None',
+        ['One', 'Infinitely many'],
+        'The lines are parallel. The same sum cannot be 2 and 5.',
+      ),
     ],
     [
       'The inverse',
@@ -51,14 +68,32 @@ More unknowns than equations usually means infinitely many solutions. A neural n
 = ( a b ; c d )⁻¹ = 1/(ad − bc) · ( d −b ; −c a )
 > A = ( 2 1 ; 1 1 ): ad − bc = 1, so A⁻¹ = ( 1 −1 ; −1 2 )
 If ad − bc = 0, there is no inverse. The matrix has squashed the plane flat, and nobody can undo that.`,
+      checkQuestion(
+        'When does a 2 × 2 matrix have no inverse?',
+        'When ad − bc = 0',
+        ['When one entry is 0', 'When all entries are positive'],
+        'Then the plane is squashed flat, and nobody can undo that.',
+      ),
     ],
     [
       'Practice in code',
       `Do not compute the inverse to solve a system. <code>np.linalg.solve(A, b)</code> uses elimination. It is faster and has smaller rounding errors.`,
+      checkQuestion(
+        'Why use np.linalg.solve instead of the inverse?',
+        'It is faster and rounds less',
+        ['The inverse is always wrong', 'It works without a matrix'],
+        'Elimination does less work and loses fewer digits.',
+      ),
     ],
     [
       'When data disagree',
       `Real data have more equations than unknowns, and measurements contain noise. Then no exact solution exists. We look for the x with the smallest error instead. That is <b>least squares</b>, the topic of the projection lesson.`,
+      checkQuestion(
+        'You have 500 noisy measurements and 3 unknowns. What do you look for?',
+        'The x with the smallest error',
+        ['The exact solution', 'A system with fewer unknowns'],
+        'Noisy equations contradict each other, so an exact solution does not exist.',
+      ),
     ],
   ],
   problems: [
@@ -111,109 +146,4 @@ If ad − bc = 0, there is no inverse. The matrix has squashed the plane flat, a
       );
     },
   ],
-  run(c) {
-    let k = 0,
-      st = 0,
-      miss = 0,
-      q,
-      lk = 0;
-    const mk = () => {
-      for (;;) {
-        const x = randNonZero(-3, 4),
-          y = randNonZero(-3, 4),
-          a = randInt(1, 3),
-          b = randNonZero(-3, 3),
-          m = randInt(2, 3),
-          d = a * m,
-          e = randNonZero(-4, 4);
-        if (e !== b * m && Math.abs(x) <= 4 && x !== y)
-          return {
-            x,
-            y,
-            a,
-            b,
-            m,
-            d,
-            e,
-            f: a * x + b * y,
-            g: d * x + e * y,
-          };
-      }
-    };
-    const p = createPlane(c, 6),
-      w = c.stage.appendChild(createEl('div', 'ex')),
-      s1 = c.stat('System'),
-      s2 = c.stat('Mistakes'),
-      eq = (a, b, f) => {
-        const t = b
-          ? `${b < 0 ? (a ? ' − ' : '−') : a ? ' + ' : ''}${Math.abs(b) === 1 ? '' : Math.abs(b)}y`
-          : '';
-        return `${a ? polyHtml([a, 0]) : ''}${t} = ${fmt(f)}`;
-      };
-    const dr = () => {
-      const { x, y, a, b, m, d, e, f, g } = q,
-        E = e - m * b,
-        G = g - m * f;
-      p.draw(
-        p.curve((u) => (f - a * u) / b, 'var(--pink)') +
-          (st < 1 ? p.curve((u) => (g - d * u) / e, 'var(--blue)') : p.curve(() => G / E, 'var(--blue)')) +
-          (st > 2 ? dot(p.sx(x), p.sy(y), 9, 'var(--butter)', 'var(--ink)', 3) : ''),
-      );
-      w.innerHTML = `<p>Equation 1 (pink): ${eq(a, b, f)}</p><p>Equation 2 (blue): ${st < 1 ? eq(d, e, g) : eq(0, E, G)}</p>${st > 1 ? `<p>y = ${fmt(y)}</p>` : ''}${st > 2 ? `<p>x = ${fmt(x)}</p>` : ''}`;
-      s1(k + 1 + '/2');
-      s2(miss);
-      if (st > 2) return;
-      const A = [
-        [
-          `Subtract how many times equation 1 from equation 2 to remove x?`,
-          m,
-          [1 / m, m + 1, -m],
-          `Equation 2 has ${d}x and equation 1 has ${a}x. How many times does ${a} fit into ${d}?`,
-        ],
-        [`Equation 2 now has only y. What is y?`, y, [-y, G, y + 1], `Divide ${fmt(G)} by ${fmt(E)}.`],
-        [
-          `Put y = ${fmt(y)} into equation 1. What is x?`,
-          x,
-          [-x, x + 1, x - 2],
-          `${a === 1 ? '' : a}x = ${fmt(f)} − (${fmt(b * y)}) = ${fmt(f - b * y)}. Then divide by ${a}.`,
-        ],
-      ][st];
-      const o = numberProblem('', A[1], '', A[2]);
-      c.ask(
-        A[0],
-        shuffle([o.a, ...o.w]).map((v) => [v, v]),
-        (v) => {
-          if (lk) return;
-          if (v !== o.a) {
-            miss++;
-            s2(miss);
-            return c.no(A[3], 'think');
-          }
-          st++;
-          playSound('good');
-          dr();
-          if (st < 3)
-            return c.say(
-              st === 1
-                ? 'The blue line became horizontal, but the crossing point did not move.'
-                : 'One unknown is known. Go back to equation 1.',
-            );
-          lk = 1;
-          if (k)
-            return c.win(miss <= 1 ? 2 : 1, 'Both systems solved. The lines cross exactly at your answer.');
-          c.say('Solved. The lines cross at your answer.');
-          c.after(1600, () => {
-            k = 1;
-            st = 0;
-            lk = 0;
-            q = mk();
-            dr();
-          });
-        },
-      );
-    };
-    q = mk();
-    c.say('Two lines, one crossing point. Do not guess it from the picture, calculate it.');
-    dr();
-  },
 });

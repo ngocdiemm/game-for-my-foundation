@@ -1,5 +1,7 @@
 /* The map of the village: 4 modules, each with chapters, each with lessons in learning order.
-   To add a lesson: create its file, add its id here and add a <script> tag in index.html. */
+   Ids of modules and chapters must all be different, because test scores are saved under them.
+   To add a lesson: create its file, add its id here and in prerequisites.js,
+   and add a <script> tag in index.html. */
 const MODULES = [
   {
     id: 'linear-algebra',
@@ -8,17 +10,34 @@ const MODULES = [
     greeting: 'Hop on! Every picture, word and patient becomes an arrow here.',
     chapters: [
       {
-        id: 'linear-algebra',
-        lessons: [
-          'vectors',
-          'dot-product',
-          'matrices',
-          'matrix-multiply',
-          'systems',
-          'determinant',
-          'projection',
-          'eigenvectors',
-        ],
+        id: 'vectors-matrices',
+        title: 'Vectors and Matrices',
+        blurb: 'The two objects everything else is built from.',
+        lessons: ['vectors', 'dot-product', 'matrices', 'matrix-multiply', 'special-matrices'],
+      },
+      {
+        id: 'linear-systems',
+        title: 'Linear Systems',
+        blurb: 'Many equations, solved at once.',
+        lessons: ['systems', 'inverse', 'lu'],
+      },
+      {
+        id: 'vector-spaces',
+        title: 'Vector Spaces',
+        blurb: 'What can be reached, and what gets lost.',
+        lessons: ['subspaces', 'independence', 'four-subspaces', 'change-of-basis'],
+      },
+      {
+        id: 'orthogonality',
+        title: 'Orthogonality',
+        blurb: 'Right angles, shadows and best fits.',
+        lessons: ['projection', 'least-squares', 'gram-schmidt'],
+      },
+      {
+        id: 'eigen-svd',
+        title: 'Eigenvalues and SVD',
+        blurb: 'The directions that explain a matrix.',
+        lessons: ['determinant', 'eigenvectors', 'diagonalisation', 'positive-definite', 'svd', 'pca'],
       },
     ],
   },
@@ -29,17 +48,34 @@ const MODULES = [
     greeting: 'I climb hills all day. A slope tells me which way is up.',
     chapters: [
       {
-        id: 'calculus',
-        lessons: [
-          'functions',
-          'exp-log',
-          'derivative',
-          'rules',
-          'chain-rule',
-          'optimise',
-          'gradient',
-          'integral',
-        ],
+        id: 'functions-limits',
+        title: 'Functions and Limits',
+        blurb: 'The curves you will meet again and again.',
+        lessons: ['functions', 'trigonometry', 'exp-log', 'limits'],
+      },
+      {
+        id: 'derivatives',
+        title: 'Derivatives',
+        blurb: 'How fast does it change?',
+        lessons: ['derivative', 'rules', 'chain-rule', 'implicit'],
+      },
+      {
+        id: 'using-derivatives',
+        title: 'Using Derivatives',
+        blurb: 'Find the best point and copy any curve.',
+        lessons: ['optimise', 'curve-sketching', 'taylor'],
+      },
+      {
+        id: 'integrals',
+        title: 'Integrals and Series',
+        blurb: 'Add up tiny pieces, even infinitely many.',
+        lessons: ['integral', 'substitution', 'improper', 'series', 'differential-equations'],
+      },
+      {
+        id: 'several-variables',
+        title: 'Several Variables',
+        blurb: 'Landscapes instead of curves.',
+        lessons: ['gradient', 'jacobian-hessian', 'lagrange', 'double-integrals'],
       },
     ],
   },
@@ -50,17 +86,48 @@ const MODULES = [
     greeting: 'I never know what I will roll, but I know how often.',
     chapters: [
       {
-        id: 'probability-statistics',
+        id: 'probability-basics',
+        title: 'Probability',
+        blurb: 'Count, combine and update chances.',
+        lessons: ['probability', 'counting', 'conditional'],
+      },
+      {
+        id: 'distributions-chapter',
+        title: 'Random Variables',
+        blurb: 'Numbers that depend on luck.',
         lessons: [
-          'probability',
-          'conditional',
+          'random-variables',
           'expectation',
+          'covariance',
           'distributions',
+          'joint-distributions',
+          'conditional-expectation',
+        ],
+      },
+      {
+        id: 'processes',
+        title: 'Random Processes',
+        blurb: 'Chance that unfolds in time.',
+        lessons: ['poisson-process', 'markov-chains'],
+      },
+      {
+        id: 'estimation',
+        title: 'Estimation',
+        blurb: 'From a sample to the truth.',
+        lessons: [
+          'inequalities',
           'central-limit',
+          'estimators',
           'likelihood',
           'confidence',
-          'hypothesis-test',
+          'bayesian-inference',
         ],
+      },
+      {
+        id: 'testing',
+        title: 'Testing',
+        blurb: 'Is it real or is it luck?',
+        lessons: ['hypothesis-test', 't-tests', 'chi-square', 'power'],
       },
     ],
   },
@@ -74,25 +141,37 @@ const MODULES = [
         id: 'algorithms',
         title: 'Algorithms',
         blurb: 'Clear rules, written by hand.',
-        lessons: ['binary-search', 'dijkstra', 'alignment', 'triage'],
+        lessons: ['binary-search', 'sorting', 'hashing', 'dijkstra', 'alignment', 'triage'],
       },
       {
         id: 'machine-learning',
         title: 'Machine Learning',
         blurb: 'Let the data write the rules.',
-        lessons: ['regression', 'descent', 'knn', 'k-means'],
+        lessons: ['regression', 'descent', 'regularisation', 'knn', 'k-means', 'naive-bayes', 'trees', 'svm'],
       },
       {
         id: 'evaluation',
         title: 'Clinical Evaluation',
         blurb: 'Is the model good enough for a patient?',
-        lessons: ['bayes', 'roc', 'bias', 'leakage'],
+        lessons: ['bayes', 'roc', 'calibration', 'bias', 'leakage'],
       },
       {
         id: 'deep-learning',
         title: 'Deep Learning',
         blurb: 'Many simple neurons, stacked in layers.',
-        lessons: ['neuron', 'backprop', 'network', 'cnn', 'attention', 'sampling'],
+        lessons: [
+          'neuron',
+          'backprop',
+          'network',
+          'optimisers',
+          'normalisation',
+          'cnn',
+          'rnn',
+          'attention',
+          'transformer',
+          'sampling',
+          'pretraining',
+        ],
       },
       {
         id: 'research',
@@ -105,28 +184,62 @@ const MODULES = [
         title: 'Diffusion Models',
         blurb: 'Start from pure noise and paint something new, one small step at a time.',
         featured: 'painter',
-        lessons: ['vae', 'diffusion', 'score', 'guidance'],
+        lessons: [
+          'vae',
+          'gan',
+          'diffusion',
+          'score',
+          'ddim',
+          'guidance',
+          'flow-matching',
+          'latent-diffusion',
+        ],
       },
       {
         id: 'world-models',
         title: 'World Models (JEPA)',
         blurb: 'Imagine what happens next, then choose what to do.',
         featured: 'dreamer',
-        lessons: ['world-model', 'jepa', 'collapse', 'latent-planning'],
+        lessons: [
+          'mdp',
+          'world-model',
+          'self-supervised',
+          'jepa',
+          'collapse',
+          'energy-based',
+          'video-jepa',
+          'latent-planning',
+        ],
       },
     ],
   },
 ];
 
-/* Flat list of all lessons in order, each with links to its chapter and module. */
-const LESSONS = MODULES.flatMap((module) =>
-  module.chapters.flatMap((chapter) =>
-    chapter.lessons.map((id) => {
+/* Flat list of all lessons in order. Each lesson learns its place:
+     code: "2.3.1" is lesson 1 of chapter 3 in module 2
+     index: position in this list, used internally
+     needs: the lessons to know before this one */
+const LESSONS = [];
+MODULES.forEach((module, m) => {
+  module.number = String(m + 1);
+  module.chapters.forEach((chapter, c) => {
+    chapter.number = `${module.number}.${c + 1}`;
+    chapter.lessons.forEach((id, i) => {
       const lesson = lessonsById.get(id);
       if (!lesson) throw new Error(`Lesson "${id}" is in the curriculum but its file is not loaded`);
-      return Object.assign(lesson, { chapter, module });
-    }),
-  ),
-);
-LESSONS.forEach((lesson, index) => (lesson.index = index));
-const chapterTitle = (lesson) => lesson.chapter.title || lesson.module.title;
+      if (!PREREQUISITES[id]) throw new Error(`Lesson "${id}" has no entry in prerequisites.js`);
+      const needs = PREREQUISITES[id].map((needed) => {
+        const earlier = LESSONS.find((other) => other.id === needed);
+        if (!earlier) throw new Error(`"${id}" needs "${needed}", which must come earlier`);
+        return earlier;
+      });
+      const index = LESSONS.length;
+      LESSONS.push(
+        Object.assign(lesson, { module, chapter, needs, index, code: `${chapter.number}.${i + 1}` }),
+      );
+    });
+  });
+});
+
+/** Everything that ends with a test. */
+const COURSE_PARTS = MODULES.flatMap((module) => [module, ...module.chapters]);

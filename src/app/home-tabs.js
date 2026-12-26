@@ -28,7 +28,7 @@ const moduleTabsHtml = () => {
       id: module.id,
       isActive: homeTabs.active === module.id,
       panel: 'village',
-      content: `${villager(module.guide)}<span>${tabLabel(module.title, lessonsOf(module))}</span>`,
+      content: `${villager(module.guide)}<span>${tabLabel(`${module.number}. ${module.title}`, lessonsOf(module))}</span>`,
     }),
   );
   const notebook = tabHtml({
@@ -49,7 +49,7 @@ const chapterTabsHtml = (module) => {
       id: chapter.id,
       isActive: chapter === open,
       panel: 'chapter-panel',
-      content: tabLabel(chapter.title, lessonsOf(chapter)),
+      content: tabLabel(`${chapter.number} ${chapter.title}`, lessonsOf(chapter)),
     }),
   );
   return `<div class="chapter-tabs" role="tablist" aria-label="Chapters">${tabs.join('')}</div>`;

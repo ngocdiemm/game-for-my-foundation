@@ -59,7 +59,7 @@ const moduleScene = (variant) => `<svg class="scene" viewBox="0 0 420 180" aria-
 const featuredScene = (kind) => {
   const backdrop = kind === 'painter' ? noiseToHeart() : dreamPlanet();
   return `<svg class="scene" viewBox="0 0 560 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${backdrop}
-    <path d="M0 196c140-26 280-8 400-8s110-10 160-8v40H0Z" fill="${kind === 'painter' ? '#ffcfe0' : '#b9dcfa'}"/>
+    <path d="M-800 196H0c140-26 280-8 400-8s110-10 160-8h800v32H-800Z" fill="${kind === 'painter' ? '#ffcfe0' : '#b9dcfa'}"/>
     ${place(villager(kind, kind === 'dreamer' ? 'asleep' : 'happy'), 30, 34, 166, 174, 'bob')}
     ${place(flower('#fff', '#ffb3cf'), 200, 146, 38, 57)}${place(flower(kind === 'painter' ? '#8fc6f5' : '#ff9fc3'), 512, 140, 40, 60)}</svg>`;
 };

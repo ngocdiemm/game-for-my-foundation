@@ -32,35 +32,37 @@ const numberProblem = (question, value, solution, wrong = [], digits = 2, unit =
   );
 };
 
-/**
- * Endless multiple-choice quiz inside `container`, used by the lesson page and by drill levels.
- * `onAnswer(isRight, solutionElement, showNext)` runs after each answer and decides how to go on.
- */
-const createQuiz = (container, generators, onAnswer) => {
-  const queue = shuffle(generators);
-  let asked = 0;
+/** Fixed question about one card of a lesson. Matrices and powers may use the lesson syntax. */
+const checkQuestion = (question, answer, wrong, why) =>
+  textProblem(renderInline(question), renderInline(answer), wrong.map(renderInline), renderInline(why));
 
-  const showNext = () => {
-    const problem = queue[asked++ % queue.length]();
-    let answered = false;
-    container.innerHTML = `<p class="big">${problem.q}</p><div class="ops"></div><div class="sol"></div>`;
-    const options = container.querySelector('.ops');
-    const solution = container.querySelector('.sol');
+/** Shows one problem in `container`. `onAnswer(isRight, solutionElement)` runs after the answer. */
+const askProblem = (container, problem, onAnswer) => {
+  let answered = false;
+  container.innerHTML = `<p class="big">${problem.q}</p><div class="ops"></div><div class="sol"></div>`;
+  const options = container.querySelector('.ops');
+  const solution = container.querySelector('.sol');
 
-    for (const text of shuffle([problem.a, ...problem.w])) {
-      const isRight = text === problem.a;
-      const button = createEl('button', '', text);
-      if (isRight) button.dataset.ok = 1;
-      button.onclick = () => {
-        if (answered) return;
-        answered = true;
-        options.querySelector('[data-ok]').classList.add('r');
-        if (!isRight) button.classList.add('x');
-        solution.innerHTML = `<p><b>${isRight ? 'Right.' : 'Not quite.'}</b> ${problem.s}</p>`;
-        onAnswer(isRight, solution, showNext);
-      };
-      options.append(button);
-    }
-  };
-  showNext();
+  for (const text of shuffle([problem.a, ...problem.w])) {
+    const isRight = text === problem.a;
+    const button = createEl('button', '', text);
+    if (isRight) button.dataset.ok = 1;
+    button.onclick = () => {
+      if (answered) return;
+      answered = true;
+      options.querySelector('[data-ok]').classList.add('r');
+      if (!isRight) button.classList.add('x');
+      solution.innerHTML = `<p><b>${isRight ? 'Right.' : 'Not quite.'}</b> ${problem.s}</p>`;
+      onAnswer(isRight, solution);
+    };
+    options.append(button);
+  }
+};
+
+/** Every question of a lesson as a generator: practice problems, then checks, then the closing question. */
+const problemPool = ({ problems, sections, quiz }) => {
+  const [right, ...wrong] = quiz.options;
+  const fixed = sections.map(([, , check]) => check);
+  fixed.push(textProblem(quiz.question, right, wrong, quiz.why));
+  return { practice: problems, checks: fixed.map((question) => () => question) };
 };

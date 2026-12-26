@@ -20,3 +20,13 @@ const READ_MML_PROBABILITY = [
   'https://mml-book.github.io',
 ];
 const READ_OPENINTRO = ['OpenIntro Statistics (free book)', 'https://www.openintro.org/book/os/'];
+const READ_MIT_MULTIVARIABLE = [
+  'MIT 18.02, Multivariable Calculus (free course)',
+  'https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/',
+];
+const READ_STAT110 = [
+  'Harvard Stat 110, Probability (free lectures and book)',
+  'https://projects.iq.harvard.edu/stat110',
+];
+const READ_ISL = ['An Introduction to Statistical Learning (free book)', 'https://www.statlearning.com'];
+const READ_D2L = ['Dive into Deep Learning (free book)', 'https://d2l.ai'];

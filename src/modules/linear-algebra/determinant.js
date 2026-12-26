@@ -3,7 +3,6 @@ defineLesson({
   label: 'Rank',
   title: 'Area and collapse',
   icon: '<path d="M6 28 14 8h20l-8 20Z"/>',
-  goal: 'Place column 2 to get the right determinant in 4 tasks. At most 1 mistake earns full stars.',
   idea: 'The <b>determinant</b> measures how a matrix changes area. Zero means collapse: the columns are dependent, the <b>rank</b> drops and information is lost for good.',
   medical:
     'If two lab values always move together, the data matrix is nearly rank-deficient. Regression weights then become huge and unstable.',
@@ -29,10 +28,22 @@ np.linalg.matrix_rank(A)     # 1`,
       `A matrix moves the unit square, with area 1, to a parallelogram. The <b>determinant</b> is the area of that parallelogram.
 = det ( a b ; c d ) = a·d − b·c
 > det ( 3 1 ; 0 2 ) = 3·2 − 1·0 = 6. Every area becomes 6 times larger`,
+      checkQuestion(
+        'What is det ( 2 0 ; 0 5 )?',
+        '10',
+        ['7', '0'],
+        '2·5 − 0·0 = 10. A 1 by 1 square becomes a 2 by 5 rectangle.',
+      ),
     ],
     [
       'What the sign says',
       `A negative determinant means that the plane was flipped over, like a mirror image. The size of the area is the absolute value.`,
+      checkQuestion(
+        'det A = −3. What happens to areas?',
+        'They grow 3 times and the plane is flipped',
+        ['They shrink by 3', 'They become negative'],
+        'The sign shows the flip, the size shows the stretch.',
+      ),
     ],
     [
       'Zero is special',
@@ -40,6 +51,12 @@ np.linalg.matrix_rank(A)     # 1`,
 - The matrix has no inverse.
 - The columns lie on one line.
 - Information is lost: many inputs give the same output.`,
+      checkQuestion(
+        'det A = 0. What is certain?',
+        'A has no inverse',
+        ['A is the zero matrix', 'A changes nothing'],
+        'Different inputs land on the same output, so there is no way back.',
+      ),
     ],
     [
       'Linear independence',
@@ -47,6 +64,12 @@ np.linalg.matrix_rank(A)     # 1`,
 > (1, 2) and (2, 4): dependent, the second is twice the first
 > (1, 2) and (2, 1): independent
 In data, height in cm and height in inches are dependent columns. One of them is useless and makes regression unstable.`,
+      checkQuestion(
+        'Which pair of vectors is independent?',
+        '(1, 0) and (1, 1)',
+        ['(1, 2) and (3, 6)', '(2, 2) and (−1, −1)'],
+        'In the other pairs one vector is a multiple of the other.',
+      ),
     ],
     [
       'Rank',
@@ -54,11 +77,23 @@ In data, height in cm and height in inches are dependent columns. One of them is
 > ( 1 2 ; 2 4 ) has rank 1
 > A dataset with 50 columns and rank 10 really has only 10 different directions
 <b>Low-rank</b> matrices need few numbers. LoRA, a popular way to fine-tune language models, adds only a low-rank update to the big weight matrices.`,
+      checkQuestion(
+        'A 100 × 5 data matrix has rank 3. What does that mean?',
+        'Two columns can be built from the others',
+        ['Two rows are empty', 'Three patients are missing'],
+        'Only 3 of the 5 columns carry new directions.',
+      ),
     ],
     [
       'Useful facts',
       `= det(A·B) = det(A)·det(B)     det(I) = 1     det(A⁻¹) = 1/det(A)
 Generative models called normalizing flows use the determinant to track how a transformation stretches probability.`,
+      checkQuestion(
+        'det A = 4 and det B = 0.5. What is det(A·B)?',
+        '2',
+        ['4.5', '8'],
+        'Stretch factors multiply.',
+      ),
     ],
   ],
   problems: [
@@ -73,6 +108,29 @@ Generative models called normalizing flows use the determinant to track how a tr
         D,
         `a·d − b·c = ${fmt(m[0][0] * m[1][1])} − (${fmt(m[0][1] * m[1][0])}) = ${fmt(D)}.`,
         [m[0][0] * m[1][1] + m[0][1] * m[1][0], -D],
+      );
+    },
+    () => {
+      const d = pick([-1, 1]) * randInt(2, 6);
+      return textProblem(
+        `A has determinant ${fmt(d)}. What happens to a shape with area 2?`,
+        `Its area becomes ${2 * Math.abs(d)}${d < 0 ? ', and it is mirrored' : ''}`,
+        [
+          `Its area becomes ${2 * Math.abs(d)}${d < 0 ? '' : ', and it is mirrored'}`,
+          `Its area becomes ${2 + Math.abs(d)}`,
+          'Its area stays 2',
+        ],
+        'Multiply the area by |det|. A negative sign means a flip.',
+      );
+    },
+    () => {
+      const a = randInt(2, 5),
+        b = randNonZero(-4, 4);
+      return numberProblem(
+        `det(A) = ${a} and det(B) = ${fmt(b)}. What is det(A·B)?`,
+        a * b,
+        `Areas are scaled one after the other: ${a}·(${fmt(b)}) = ${fmt(a * b)}.`,
+        [a + b, a - b],
       );
     },
     () => {
@@ -92,120 +150,5 @@ Generative models called normalizing flows use the determinant to track how a tr
           : `det = ${fmt(u[0] * v[1] - v[0] * u[1])}, not zero, so both columns are independent.`,
       );
     },
-    () => {
-      const a = randInt(2, 5),
-        b = randNonZero(-4, 4);
-      return numberProblem(
-        `det(A) = ${a} and det(B) = ${fmt(b)}. What is det(A·B)?`,
-        a * b,
-        `Areas are scaled one after the other: ${a}·(${fmt(b)}) = ${fmt(a * b)}.`,
-        [a + b, a - b],
-      );
-    },
-    () => {
-      const d = pick([-1, 1]) * randInt(2, 6);
-      return textProblem(
-        `A has determinant ${fmt(d)}. What happens to a shape with area 2?`,
-        `Its area becomes ${2 * Math.abs(d)}${d < 0 ? ', and it is mirrored' : ''}`,
-        [
-          `Its area becomes ${2 * Math.abs(d)}${d < 0 ? '' : ', and it is mirrored'}`,
-          `Its area becomes ${2 + Math.abs(d)}`,
-          'Its area stays 2',
-        ],
-        'Multiply the area by |det|. A negative sign means a flip.',
-      );
-    },
   ],
-  run(c) {
-    const u = pick([
-        [3, 1],
-        [2, 1],
-        [3, -1],
-      ]),
-      Q = [
-        ['Make the area of the parallelogram exactly 6, without flipping (determinant 6).', 6],
-        ['Make the columns dependent (determinant 0), but do not use the zero vector.', 0],
-        ['Flip the plane: determinant −4.', -4],
-        ['Determinant 6 again, with a different second column than before.', 6],
-      ].map((q) => [...q]);
-    let k = 0,
-      v = [0, 2],
-      miss = 0,
-      lk = 0,
-      old = '';
-    const p = createPlane(c, 5),
-      s1 = c.stat('Task'),
-      q = createEl('p', 'qt'),
-      bx = createEl('div');
-    c.stage.prepend(q);
-    c.ctl.prepend(bx);
-    const D = () => u[0] * v[1] - v[0] * u[1];
-    const dr = () => {
-      p.draw(
-        `<path d="M${p.sx(0)} ${p.sy(0)}L${p.sx(u[0])} ${p.sy(u[1])}L${p.sx(u[0] + v[0])} ${p.sy(u[1] + v[1])}L${p.sx(v[0])} ${p.sy(v[1])}Z" fill="${D() < 0 ? 'var(--blue-mid)' : 'var(--pink-soft)'}" opacity=".8"/>` +
-          p.arrow(...u, 'var(--pink)', 'col 1') +
-          p.arrow(...v, 'var(--blue)', 'col 2'),
-      );
-      s1(k + 1 + '/4');
-      q.textContent = Q[k][0];
-      bx.innerHTML =
-        'A = ' +
-        matrixHtml([
-          [u[0], v[0]],
-          [u[1], v[1]],
-        ]);
-    };
-    c.slider('Column 2, x', -4, 4, 1, v[0], (a) => {
-      v[0] = a;
-      dr();
-    });
-    c.slider('Column 2, y', -4, 4, 1, v[1], (a) => {
-      v[1] = a;
-      dr();
-    });
-    c.btn(
-      'Check',
-      () => {
-        if (lk) return;
-        const d = D();
-        if (!v[0] && !v[1])
-          return c.no('The zero vector is not allowed. Find an arrow on the same line as column 1.', 'think');
-        if (d !== Q[k][1]) {
-          miss++;
-          return c.no(
-            `Your determinant is ${u[0]}·(${fmt(v[1])}) − (${fmt(v[0])})·(${fmt(u[1])}) = ${fmt(d)}. You need ${fmt(Q[k][1])}.`,
-            'think',
-          );
-        }
-        if (k === 3 && v.join() === old)
-          return c.no(
-            'That is the column you used in task 1. Slide it along the direction of column 1.',
-            'think',
-          );
-        if (!k) old = v.join();
-        if (k === 3)
-          return c.win(
-            miss <= 1 ? 2 : 1,
-            'Many different matrices share one determinant. Shearing never changes the area.',
-          );
-        lk = 1;
-        playSound('good');
-        c.say(
-          [
-            'Area 6.',
-            'Collapsed. This matrix has no inverse.',
-            'Flipped. The colour changed because the orientation did.',
-          ][k],
-        );
-        c.after(1100, () => {
-          k++;
-          lk = 0;
-          dr();
-        });
-      },
-      1,
-    );
-    c.say('Column 1 is fixed. Calculate a·d − b·c for your choice of column 2.');
-    dr();
-  },
 });

@@ -3,7 +3,6 @@ defineLesson({
   label: 'Eigen',
   title: 'The arrow that does not turn',
   icon: '<path d="M6 28 34 6M34 6h-8M34 6v8M12 23.500l-1-5M12 23.500l5-.500"/>',
-  goal: 'Find both eigenvector directions of 2 matrices, within 4 degrees. At most 1 mistake earns full stars.',
   idea: 'An <b>eigenvector</b> keeps its direction under a matrix and is only stretched by its <b>eigenvalue</b>. The eigenvectors of a covariance matrix are the main directions of the data. That is <b>PCA</b>. The <b>SVD</b> extends the idea to every matrix.',
   medical:
     'PCA of genetic data separates people by ancestry. Studies include the first components in the model, so ancestry does not look like a disease effect.',
@@ -34,6 +33,12 @@ scores = Xc @ Vt[:2].T       # data in the first two components`,
 > A = ( 2 1 ; 1 2 ), v = (1, 1)
 > A·v = (3, 3) = 3·v. So v is an eigenvector with λ = 3
 > v = (1, −1) gives (1, −1), so λ = 1`,
+      checkQuestion(
+        'A·v = 5·v. What does A do to v?',
+        'It makes v 5 times longer',
+        ['It turns v by 5°', 'It adds 5 to every entry'],
+        'An eigenvector keeps its direction.',
+      ),
     ],
     [
       'Find them for a 2 × 2 matrix',
@@ -41,12 +46,24 @@ scores = Xc @ Vt[:2].T       # data in the first two components`,
 > det ( 2−λ 1 ; 1 2−λ ) = (2 − λ)² − 1 = 0
 > 2 − λ = ±1, so λ = 1 or λ = 3
 A quick check: the sum of the eigenvalues equals the diagonal sum (<b>trace</b>), here 4. The product equals the determinant, here 3.`,
+      checkQuestion(
+        'A 2 × 2 matrix has trace 5 and determinant 6. What are its eigenvalues?',
+        '2 and 3',
+        ['1 and 5', '1 and 6'],
+        'They add up to 5 and multiply to 6.',
+      ),
     ],
     [
       'Symmetric matrices are friendly',
       `If A = Aᵀ, all eigenvalues are real numbers and the eigenvectors are at right angles. Then
 = A = Q Λ Qᵀ
 Q holds the eigenvectors, Λ (capital lambda) holds the eigenvalues on its diagonal. In words: rotate, stretch, rotate back.`,
+      checkQuestion(
+        'What is special about a symmetric matrix?',
+        'Its eigenvectors are at right angles',
+        ['It has no eigenvalues', 'Its eigenvalues are all 1'],
+        'For A = Aᵀ all eigenvalues are real and the directions are orthogonal.',
+      ),
     ],
     [
       'PCA: the main directions of data',
@@ -57,18 +74,36 @@ Q holds the eigenvectors, Λ (capital lambda) holds the eigenvalues on its diago
 - The eigenvalue is the variance along that direction.
 > Eigenvalues 6, 3 and 1. The first component explains 6/10 = 60% of the variance
 Keep the first few components and you compress the data with little loss. Scale features first if their units differ.`,
+      checkQuestion(
+        'What is the first step of PCA?',
+        'Subtract the mean of every column',
+        ['Compute the labels', 'Delete the smallest feature'],
+        'Without centring, the first direction would point at the mean.',
+      ),
     ],
     [
       'SVD: for every matrix',
       `Not every matrix has eigenvectors, but every matrix has a <b>singular value decomposition</b>:
 = A = U Σ Vᵀ
 U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥ ... ≥ 0. Keeping only the k largest gives the best possible rank-k approximation of A. PCA is the SVD of centred data.`,
+      checkQuestion(
+        'Which matrices have a singular value decomposition?',
+        'All of them',
+        ['Only square ones', 'Only symmetric ones'],
+        'That is what makes the SVD so useful for data tables.',
+      ),
     ],
     [
       'Repeating a matrix',
       `Aⁿ·v grows like λⁿ along each eigenvector. If the largest |λ| is above 1, values explode. If it is below 1, they vanish. The same happens to gradients in deep and recurrent networks.
 > λ = 1.1 over 100 steps: 1.1¹⁰⁰ ≈ 13,781
 > λ = 0.9 over 100 steps: 0.9¹⁰⁰ ≈ 0.00003`,
+      checkQuestion(
+        'The largest |λ| of A is 0.5. What happens to Aⁿ·v for large n?',
+        'It goes to 0',
+        ['It explodes', 'It stays the same length'],
+        'Every step at least halves the largest part.',
+      ),
     ],
   ],
   problems: [
@@ -83,16 +118,15 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
       );
     },
     () => {
-      const a = randInt(1, 5),
-        b = randInt(1, 3);
+      const A = [
+        [randInt(1, 4), 0],
+        [0, randInt(5, 8)],
+      ];
       return textProblem(
-        `What are the eigenvalues of ${matrixHtml([
-          [a, b],
-          [b, a],
-        ])}?`,
-        `${fmt(a - b)} and ${a + b}`,
-        [`${a} and ${b}`, `${a} and ${a}`, `${fmt(-a - b)} and ${fmt(b - a)}`, `0 and ${2 * a + 1}`],
-        `(${a} − λ)² = ${b * b}, so λ = ${a} ± ${b}. Check: the sum ${2 * a} equals the trace.`,
+        `Which vector is an eigenvector of ${matrixHtml(A)}?`,
+        '(0, 1)',
+        ['(1, 1)', '(1, 2)', '(2, −1)'],
+        `A·(0, 1) = (0, ${A[1][1]}), which is ${A[1][1]}·(0, 1). A diagonal matrix stretches along the axes.`,
       );
     },
     () => {
@@ -108,136 +142,17 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
       );
     },
     () => {
-      const A = [
-        [randInt(1, 4), 0],
-        [0, randInt(5, 8)],
-      ];
+      const a = randInt(1, 5),
+        b = randInt(1, 3);
       return textProblem(
-        `Which vector is an eigenvector of ${matrixHtml(A)}?`,
-        '(0, 1)',
-        ['(1, 1)', '(1, 2)', '(2, −1)'],
-        `A·(0, 1) = (0, ${A[1][1]}), which is ${A[1][1]}·(0, 1). A diagonal matrix stretches along the axes.`,
+        `What are the eigenvalues of ${matrixHtml([
+          [a, b],
+          [b, a],
+        ])}?`,
+        `${fmt(a - b)} and ${a + b}`,
+        [`${a} and ${b}`, `${a} and ${a}`, `${fmt(-a - b)} and ${fmt(b - a)}`, `0 and ${2 * a + 1}`],
+        `(${a} − λ)² = ${b * b}, so λ = ${a} ± ${b}. Check: the sum ${2 * a} equals the trace.`,
       );
     },
   ],
-  run(c) {
-    const Q = [
-      pick([
-        [2, 1, 1, 2],
-        [1, 1, 1, 1],
-      ]),
-      pick([
-        [2, 0, 1, 1],
-        [2, 1, 0, 1],
-        [1, 2, 2, 1],
-      ]),
-    ];
-    let k = 0,
-      a = 10,
-      miss = 0,
-      fd = [],
-      lk = 0;
-    const mp = (M, x, y) => [M[0] * x + M[1] * y, M[2] * x + M[3] * y],
-      eig = (M) => {
-        const t = (M[0] + M[3]) / 2,
-          s = Math.sqrt(t * t - (M[0] * M[3] - M[1] * M[2]));
-        return [t + s, t - s].map((l) => {
-          let v =
-            Math.abs(M[1]) > 1e-9 ? [M[1], l - M[0]] : Math.abs(M[2]) > 1e-9 ? [l - M[3], M[2]] : [1, 0];
-          if (Math.hypot(...v) < 1e-9) v = [0, 1];
-          return {
-            l,
-            a: ((Math.atan2(v[1], v[0]) * 180) / Math.PI + 180) % 180,
-          };
-        });
-      };
-    let E = eig(Q[0]);
-    const p = createPlane(c, 4, 'Pink: your vector x, always length 1.2. Blue: A·x.'),
-      s1 = c.stat('Matrix'),
-      s2 = c.stat('Found'),
-      bx = createEl('div');
-    c.ctl.prepend(bx);
-    const dr = () => {
-      const x = [1.2 * Math.cos((a * Math.PI) / 180), 1.2 * Math.sin((a * Math.PI) / 180)],
-        y = mp(Q[k], ...x);
-      p.draw(
-        fd
-          .map(
-            (e) =>
-              p.curve(
-                (u) => Math.tan((e.a * Math.PI) / 180) * u,
-                'var(--butter)',
-                e.a > 89 && e.a < 91 ? -0.05 : -4,
-                e.a > 89 && e.a < 91 ? 0.05 : 4,
-                6,
-              ) +
-              (Math.abs(e.a - 90) < 1
-                ? `<path d="M${p.sx(0)} 12V356" stroke="var(--butter)" stroke-width="6"/>`
-                : ''),
-          )
-          .join('') +
-          p.arrow(...y, 'var(--blue)', 'Ax', 0, 0, 5) +
-          p.arrow(...x, 'var(--pink)', 'x', 0, 0, 5),
-      );
-      s1(k + 1 + '/2');
-      s2(fd.length + '/2');
-      bx.innerHTML =
-        'A = ' +
-        matrixHtml([
-          [Q[k][0], Q[k][1]],
-          [Q[k][2], Q[k][3]],
-        ]);
-    };
-    const set = c.slider(
-      'Direction of x',
-      0,
-      179,
-      1,
-      a,
-      (v) => {
-        a = v;
-        dr();
-      },
-      (v) => v + '°',
-    );
-    c.btn(
-      'This is an eigenvector',
-      () => {
-        if (lk) return;
-        const e = E.find((e) => Math.min(Math.abs(e.a - a), 180 - Math.abs(e.a - a)) <= 4);
-        if (!e) {
-          miss++;
-          return c.no('A·x still points in another direction. Both arrows must lie on one line.', 'think');
-        }
-        if (fd.includes(e)) return c.say('You have this direction already. Look for the other one.', 'think');
-        fd.push(e);
-        playSound('good');
-        dr();
-        c.say(
-          `Yes. A stretches this direction by λ = ${fmt(e.l)}.${Math.abs(e.l) < 1e-9 ? ' It is squashed to zero.' : ''}`,
-        );
-        if (fd.length === 2) {
-          if (k)
-            return c.win(
-              miss <= 1 ? 2 : 1,
-              'Four eigenvectors found. Along these lines, a matrix acts like a simple number.',
-            );
-          lk = 1;
-          c.after(1700, () => {
-            k = 1;
-            fd = [];
-            lk = 0;
-            E = eig(Q[1]);
-            set(10);
-            c.say('A new matrix. Its two directions need not be at a right angle.');
-          });
-        }
-      },
-      1,
-    );
-    c.say(
-      'Turn x and watch where A sends it. For most directions A·x turns away. For two of them it does not.',
-    );
-    dr();
-  },
 });

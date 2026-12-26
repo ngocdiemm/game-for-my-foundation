@@ -35,7 +35,7 @@ const RESEARCH_PATH = [
   },
   {
     id: 'torch',
-    text: 'PyTorch: rebuild the Backprop and Network levels yourself, then a small CNN and a small Transformer. Start with the <a href="https://pytorch.org/tutorials/">official tutorials</a>.',
+    text: 'PyTorch: rebuild the networks of the Backprop and Network lessons yourself, then a small CNN and a small Transformer. Start with the <a href="https://pytorch.org/tutorials/">official tutorials</a>.',
   },
   {
     id: 'data',

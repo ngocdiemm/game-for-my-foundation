@@ -1,7 +1,6 @@
-/* Random numbers. Every level draws fresh numbers, so no two rounds are the same. */
+/* Random numbers. Every problem draws fresh numbers, so no two rounds are the same. */
 const random = Math.random;
 const randInt = (min, max) => min + Math.floor(random() * (max - min + 1));
-const randFloat = (min, max) => min + random() * (max - min);
 const randNonZero = (min, max) => {
   let value;
   do value = randInt(min, max);
@@ -19,6 +18,3 @@ const shuffle = (list) => {
   }
   return copy;
 };
-
-/** One draw from N(0, 1), by the Box-Muller method. */
-const gaussian = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());

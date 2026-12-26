@@ -7,6 +7,3 @@ const createEl = (tag, className, html) => {
   if (html != null) element.innerHTML = html;
   return element;
 };
-
-/** Blend two [r, g, b] colours; t = 0 gives `from`, t = 1 gives `to`. */
-const mixColor = (from, to, t) => `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * t))})`;

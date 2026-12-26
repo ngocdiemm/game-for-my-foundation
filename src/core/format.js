@@ -1,11 +1,4 @@
 /* Turning numbers into text. All output uses a real minus sign (−). */
-const formatNumber = (value, digits = 1) =>
-  value
-    .toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-    .replace('-', '−');
-
-const percent = (value) => Math.round(value * 100) + '%';
-
 /** Shortest form: rounds to `digits` and drops trailing zeros. */
 const fmt = (value, digits = 2) => {
   const rounded = Math.round(value * 10 ** digits) / 10 ** digits;

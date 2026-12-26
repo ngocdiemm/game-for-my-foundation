@@ -4,20 +4,20 @@
 const SUPERSCRIPTS = {
   '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9,
   '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ᵃ': 'a', 'ᵇ': 'b', 'ᵏ': 'k', 'ˣ': 'x', 'ᵀ': 'T',
+  'ᵐ': 'm', 'ᵖ': 'p', '⁽': '(', '⁾': ')',
 }; // prettier-ignore
 
-/** Matrix as markup. `isMarked(row, column)` highlights cells. */
-const matrixHtml = (rows, isMarked = () => false) => {
-  const cell = (value, i, j) =>
-    `<span class="${isMarked(i, j) ? 'on' : ''}">${typeof value === 'number' ? fmt(value) : value}</span>`;
-  const cells = rows.map((row, i) => row.map((value, j) => cell(value, i, j)).join('')).join('');
+/** Matrix as markup. */
+const matrixHtml = (rows) => {
+  const cell = (value) => `<span>${typeof value === 'number' ? fmt(value) : value}</span>`;
+  const cells = rows.flat().map(cell).join('');
   return `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</span>`;
 };
 
 const renderInline = (text) =>
   text
     .replace(
-      /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵃᵇᵏˣᵀ]+/g,
+      /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵃᵇᵏˣᵀᵐᵖ⁽⁾]+/g,
       (run) => `<sup>${[...run].map((char) => SUPERSCRIPTS[char]).join('')}</sup>`,
     )
     .replace(/\( ?([^();]+;[^();]+?) ?\)/g, (_, body) =>
@@ -42,6 +42,31 @@ const renderLessonText = (text) => {
     html += marker ? BLOCKS[marker].line(line.slice(2)) : `<p>${line}</p>`;
   }
   return html + (BLOCKS[current]?.close || '');
+};
+
+/* Longest text of one card, in characters. Phones get shorter cards. */
+const cardLength = () => (innerWidth < 620 ? 260 : 400);
+
+/** Cuts a long section into cards. Examples, lists and formulas are never torn apart. */
+const splitIntoCards = (text) => {
+  const blocks = [];
+  let previous = '';
+  for (const line of text.trim().split('\n')) {
+    const marker = /^[=>-] /.test(line) ? line[0] : '';
+    const last = blocks[blocks.length - 1];
+    const belongsToLast = last && ((marker && marker === previous) || last.endsWith(':') || marker === '=');
+    if (belongsToLast) blocks[blocks.length - 1] += '\n' + line;
+    else blocks.push(line);
+    previous = marker;
+  }
+  const maxLength = cardLength();
+  const cards = [blocks.shift()];
+  for (const block of blocks) {
+    const last = cards.length - 1;
+    if (cards[last].length + block.length > maxLength) cards.push(block);
+    else cards[last] += '\n' + block;
+  }
+  return cards;
 };
 
 /** Polynomial from coefficients, highest power first. */

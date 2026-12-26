@@ -3,7 +3,6 @@ defineLesson({
   label: 'Vectors',
   title: 'Reach the target',
   icon: '<path d="M6 28 30 8M30 8h-9M30 8v9M6 28h12"/>',
-  goal: 'Combine two vectors to reach 3 targets exactly. At most 2 wrong checks earns full stars.',
   idea: 'A <b>vector</b> is a list of numbers and also an arrow. Scaling and adding vectors gives <b>linear combinations</b>, and everything you can reach is the <b>span</b>. A model represents every patient, image or word as a vector.',
   medical:
     'A gene expression profile is a vector with about 20,000 numbers. Patients with similar disease activity lie close together.',
@@ -25,10 +24,22 @@ np.linalg.norm(w)          # length`,
       'A list of numbers',
       `A <b>vector</b> is an ordered list of numbers. A patient can be a vector: v = (age, blood pressure, glucose) = (54, 130, 6.1). The count of numbers is the <b>dimension</b>. This patient lives in ℝ³, the space of all vectors with 3 real numbers.
 A small greyscale image with 28 × 28 pixels is a vector with 784 numbers. A word in a language model is a vector with hundreds or thousands of numbers.`,
+      checkQuestion(
+        'A vector holds the 12 lab values of one patient. In which space does it live?',
+        'ℝ¹²',
+        ['ℝ¹', 'ℝ¹⁴⁴'],
+        'The dimension is the count of numbers in the list.',
+      ),
     ],
     [
       'An arrow',
       `With 2 numbers you can draw it. v = (3, 2) is an arrow that goes 3 to the right and 2 up. Two arrows with the same length and direction are the same vector, wherever you draw them.`,
+      checkQuestion(
+        'You draw the arrow (3, 2) starting at the point (5, 5). Is it still the same vector?',
+        'Yes, length and direction did not change',
+        ['No, it now ends at (8, 7)', 'No, a vector must start at the origin'],
+        'A vector is only length and direction. Where you draw it does not matter.',
+      ),
     ],
     [
       'Add and scale',
@@ -38,6 +49,12 @@ A small greyscale image with 28 × 28 pixels is a vector with 784 numbers. A wor
 > 2·(1, 2) = (2, 4), the same direction and twice as long
 > −1·(1, 2) = (−1, −2), the opposite direction
 To add arrows, put the tail of the second one on the tip of the first.`,
+      checkQuestion(
+        'What is (2, 5) + (1, −3)?',
+        '(3, 2)',
+        ['(3, 8)', '(2, −15)'],
+        'Add each position on its own: 2 + 1 and 5 − 3.',
+      ),
     ],
     [
       'Length',
@@ -45,19 +62,47 @@ To add arrows, put the tail of the second one on the tip of the first.`,
 = ‖v‖ = √( v₁² + v₂² + ... + vₙ² )
 > ‖(3, 4)‖ = √(9 + 16) = 5
 Divide a vector by its length and you get a <b>unit vector</b> of length 1. The distance between two patients is ‖u − v‖. The L1 norm |v₁| + |v₂| + ... is a common alternative.`,
+      checkQuestion('What is the length of (6, 8)?', '10', ['14', '100'], '√(36 + 64) = √100 = 10.'),
     ],
     [
       'Linear combinations',
       `Take some vectors, scale them, add them up:
 = w = a·u + b·v
 The set of everything you can reach is the <b>span</b>. In the plane, two arrows that do not lie on one line reach every point. Two arrows on the same line reach only that line.`,
+      checkQuestion(
+        'Which vector is a linear combination of (1, 0) and (0, 0)?',
+        '(7, 0)',
+        ['(0, 7)', '(1, 1)'],
+        'The zero vector adds nothing, so only multiples of (1, 0) can be reached.',
+      ),
     ],
     [
       'Basis',
       `A <b>basis</b> is a smallest set of vectors that reaches everything. The standard basis of the plane is e₁ = (1, 0) and e₂ = (0, 1), because (3, 2) = 3·e₁ + 2·e₂. Other bases describe the same point with other numbers. Finding a <b>better basis</b> for data is the idea behind PCA and learned embeddings.`,
+      checkQuestion(
+        'How many vectors does a basis of the plane have?',
+        'Exactly 2',
+        ['At least 1', 'As many as you like'],
+        'One is too few to reach everything, and a third one is never needed.',
+      ),
     ],
   ],
   problems: [
+    () => {
+      const t = pick([
+          [3, 4, 5],
+          [6, 8, 10],
+          [5, 12, 13],
+          [8, 6, 10],
+        ]),
+        s = [pick([-1, 1]), pick([-1, 1])];
+      return numberProblem(
+        `What is the length of ${vectorText([t[0] * s[0], t[1] * s[1]])}?`,
+        t[2],
+        `√(${t[0] ** 2} + ${t[1] ** 2}) = √${t[2] ** 2} = ${t[2]}. Signs vanish when you square.`,
+        [t[0] + t[1], t[2] ** 2],
+      );
+    },
     () => {
       const u = [randInt(-5, 5), randInt(-5, 5)],
         v = [randInt(-5, 5), randInt(-5, 5)],
@@ -72,21 +117,6 @@ The set of everything you can reach is the <b>span</b>. In the plane, two arrows
           vectorText([u[0] + k * v[0] + 1, u[1] + k * v[1]]),
         ],
         `Scale v first: ${vectorText([k * v[0], k * v[1]])}. Then add position by position.`,
-      );
-    },
-    () => {
-      const t = pick([
-          [3, 4, 5],
-          [6, 8, 10],
-          [5, 12, 13],
-          [8, 6, 10],
-        ]),
-        s = [pick([-1, 1]), pick([-1, 1])];
-      return numberProblem(
-        `What is the length of ${vectorText([t[0] * s[0], t[1] * s[1]])}?`,
-        t[2],
-        `√(${t[0] ** 2} + ${t[1] ** 2}) = √${t[2] ** 2} = ${t[2]}. Signs vanish when you square.`,
-        [t[0] + t[1], t[2] ** 2],
       );
     },
     () => {
@@ -115,100 +145,4 @@ The set of everything you can reach is the <b>span</b>. In the plane, two arrows
       );
     },
   ],
-  run(c) {
-    const B = shuffle([
-      [
-        [2, 1],
-        [-1, 2],
-      ],
-      [
-        [1, 2],
-        [2, -1],
-      ],
-      [
-        [1, -1],
-        [1, 2],
-      ],
-      [
-        [2, 1],
-        [1, -1],
-      ],
-    ]);
-    let k = 0,
-      a = 1,
-      b = 1,
-      miss = 0,
-      T,
-      lk = 0;
-    const p = createPlane(c, 8),
-      s1 = c.stat('Target'),
-      s2 = c.stat('a·u + b·v');
-    const mk = () => {
-      let q;
-      do q = [randNonZero(-3, 3), randNonZero(-3, 3)];
-      while (
-        Math.abs(q[0] * B[k][0][0] + q[1] * B[k][1][0]) > 7 ||
-        Math.abs(q[0] * B[k][0][1] + q[1] * B[k][1][1]) > 7 ||
-        (q[0] === 1 && q[1] === 1)
-      );
-      T = [q[0] * B[k][0][0] + q[1] * B[k][1][0], q[0] * B[k][0][1] + q[1] * B[k][1][1]];
-    };
-    const w = () => [a * B[k][0][0] + b * B[k][1][0], a * B[k][0][1] + b * B[k][1][1]],
-      dr = () => {
-        const [u, v] = B[k],
-          q = w();
-        p.draw(
-          `<path d="M${p.sx(T[0]) - 11} ${p.sy(T[1])}h22M${p.sx(T[0])} ${p.sy(T[1]) - 11}v22" stroke="var(--peach)" stroke-width="5"/>` +
-            p.arrow(...u, 'var(--pink-mid)', 'u') +
-            p.arrow(...v, 'var(--blue-mid)', 'v') +
-            p.arrow(a * u[0], a * u[1], 'var(--pink)') +
-            p.arrow(q[0], q[1], 'var(--blue)', '', a * u[0], a * u[1]) +
-            dot(p.sx(q[0]), p.sy(q[1]), 6, 'var(--ink)'),
-        );
-        s1(`${k + 1}/3: ${vectorText(T)}`);
-        s2(vectorText(q));
-      };
-    const sa = c.slider('a (scales u)', -4, 4, 1, a, (v) => {
-        a = v;
-        if (T) dr();
-      }),
-      sb = c.slider('b (scales v)', -4, 4, 1, b, (v) => {
-        b = v;
-        if (T) dr();
-      });
-    c.btn(
-      'Check',
-      () => {
-        if (lk) return;
-        const q = w();
-        if (q[0] !== T[0] || q[1] !== T[1]) {
-          miss++;
-          return c.no(
-            'The tip of your path must land on the yellow cross. Move a first, then see what is missing.',
-            'think',
-          );
-        }
-        if (k === 2)
-          return c.win(
-            miss <= 2 ? 2 : 1,
-            'Three targets reached. Two independent vectors can reach the whole plane.',
-          );
-        lk = 1;
-        playSound('good');
-        c.say('Reached. New vectors, new target.');
-        c.after(1000, () => {
-          k++;
-          lk = 0;
-          mk();
-          sa(1);
-          sb(1);
-          dr();
-        });
-      },
-      1,
-    );
-    mk();
-    c.say('First walk a steps along u, then b steps along v. Reach the yellow cross.');
-    dr();
-  },
 });

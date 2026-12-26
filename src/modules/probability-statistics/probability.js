@@ -3,7 +3,6 @@ defineLesson({
   label: 'Events',
   title: 'Count the cases',
   icon: '<rect x="5" y="7" width="20" height="20" rx="4"/><circle cx="11" cy="13" r="1.500"/><circle cx="19" cy="21" r="1.500"/><path d="M28 10l6 3v14l-6 3"/>',
-  goal: 'Mark exactly the outcomes that belong to 4 events. At most 2 wrong checks earns full stars.',
   idea: 'With equally likely outcomes, <b>probability</b> is counting: favourable cases divided by all cases. "Or" joins sets, "and" takes the overlap, and "at least one" is easiest through the <b>complement</b>.',
   medical:
     'The chance that at least one of 10 independent tests raises a false alarm at 5% each is about 40%. This matters when you order a large lab panel.',
@@ -28,6 +27,12 @@ np.mean(d.sum(1) == 7)       # close to 6/36 = 0.167`,
 If all outcomes are equally likely:
 = P(event) = favourable outcomes / all outcomes
 > P(even) = 3/6 = 0.5`,
+      checkQuestion(
+        'You roll a die. What is P(5 or 6)?',
+        '1/3',
+        ['1/6', '1/2'],
+        '2 favourable outcomes out of 6.',
+      ),
     ],
     [
       'Three basic rules',
@@ -36,6 +41,7 @@ If all outcomes are equally likely:
 - The <b>complement</b>: P(not A) = 1 − P(A).
 > P(at least one six in 4 rolls) = 1 − P(no six) = 1 − (5/6)⁴ ≈ 0.52
 "At least one" is nearly always easier through the complement.`,
+      checkQuestion('P(A) = 0.85. What is P(not A)?', '0.15', ['0.85', '1.85'], 'Both together must be 1.'),
     ],
     [
       'Or: the union',
@@ -43,6 +49,12 @@ If all outcomes are equally likely:
 You subtract the overlap because you counted it twice.
 > 40% of patients have hypertension, 20% diabetes, 10% both
 > P(at least one) = 0.4 + 0.2 − 0.1 = 0.5`,
+      checkQuestion(
+        'P(A) = 0.5, P(B) = 0.3, P(A and B) = 0.1. What is P(A or B)?',
+        '0.7',
+        ['0.8', '0.15'],
+        'Subtract the overlap once.',
+      ),
     ],
     [
       'And: independence',
@@ -50,6 +62,12 @@ You subtract the overlap because you counted it twice.
 = P(A and B) = P(A)·P(B)
 > Two dice: P(both six) = 1/6 · 1/6 = 1/36
 In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes are <b>not</b> independent there.`,
+      checkQuestion(
+        'P(A) = 0.5, P(B) = 0.4, independent. What is P(A and B)?',
+        '0.2',
+        ['0.9', '0.1'],
+        'For independent events you may multiply.',
+      ),
     ],
     [
       'Counting',
@@ -58,13 +76,35 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
 - Choosing k from n without order:
 = C(n, k) = n! / ( k!·(n − k)! )
 > Choose 2 of 5 patients: 5!/(2!·3!) = 10 ways`,
+      checkQuestion(
+        'How many ways are there to choose 2 of 4 people?',
+        '6',
+        ['8', '12'],
+        '4·3/2 = 6, because the order does not matter.',
+      ),
     ],
     [
       'Where do probabilities come from?',
       `<b>Frequentists</b> read P as the long-run share of repeated experiments. <b>Bayesians</b> read P as a degree of belief that is updated by data. The rules of calculation are the same. Medicine and machine learning use both views.`,
+      checkQuestion(
+        'Who reads a probability as a degree of belief?',
+        'Bayesians',
+        ['Frequentists', 'Nobody'],
+        'Frequentists read it as a long-run share.',
+      ),
     ],
   ],
   problems: [
+    () => {
+      const n = randInt(4, 8),
+        k = randInt(2, 3);
+      return numberProblem(
+        `In how many ways can you choose ${k} of ${n} patients, if order does not matter?`,
+        choose(n, k),
+        `C(${n}, ${k}) = ${n}! / (${k}!·${n - k}!) = ${choose(n, k)}.`,
+        [n * k, choose(n, k) * factorial(k), n ** k],
+      );
+    },
     () => {
       const a = randInt(3, 6) / 10,
         b = randInt(2, 4) / 10,
@@ -74,27 +114,6 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         a + b - c,
         `${a} + ${b} − ${c} = ${fmt(a + b - c)}. The overlap was counted twice.`,
         [a + b, a * b, a + b + c],
-      );
-    },
-    () => {
-      const p = pick([0.1, 0.2, 0.05]),
-        n = randInt(2, 4);
-      return numberProblem(
-        `Each scan has a false alarm with probability ${p}, independently. What is the chance of at least one false alarm in ${n} scans?`,
-        1 - (1 - p) ** n,
-        `1 − P(none) = 1 − ${fmt(1 - p)}<sup>${n}</sup> = ${fmt(1 - (1 - p) ** n, 3)}.`,
-        [n * p, p ** n, (1 - p) ** n],
-        3,
-      );
-    },
-    () => {
-      const n = randInt(4, 8),
-        k = randInt(2, 3);
-      return numberProblem(
-        `In how many ways can you choose ${k} of ${n} patients, if order does not matter?`,
-        choose(n, k),
-        `C(${n}, ${k}) = ${n}! / (${k}!·${n - k}!) = ${choose(n, k)}.`,
-        [n * k, choose(n, k) * factorial(k), n ** k],
       );
     },
     () => {
@@ -109,90 +128,16 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         `P(A)·P(B) = ${fmt(a * b, 3)}. ${ind ? 'It equals P(A and B).' : 'It differs from P(A and B).'}`,
       );
     },
+    () => {
+      const p = pick([0.1, 0.2, 0.05]),
+        n = randInt(2, 4);
+      return numberProblem(
+        `Each scan has a false alarm with probability ${p}, independently. What is the chance of at least one false alarm in ${n} scans?`,
+        1 - (1 - p) ** n,
+        `1 − P(none) = 1 − ${fmt(1 - p)}<sup>${n}</sup> = ${fmt(1 - (1 - p) ** n, 3)}.`,
+        [n * p, p ** n, (1 - p) ** n],
+        3,
+      );
+    },
   ],
-  run(c) {
-    const Q = [
-      ['The sum is 7', (a, b) => a + b === 7],
-      ['Both dice show the same number', (a, b) => a === b],
-      ['At least one die shows a 6', (a, b) => a === 6 || b === 6],
-      ['The first die is even and the sum is at least 9', (a, b) => a % 2 === 0 && a + b >= 9],
-    ];
-    let k = 0,
-      miss = 0,
-      lk = 0,
-      S = new Set();
-    const q = c.stage.appendChild(createEl('p', 'qt')),
-      g = c.stage.appendChild(createEl('div', 'grid dice')),
-      s1 = c.stat('Event'),
-      s2 = c.stat('Marked');
-    c.stage.append(
-      createEl('p', 'cap', 'Rows: first die. Columns: second die. All 36 pairs are equally likely.'),
-    );
-    const dr = () => {
-      q.textContent = 'Event: ' + Q[k][0];
-      g.innerHTML =
-        '<span></span>' +
-        [1, 2, 3, 4, 5, 6].map((b) => `<span>${b}</span>`).join('') +
-        [1, 2, 3, 4, 5, 6]
-          .map(
-            (a) =>
-              `<span>${a}</span>` +
-              [1, 2, 3, 4, 5, 6]
-                .map(
-                  (b) => `<button data-v="${a}${b}" aria-pressed="${S.has('' + a + b)}">${a},${b}</button>`,
-                )
-                .join(''),
-          )
-          .join('');
-      s1(k + 1 + '/4');
-      s2(S.size + '/36');
-    };
-    g.onclick = (e) => {
-      const b = e.target.closest('button');
-      if (!b || lk) return;
-      const v = b.dataset.v;
-      S.has(v) ? S.delete(v) : S.add(v);
-      b.setAttribute('aria-pressed', S.has(v));
-      s2(S.size + '/36');
-      playSound('tap');
-    };
-    c.btn(
-      'Check',
-      () => {
-        if (lk) return;
-        let w = 0,
-          m = 0,
-          n = 0;
-        for (let a = 1; a < 7; a++)
-          for (let b = 1; b < 7; b++) {
-            const t = Q[k][1](a, b),
-              s = S.has('' + a + b);
-            n += t;
-            if (t && !s) m++;
-            if (!t && s) w++;
-          }
-        if (w || m) {
-          miss++;
-          return c.no(
-            `${m} outcomes are missing and ${w} do not belong. ${k === 2 ? 'Do not count (6,6) twice.' : k === 0 ? 'Remember that (2,5) and (5,2) are different outcomes.' : 'Check both conditions for each pair.'}`,
-            'think',
-          );
-        }
-        if (k === 3)
-          return c.win(miss <= 2 ? 2 : 1, `P = ${n}/36. You can now solve such problems by counting.`);
-        lk = 1;
-        playSound('good');
-        c.say(`P = ${n}/36 ≈ ${fmt(n / 36)}.`);
-        c.after(1500, () => {
-          k++;
-          lk = 0;
-          S = new Set();
-          dr();
-        });
-      },
-      1,
-    );
-    c.say('Two dice, 36 possible pairs. Click every pair that belongs to the event.');
-    dr();
-  },
 });

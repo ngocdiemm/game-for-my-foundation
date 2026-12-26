@@ -3,7 +3,6 @@ defineLesson({
   label: 'Chain rule',
   title: 'Peel the layers',
   icon: '<circle cx="12" cy="17" r="7"/><circle cx="20" cy="17" r="7"/><circle cx="28" cy="17" r="7"/>',
-  goal: 'Solve 6 chain rule problems. At most 1 mistake earns full stars.',
   idea: 'The <b>chain rule</b> multiplies the rates of nested functions: outside derivative times inside derivative. Backpropagation is this rule, applied to a function with millions of layers and weights.',
   medical:
     'Dose changes blood level, blood level changes blood pressure. The effect of dose on pressure is the product of both sensitivities.',
@@ -24,10 +23,22 @@ print(x.grad, -2 * x * torch.exp(-x**2))   # the same number`,
     [
       'Functions inside functions',
       `Most useful functions are nested, like (3x + 1)² or e^(−x²). The <b>chain rule</b> tells you how a change travels from the inside to the outside.`,
+      checkQuestion(
+        'What is the inside function of e^(−x²)?',
+        '−x²',
+        ['eˣ', '−2x'],
+        'It is what you compute first.',
+      ),
     ],
     [
       'The idea with gears',
       `Gear A turns gear B 3 times as fast. Gear B turns gear C 2 times as fast. So C turns 3·2 = 6 times as fast as A. Rates along a chain are <b>multiplied</b>.`,
+      checkQuestion(
+        'A turns B 4 times as fast, B turns C half as fast. How fast is C compared with A?',
+        '2 times',
+        ['4.5 times', '8 times'],
+        'Rates multiply: 4 · ½ = 2.',
+      ),
     ],
     [
       'The rule',
@@ -35,6 +46,12 @@ print(x.grad, -2 * x * torch.exp(-x**2))   # the same number`,
 = dy/dx = dy/du · du/dx
 = ( g(f(x)) )′ = g′( f(x) ) · f′(x)
 In words: the derivative of the outside, with the inside left untouched, times the derivative of the inside.`,
+      checkQuestion(
+        'y = u³ and u = 2x. What is dy/dx?',
+        '3u² · 2',
+        ['3u²', '3u² + 2'],
+        'Outside derivative times inside derivative.',
+      ),
     ],
     [
       'Worked examples',
@@ -45,12 +62,24 @@ A second one:
 > y = e^(−x²)
 > Inside: u = −x², du/dx = −2x. Outside: eᵘ stays eᵘ
 > dy/dx = −2x · e^(−x²)`,
+      checkQuestion(
+        'What is the derivative of (5x + 2)²?',
+        '10(5x + 2)',
+        ['2(5x + 2)', '25x²'],
+        '2u times the inside derivative 5.',
+      ),
     ],
     [
       'Longer chains',
       `With three layers you multiply three derivatives:
 = dy/dx = dy/dv · dv/du · du/dx
 This is exactly what <b>backpropagation</b> does. A network is a long chain, and training needs the derivative of the loss for every weight in it.`,
+      checkQuestion(
+        'y depends on v, v on u, u on x. How many factors has dy/dx?',
+        '3',
+        ['2', '1'],
+        'One factor for every link of the chain.',
+      ),
     ],
     [
       'The loss of one neuron',
@@ -59,9 +88,24 @@ This is exactly what <b>backpropagation</b> does. A network is a long chain, and
 > dŷ/dw = x
 > dL/dw = 2(ŷ − y)·x
 Check the meaning: if the prediction is too high and x is positive, the gradient is positive, so gradient descent lowers w. That is what you would do by hand.`,
+      checkQuestion('ŷ = 5, y = 3, x = 2, L = (ŷ − y)². What is dL/dw?', '8', ['4', '2'], '2·(5 − 3)·2 = 8.'),
     ],
   ],
   problems: [
+    () => {
+      const a = randNonZero(-5, 6);
+      const A = a === 1 ? 2 : a;
+      return textProblem(
+        `Differentiate e<sup>${polyHtml([A, 0])}</sup>`,
+        `${A === -1 ? '−' : fmt(A)}e<sup>${polyHtml([A, 0])}</sup>`,
+        [
+          `e<sup>${polyHtml([A, 0])}</sup>`,
+          `${A === -1 ? '−' : fmt(A)}e<sup>x</sup>`,
+          `${fmt(A)}x·e<sup>${polyHtml([A, 0])}</sup>`,
+        ],
+        `The outside eᵘ stays the same. Multiply by the derivative of the inside, ${fmt(A)}.`,
+      );
+    },
     () => {
       const a = randNonZero(-4, 5),
         b = randNonZero(-5, 5),
@@ -77,20 +121,6 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
           `${fmt(a)}(${i})${u}`,
         ],
         `Outside: ${n}·( )${u}. Inside derivative: ${fmt(a)}. Multiply: ${n}·(${fmt(a)}) = ${fmt(n * a)}.`,
-      );
-    },
-    () => {
-      const a = randNonZero(-5, 6);
-      const A = a === 1 ? 2 : a;
-      return textProblem(
-        `Differentiate e<sup>${polyHtml([A, 0])}</sup>`,
-        `${A === -1 ? '−' : fmt(A)}e<sup>${polyHtml([A, 0])}</sup>`,
-        [
-          `e<sup>${polyHtml([A, 0])}</sup>`,
-          `${A === -1 ? '−' : fmt(A)}e<sup>x</sup>`,
-          `${fmt(A)}x·e<sup>${polyHtml([A, 0])}</sup>`,
-        ],
-        `The outside eᵘ stays the same. Multiply by the derivative of the inside, ${fmt(A)}.`,
       );
     },
     () => {
@@ -122,5 +152,4 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
       );
     },
   ],
-  run: drillLevel('chain-rule', 6),
 });
