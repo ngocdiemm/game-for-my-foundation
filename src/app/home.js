@@ -1,0 +1,117 @@
+/* Home page: the village map, the notebook and the study guide. */
+const countDone = (lessons) => lessons.filter((lesson) => progress.stars(lesson.id)).length;
+const nextLessonIndex = () => LESSONS.findIndex((lesson) => !progress.stars(lesson.id));
+const lessonsOf = (part) => LESSONS.filter((lesson) => lesson.module === part || lesson.chapter === part);
+
+const progressBar = (lessons) => {
+  const done = countDone(lessons);
+  return `<div class="meter"><i style="width:${(done / lessons.length) * 100}%"></i></div><span class="meter-text">${done} of ${lessons.length} lessons done</span>`;
+};
+
+const houseButton = (lesson) => {
+  const stars = progress.stars(lesson.id);
+  const isNext = lesson.index === nextLessonIndex();
+  return `<button class="home-lesson${isNext ? ' now' : ''}" data-lesson="${lesson.index}" aria-label="Lesson ${lesson.index + 1}: ${lesson.title}, ${stars} of 3 stars">
+    ${mushroomHouse(lesson.index, lesson.icon)}
+    <span class="home-lesson-name">${lesson.index + 1}. ${lesson.label}</span><span class="stars">${starRow(stars)}</span></button>`;
+};
+
+const chapterHtml = (chapter) => {
+  const lessons = lessonsOf(chapter);
+  const houses = `<div class="houses">${lessons.map(houseButton).join('')}</div>`;
+  if (!chapter.title) return houses;
+  return `<section class="chapter chapter-${chapter.id}${chapter.featured ? ' featured' : ''}">
+    ${chapter.featured ? featuredScene(chapter.featured) : ''}
+    <div class="chapter-body"><h3>${chapter.title}</h3><p>${chapter.blurb}</p>${progressBar(lessons)}${houses}</div></section>`;
+};
+
+const moduleHtml = (module, i) => `<section class="module module-${module.id}" id="module-${module.id}">
+  <div class="in">
+    <header class="module-head">
+      <div class="module-guide bob">${villager(module.guide)}</div>
+      <div class="module-title"><span class="module-number">Module ${i + 1}</span><h2>${module.title}</h2>
+        <p class="bubble">${module.greeting}</p>${progressBar(lessonsOf(module))}</div>
+      <div class="module-scene">${moduleScene(i)}</div>
+    </header>
+    <div class="chapters">${module.chapters.map(chapterHtml).join('')}</div>
+  </div></section>`;
+
+const moduleCard = (
+  module,
+) => `<button class="module-card module-card-${module.id}" data-module="${module.id}">
+  ${villager(module.guide)}<span><b>${module.title}</b>${progressBar(lessonsOf(module))}</span></button>`;
+
+/** Formula, code, reading and exercise: used in the notebook and after a level. */
+const lessonExtras = (lesson) => `<p class="f">${lesson.formula}</p><pre>${lesson.code}</pre>
+  <p><b>Read:</b> <a href="${lesson.reading[1]}">${lesson.reading[0]}</a></p><p><b>Exercise:</b> ${lesson.exercise}</p>`;
+
+const notebookCard = (lesson) => {
+  const name = `${lesson.index + 1}. ${lesson.title}`;
+  if (!progress.stars(lesson.id)) {
+    return `<button class="lock" data-lesson="${lesson.index}">${name}<span>Learn</span></button>`;
+  }
+  return `<details><summary>${name}</summary><p>${lesson.idea}</p><p><b>In medicine:</b> ${lesson.medical}</p>
+    <div class="more">${lessonExtras(lesson)}</div><button class="b" data-lesson="${lesson.index}" data-view="lesson">Read the lesson again</button></details>`;
+};
+
+const RESET_LABEL = 'Reset progress';
+
+const renderHome = () => {
+  const next = nextLessonIndex();
+  const done = countDone(LESSONS);
+  const stars = LESSONS.reduce((sum, lesson) => sum + progress.stars(lesson.id), 0);
+  $('#continue').textContent =
+    next < 0 ? 'Play again from lesson 1' : `${done ? 'Continue' : 'Start'}: ${LESSONS[next].title}`;
+  $('#module-cards').innerHTML = MODULES.map(moduleCard).join('');
+  $('#village').innerHTML = MODULES.map(moduleHtml).join('');
+  $('#notebook').innerHTML = MODULES.map(
+    (module) =>
+      `<h3>${module.title}</h3><div class="cards">${lessonsOf(module).map(notebookCard).join('')}</div>`,
+  ).join('');
+  for (const { id } of RESEARCH_PATH) $(`#path-${id}`).checked = progress.isChecked(id);
+  $('#total').textContent =
+    `${stars}/${LESSONS.length * MAX_STARS} stars. Progress is saved in this browser.`;
+  $('#reset').hidden = !done;
+  $('#reset').textContent = RESET_LABEL;
+};
+
+/** Everything on the home page that is built or wired up only once. */
+const initHome = () => {
+  $('#hero-scene').innerHTML = heroScene();
+  $('#lesson-count').textContent = LESSONS.length;
+  $('#study-guide').innerHTML = villager('dreamer');
+  $('#notebook-guide').innerHTML = villager('painter');
+  $('#path-guide').innerHTML = villager('mochi');
+  $('#symbols').innerHTML = SYMBOLS.map(
+    ([symbol, meaning]) => `<div><b>${symbol}</b><span>${meaning}</span></div>`,
+  ).join('');
+  $('#path').innerHTML = RESEARCH_PATH.map(
+    ({ id, text }) => `<label><input type="checkbox" id="path-${id}"><span>${text}</span></label>`,
+  ).join('');
+
+  $('#path').onchange = (event) => {
+    progress.setChecked(event.target.id.replace('path-', ''), event.target.checked);
+    playSound('tap');
+  };
+  $('#continue').onclick = () => {
+    playSound('tap');
+    goTo(Math.max(0, nextLessonIndex()));
+  };
+  $('#home').addEventListener('click', (event) => {
+    const lessonButton = event.target.closest('[data-lesson]');
+    const moduleButton = event.target.closest('[data-module]');
+    if (lessonButton) {
+      playSound('tap');
+      goTo(Number(lessonButton.dataset.lesson), lessonButton.dataset.view);
+    }
+    if (moduleButton) $(`#module-${moduleButton.dataset.module}`).scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#reset').onclick = () => {
+    if ($('#reset').textContent === RESET_LABEL) {
+      $('#reset').textContent = 'Press again to erase all stars';
+      return;
+    }
+    progress.reset();
+    renderHome();
+  };
+};
