@@ -19,7 +19,7 @@ for _ in range(100):          # inference = walk downhill in y
   quiz: {
     question: 'The energy is low for every pair (x, y). What happened?',
     options: ['The model has collapsed', 'The model is perfect', 'The learning rate is too small'],
-    why: 'An energy that is flat cannot tell good from bad.',
+    why: 'The energy should be low for pairs that fit and high for pairs that do not. If it is low everywhere, the model cannot tell a good answer from a bad one. That is collapse. True pairs still look fine, so the fault is easy to overlook.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ To answer, search for the y with the lowest energy.`,
         'What does a high energy mean?',
         'x and y do not fit',
         ['x and y fit well', 'x is large'],
-        'Like a ball high up on a hill.',
+        'The energy measures how badly two things fit, so a high value means a bad match. The best answer has the lowest energy, like a ball that rests in a valley. How large x is does not matter.',
       ),
     ],
     [
@@ -44,7 +44,7 @@ Z is the sum over all y, and that is the hard part.`,
         'What makes p(y | x) hard to compute?',
         'The sum Z over all y',
         ['The minus sign', 'The exponential'],
-        'Energies alone avoid it.',
+        'Z adds up e^(−E) over every possible y. There are far more possible videos than any computer could go through. The exponential and the minus sign are easy, because they need only one y at a time.',
       ),
     ],
     [
@@ -54,7 +54,7 @@ Z is the sum over all y, and that is the hard part.`,
         'Left (−1) and right (+1) are equally likely. What does a squared error model predict?',
         '0',
         ['−1', '1'],
-        'The mean, which never happens.',
+        'Squared error is smallest for the average: 0.5·(−1) + 0.5·1 = 0. But 0 means straight on, and that never happens. Answering −1 or 1 would be a real turn, but it costs more on average, so the model avoids it.',
       ),
       graphFigure({
         label: 'An energy with two valleys',
@@ -76,7 +76,7 @@ z must be limited. If it may hold everything, it simply copies y, and every y ha
         'Why must z carry little information?',
         'Otherwise it copies the answer',
         ['To save memory', 'z must be positive'],
-        'Then the energy is low everywhere: collapse.',
+        'z should hold only what x cannot tell, such as "turns left". If z could hold everything, it would simply carry the whole answer y. Then every y would get a low energy, and the model could not tell good from bad.',
       ),
     ],
     [
@@ -89,7 +89,7 @@ JEPA uses the second way.`,
         'Training only lowers the energy of true pairs. What may happen?',
         'Energy becomes low everywhere',
         ['Energy becomes high everywhere', 'Nothing bad'],
-        'Nothing pushes back.',
+        'The easiest way to lower the energy of true pairs is to lower it for all pairs. Nothing in this training pushes the wrong pairs up. So the energy can become flat, which is collapse. A second force is needed, contrastive or regularised.',
       ),
     ],
     [
@@ -100,7 +100,7 @@ The energy is the prediction error in representation space. Planning becomes ene
         'What is the energy of a JEPA?',
         'The prediction error between two vectors',
         ['The electricity it needs', 'The number of pixels'],
-        'Low error means that x and y fit.',
+        'A JEPA predicts the vector of y from the vector of x and compares it with the real one. The squared distance between them is the energy: small if y fits x, large if not. Pixels are not compared at all.',
       ),
     ],
   ],
@@ -111,7 +111,7 @@ The energy is the prediction error in representation space. Planning becomes ene
       return numberProblem(
         `Two answers have the energies ${a} and ${b}. What is p of the first, e^(−E)/Z?`,
         1 / (1 + Math.exp(a - b)),
-        `1/(1 + e^(−${b - a})).`,
+        `Each answer gets the weight e^(−E), and Z is the sum of both. Only the gap ${b} − ${a} = ${b - a} matters: p = 1/(1 + e^(−${b - a})) ≈ 1/(1 + ${fmt(Math.exp(a - b), 4)}) ≈ ${fmt(1 / (1 + Math.exp(a - b)), 3)}. The first answer has the lower energy, so it gets more than half.`,
         [1 / (1 + Math.exp(b - a)), b / (a + b) === 1 ? 0.5 : b / (a + b), 0.5],
         3,
       );
@@ -123,7 +123,7 @@ The energy is the prediction error in representation space. Planning becomes ene
       return numberProblem(
         `Prediction ${vectorText(p)}, target ${vectorText(y)}. What is the energy ‖ẑ − z‖²?`,
         e,
-        `Add the squared differences.`,
+        `Subtract place by place, square and add: (${p[0]} − ${y[0]})² + (${p[1]} − ${y[1]})² = ${(p[0] - y[0]) ** 2} + ${(p[1] - y[1]) ** 2} = ${e}. The small 2 behind the bars means the squared distance, so do not take a root at the end.`,
         [Math.abs(p[0] - y[0]) + Math.abs(p[1] - y[1]), e * e + 1, Math.sqrt(e)],
       );
     },
@@ -134,7 +134,7 @@ The energy is the prediction error in representation space. Planning becomes ene
         `Energies: y₁ → ${e[0]}, y₂ → ${e[1]}, y₃ → ${e[2]}. Which answer does the model give?`,
         'y' + '₁₂₃'[i],
         ['y₁', 'y₂', 'y₃'],
-        'The lowest energy fits best.',
+        `A low energy means a good fit, so look for the smallest number. Among ${e.join(', ')} it is ${Math.min(...e)}, and that belongs to y${'₁₂₃'[i]}. The highest energy, ${Math.max(...e)}, marks the answer that fits worst.`,
       );
     },
     () => {
@@ -142,7 +142,7 @@ The energy is the prediction error in representation space. Planning becomes ene
       return numberProblem(
         `E(x, y, z) is ${z.join(', ')} for three values of z. What is F(x, y)?`,
         Math.min(...z),
-        'Take the smallest value over z.',
+        `F asks for the z that explains the pair best, so it takes the smallest energy: the minimum of ${z.join(', ')} is ${Math.min(...z)}. An average would mix in values of z that do not fit, for example a left turn for a car that turned right.`,
         [Math.max(...z), (z[0] + z[1] + z[2]) / 3],
       );
     },

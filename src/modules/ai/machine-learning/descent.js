@@ -21,7 +21,7 @@ for step in range(15):
   quiz: {
     question: 'The training loss keeps jumping up and down around a value. What should you try first?',
     options: ['Lower the learning rate', 'Raise the learning rate', 'Add more layers'],
-    why: 'The steps are longer than the valley is wide. Shorter steps can settle into it.',
+    why: 'The loss jumps because each step is so long that it lands on the other side of the valley. With a smaller learning rate the steps can settle near the bottom. A larger one would make the jumps worse.',
   },
   sections: [
     [
@@ -31,7 +31,7 @@ for step in range(15):
         'What does training search for?',
         'The weights with the lowest loss',
         ['The largest gradient', 'The best patient'],
-        'Low loss means good predictions on the training data.',
+        'The loss measures how wrong the predictions are, so training looks for the weights that make it as small as possible. The gradient is only the tool that shows the way. It becomes 0 at the lowest point, not large.',
       ),
     ],
     [
@@ -47,7 +47,7 @@ for step in range(15):
         'L(w) = w², w = 5, η = 0.1. What is the next w?',
         '4',
         ['6', '4.5'],
-        'The gradient is 10, so 5 − 1.',
+        'For w² the slope is 2w, here 2·5 = 10. Multiply it by the learning rate: 0.1·10 = 1. Then step against the slope: 5 − 1 = 4. Adding instead gives 6, which is uphill.',
       ),
     ],
     [
@@ -60,7 +60,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
         'The loss explodes to infinity after 3 steps. What do you change?',
         'Lower the learning rate',
         ['Raise the learning rate', 'Train longer'],
-        'The steps jump over the valley.',
+        'The steps are so long that each one lands higher on the other side of the valley. So the slope gets steeper and the next step even longer, until the loss explodes. Smaller steps stop this, but training longer would not.',
       ),
     ],
     [
@@ -71,7 +71,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
         '1,000 patients, batch size 50. How many steps are in one epoch?',
         '20',
         ['50', '1,000'],
-        '1,000/50 = 20.',
+        'One epoch means that every patient is used once. Each step takes 50 patients, so 1,000/50 = 20 steps are needed. The 50 is the size of one batch, not the number of steps.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
         'What does momentum do?',
         'It keeps a running average of past gradients',
         ['It raises the learning rate each step', 'It removes bad data'],
-        'Like a heavy ball, it rolls through small bumps.',
+        'Averaging the past gradients keeps the general direction and smooths out sudden changes. A heavy ball rolls in the same way: small bumps hardly stop it. The learning rate itself is not changed by momentum.',
       ),
     ],
     [
@@ -91,7 +91,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
         'What helps gradient descent to walk straight?',
         'Inputs on the same scale',
         ['More labels', 'Larger weights at the start'],
-        'Then the valley is round instead of long and narrow.',
+        'If one input has large numbers and another small ones, the valley becomes long and narrow, and the steps zigzag between its walls. With inputs on the same scale the valley is rounder, and the slope points more directly to the lowest point.',
       ),
     ],
   ],
@@ -102,7 +102,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
       return numberProblem(
         `L(w) = w², w = ${fmt(w)}, η = ${e}. What is w after one step?`,
         w - e * 2 * w,
-        `L′ = 2w = ${fmt(2 * w)}. ${fmt(w)} − ${e}·(${fmt(2 * w)}) = ${fmt(w - e * 2 * w)}.`,
+        `The slope of w² is 2w = ${fmt(2 * w)}. Go against it, with the step size ${e}: ${fmt(w)} − ${e}·(${fmt(2 * w)}) = ${fmt(w - e * 2 * w)}. The new w is closer to 0, where the loss is lowest. Adding the step would lead uphill.`,
         [w + e * 2 * w, w - e * w, w - 2 * w],
       );
     },
@@ -112,7 +112,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
       return numberProblem(
         `${b * k} patients, batch size ${b}. How many steps does one epoch have?`,
         k,
-        `${b * k}/${b} = ${k}.`,
+        `In one epoch every patient is used once. Each step uses ${b} patients, so divide: ${b * k}/${b} = ${k} steps. After that, the next epoch starts with the same patients in a new order.`,
         [b, b * k],
       );
     },
@@ -121,7 +121,7 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
         'Why use mini-batches instead of the whole dataset for each step?',
         'Many cheap, slightly noisy steps make faster progress',
         ['The gradient becomes exact', 'They remove overfitting completely', 'The loss becomes convex'],
-        'A mini-batch gradient is a sample mean. It is right on average and much cheaper.',
+        'The mean gradient over a few patients is close to the mean over all, and it costs far less. So in the same time you can take many more steps. The gradient is then a bit noisy, not exact, and overfitting is still possible.',
       ),
     () => {
       const q = pick([
@@ -137,7 +137,9 @@ Try values like 0.1, 0.01, 0.001 and look at the loss curve. A <b>schedule</b> s
           'The model is finished',
           'The labels are perfect',
         ],
-        'Large steps overshoot the valley, small steps crawl.',
+        q[1].endsWith('high')
+          ? 'When the steps are too long, they jump over the valley and land higher on the other side. The numbers then grow until the computer cannot store them, and it reports "nan". Slow but steady progress would point to steps that are too short.'
+          : 'The loss goes down steadily, so the direction is right, but each step covers little ground. A larger learning rate would get there sooner. Steps that are too long would show up as jumps, not as slow progress.',
       );
     },
   ],

@@ -17,7 +17,7 @@ slope(lambda x: x**2, 3)     # 6.0`,
   quiz: {
     question: 'The secant slopes of f at x = 1 are 3.5, 3.05, 3.005 as h shrinks. What is f′(1)?',
     options: ['3', '3.5', '0'],
-    why: 'The values approach 3. The derivative is the limit, not one of the steps.',
+    why: 'The slopes 3.5, 3.05, 3.005 come closer and closer to 3 as the two points move together. The derivative is this limit. The 3.5 is only the slope for one rather large step, and only h shrinks to 0, not the slope.',
   },
   sections: [
     [
@@ -27,7 +27,7 @@ slope(lambda x: x**2, 3)     # 6.0`,
         'What does f′(2) tell you?',
         'The slope of the curve at x = 2',
         ['The height of the curve at x = 2', 'The area up to x = 2'],
-        'The height is f(2). The derivative is the steepness.',
+        'The small mark in f′ stands for the derivative, and this is the steepness of the curve at one point. The height at x = 2 is f(2), without the mark. The area under a curve belongs to integrals.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ A function is <b>continuous</b> if its limit at each point equals its value ther
         'What does (x² − 9)/(x − 3) approach as x → 3?',
         '6',
         ['0', 'It has no limit'],
-        'The fraction equals x + 3, which approaches 6.',
+        'Factor the top: x² − 9 = (x − 3)(x + 3). The factor x − 3 cancels, so x + 3 is left, and close to 3 this is close to 6. The 0/0 at x = 3 itself does not mean that the limit is 0 or missing.',
       ),
     ],
     [
@@ -55,7 +55,7 @@ Now let h shrink towards 0. The secant turns into the <b>tangent</b>, and its sl
         'What does the secant become when h → 0?',
         'The tangent',
         ['The x axis', 'A parabola'],
-        'The two points merge into one.',
+        'The secant goes through two points of the curve. When h shrinks, the second point slides towards the first. In the end the line touches the curve at this one point and has the same steepness there. That line is the tangent.',
       ),
     ],
     [
@@ -66,7 +66,12 @@ Now let h shrink towards 0. The secant turns into the <b>tangent</b>, and its sl
 > Divide by h: 2x + h
 > Let h → 0: f′(x) = 2x
 So at x = 3 the parabola has slope 6. At x = 0 it is flat.`,
-      checkQuestion('f(x) = x². What is the slope at x = 5?', '10', ['25', '5'], 'f′(x) = 2x, so 2·5.'),
+      checkQuestion(
+        'f(x) = x². What is the slope at x = 5?',
+        '10',
+        ['25', '5'],
+        'The derivative of x² is 2x. At x = 5 this gives 2·5 = 10. The 25 is the height f(5) = 5², not the slope. The 5 is only the place where you look.',
+      ),
     ],
     [
       'How to read a derivative',
@@ -79,7 +84,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
         'C(t) is the drug level in mg/L and C′(3) = −2. What does it mean?',
         'At hour 3 the level falls by 2 mg/L per hour',
         ['The level at hour 3 is −2', 'The level fell by 2 in total'],
-        'A derivative is a rate with units of output per input.',
+        'The unit of a derivative is output per input, here mg/L per hour. The minus sign says that the level is falling at that moment. The level itself is C(3), and a drug level cannot be negative.',
       ),
     ],
     [
@@ -89,7 +94,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
         'Why has |x| no derivative at 0?',
         'The left slope is −1 and the right slope is 1',
         ['It is not defined at 0', 'It has a jump at 0'],
-        'The graph has a corner, so no single tangent fits.',
+        'Left of 0 the graph falls with slope −1, right of 0 it rises with slope 1. At the corner these two do not agree, so no single tangent fits. The function itself is fine there: |0| = 0, without any jump.',
       ),
     ],
   ],
@@ -99,7 +104,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
       return numberProblem(
         `f(x) = x², so f′(x) = 2x. What is the slope at x = ${fmt(x)}?`,
         2 * x,
-        `f′(${fmt(x)}) = 2·(${fmt(x)}) = ${fmt(2 * x)}.`,
+        `Put ${fmt(x)} into 2x: 2·(${fmt(x)}) = ${fmt(2 * x)}. ${x < 0 ? 'Left of 0 the parabola falls, so the slope is negative.' : 'Right of 0 the parabola rises, so the slope is positive.'} Do not mix this up with the height f(${fmt(x)}), which is the square.`,
         [x * x, x],
       );
     },
@@ -113,7 +118,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
         `f′(5) = ${fmt(s[0])}. What does the function do at x = 5?`,
         `It is ${s[1]}`,
         ['It is rising', 'It is falling', 'It is flat for a moment', 'It equals zero'],
-        `The sign of the derivative gives the direction. It says nothing about the height f(5).`,
+        `The sign of f′ gives the direction. ${s[0] > 0 ? 'Here it is positive, so the curve goes up at this point.' : s[0] < 0 ? 'Here it is negative, so the curve goes down at this point.' : 'Here it is 0, so the curve goes neither up nor down at this point.'} It says nothing about the height, so you cannot know whether f(5) is zero.`,
       );
     },
     () => {
@@ -122,7 +127,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
       return numberProblem(
         `f(x) = x². What is the slope of the secant between x = ${x} and x = ${fmt(x + h)}?`,
         2 * x + h,
-        `(${fmt((x + h) ** 2)} − ${x * x}) / ${h} = ${fmt(2 * x + h)}. The exact derivative is ${2 * x}, and a smaller h gets closer to it.`,
+        `The slope is the change in height divided by the change in x: (${fmt((x + h) ** 2)} − ${x * x})/${h} = ${fmt(2 * x + h)}. The exact slope at x = ${x} is 2·${x} = ${2 * x}. A smaller step brings the secant closer to it.`,
         [2 * x, (x + h) ** 2 - x * x === 2 * x + h ? x : (x + h) ** 2 - x * x],
       );
     },
@@ -131,7 +136,7 @@ We also write dy/dx or df/dx. It reads: "a tiny change in y divided by the tiny 
       return numberProblem(
         `What is lim(x→${a}) (x² − ${a * a}) / (x − ${a})?`,
         2 * a,
-        `x² − ${a * a} = (x − ${a})(x + ${a}). The fraction is x + ${a}, which approaches ${2 * a}.`,
+        `At x = ${a} top and bottom are both 0, so simplify first. The top is (x − ${a})(x + ${a}), and x − ${a} cancels. What remains, x + ${a}, comes close to ${2 * a} when x comes close to ${a}.`,
         [0, a, a * a],
       );
     },

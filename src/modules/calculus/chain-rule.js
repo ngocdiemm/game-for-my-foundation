@@ -17,7 +17,7 @@ print(x.grad, -2 * x * torch.exp(-x**2))   # the same number`,
   quiz: {
     question: 'dy/du = 4 and du/dx = −3. What is dy/dx?',
     options: ['−12', '1', '−4/3'],
-    why: 'Rates along a chain are multiplied.',
+    why: 'If x grows a little, u changes −3 times as much. Then y changes 4 times as much as u. Together that is 4·(−3) = −12. Adding the two rates gives 1, but rates along a chain multiply.',
   },
   sections: [
     [
@@ -27,7 +27,7 @@ print(x.grad, -2 * x * torch.exp(-x**2))   # the same number`,
         'What is the inside function of e^(−x²)?',
         '−x²',
         ['eˣ', '−2x'],
-        'It is what you compute first.',
+        'Ask what you compute first when you put in a number: first −x², then e to this power. So −x² is the inside and the exponential is the outside. The −2x is the derivative of the inside, which you need later.',
       ),
     ],
     [
@@ -37,7 +37,7 @@ print(x.grad, -2 * x * torch.exp(-x**2))   # the same number`,
         'A turns B 4 times as fast, B turns C half as fast. How fast is C compared with A?',
         '2 times',
         ['4.5 times', '8 times'],
-        'Rates multiply: 4 · ½ = 2.',
+        'One turn of A gives 4 turns of B. Each turn of B gives half a turn of C, so 4·½ = 2. The 4.5 comes from adding, and 8 would need a gear C that turns twice as fast as B.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ In words: the derivative of the outside, with the inside left untouched, times t
         'y = u³ and u = 2x. What is dy/dx?',
         '3u² · 2',
         ['3u²', '3u² + 2'],
-        'Outside derivative times inside derivative.',
+        'The outside u³ has the derivative 3u². The inside 2x has the derivative 2. The chain rule multiplies them: 3u² · 2. Leaving out the 2 ignores that u changes twice as fast as x, and adding it is the wrong operation.',
       ),
     ],
     [
@@ -66,7 +66,7 @@ A second one:
         'What is the derivative of (5x + 2)²?',
         '10(5x + 2)',
         ['2(5x + 2)', '25x²'],
-        '2u times the inside derivative 5.',
+        'The outside is u², so its derivative is 2u = 2(5x + 2). The inside 5x + 2 has the derivative 5. Multiply: 2·5 = 10, so 10(5x + 2). Writing 2(5x + 2) forgets the inside.',
       ),
     ],
     [
@@ -78,7 +78,7 @@ This is exactly what <b>backpropagation</b> does. A network is a long chain, and
         'y depends on v, v on u, u on x. How many factors has dy/dx?',
         '3',
         ['2', '1'],
-        'One factor for every link of the chain.',
+        'The change travels over three links: from x to u, from u to v, and from v to y. Each link has its own rate, so there are 3 factors: dy/dv · dv/du · du/dx. A network with more layers simply has more factors.',
       ),
     ],
     [
@@ -88,7 +88,12 @@ This is exactly what <b>backpropagation</b> does. A network is a long chain, and
 > dŷ/dw = x
 > dL/dw = 2(ŷ − y)·x
 Check the meaning: if the prediction is too high and x is positive, the gradient is positive, so gradient descent lowers w. That is what you would do by hand.`,
-      checkQuestion('ŷ = 5, y = 3, x = 2, L = (ŷ − y)². What is dL/dw?', '8', ['4', '2'], '2·(5 − 3)·2 = 8.'),
+      checkQuestion(
+        'ŷ = 5, y = 3, x = 2, L = (ŷ − y)². What is dL/dw?',
+        '8',
+        ['4', '2'],
+        'The error is ŷ − y = 5 − 3 = 2. The square turns it into 2·2 = 4, and the inside derivative with respect to w is x = 2. So 4·2 = 8. Stopping at 4 forgets the x.',
+      ),
     ],
   ],
   problems: [
@@ -103,7 +108,7 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
           `${A === -1 ? '−' : fmt(A)}e<sup>x</sup>`,
           `${fmt(A)}x·e<sup>${polyHtml([A, 0])}</sup>`,
         ],
-        `The outside eᵘ stays the same. Multiply by the derivative of the inside, ${fmt(A)}.`,
+        `The outside is e to the power u, and its derivative is the same function again. The inside ${polyHtml([A, 0])} has the derivative ${fmt(A)}. Multiply both, so ${fmt(A)} goes to the front. The power itself does not change.`,
       );
     },
     () => {
@@ -112,6 +117,7 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
         n = randInt(2, 4);
       const i = polyHtml([a, b]),
         u = n > 2 ? `<sup>${n - 1}</sup>` : '';
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return textProblem(
         `Differentiate (${i})<sup>${n}</sup>`,
         `${fmt(n * a)}(${i})${u}`,
@@ -120,7 +126,7 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
           `${fmt(n * a)}(${i})<sup>${n}</sup>`,
           `${fmt(a)}(${i})${u}`,
         ],
-        `Outside: ${n}·( )${u}. Inside derivative: ${fmt(a)}. Multiply: ${n}·(${fmt(a)}) = ${fmt(n * a)}.`,
+        `Outside: the power ${n} comes to the front and drops by one. Inside: ${i} has the derivative ${fmt(a)}. Multiply the two numbers: ${n}·${br(a)} = ${fmt(n * a)}. The bracket itself stays as it is, because the inside is left untouched.`,
       );
     },
     () => {
@@ -134,7 +140,7 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
           `${n}x${n > 2 ? `<sup>${n - 1}</sup>` : ''}`,
           `ln(${n}x${n > 2 ? `<sup>${n - 1}</sup>` : ''})`,
         ],
-        'Outside: 1/u. Inside derivative goes to the top.',
+        `The derivative of ln u is 1/u, so the inside x<sup>${n}</sup> + ${a} goes below the line. Its own derivative, ${n}x${n > 2 ? `<sup>${n - 1}</sup>` : ''}, goes on top. The constant ${a} disappears there, because it never changes.`,
       );
     },
     () => {
@@ -144,10 +150,11 @@ Check the meaning: if the prediction is too high and x is positive, the gradient
         y = randInt(-4, 8),
         p = w * x + b,
         g = 2 * (p - y) * x;
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `ŷ = w·x + b with w = ${w}, x = ${fmt(x)}, b = ${fmt(b)}. The true value is y = ${fmt(y)} and L = (ŷ − y)². What is dL/dw?`,
         g,
-        `ŷ = ${fmt(p)}. dL/dŷ = 2·(${fmt(p)} − ${fmt(y)}) = ${fmt(2 * (p - y))}. Times x = ${fmt(x)}: ${fmt(g)}.`,
+        `First the prediction: ${w}·${br(x)} + ${br(b)} = ${fmt(p)}. Outside: 2·(ŷ − y) = 2·(${fmt(p)} − ${br(y)}) = ${fmt(2 * (p - y))}. Inside: the derivative with respect to w is x = ${fmt(x)}. Multiply: ${fmt(2 * (p - y))}·${br(x)} = ${fmt(g)}.`,
         [2 * (p - y), (p - y) ** 2, (p - y) * x],
       );
     },

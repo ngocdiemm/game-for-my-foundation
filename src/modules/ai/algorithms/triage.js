@@ -25,7 +25,7 @@ best = max(((T, H) for T in temps for H in rates),
       'The computer was too slow',
       'There were too few patients',
     ],
-    why: 'With AND, a normal temperature always blocks the alert. Only a new feature or a new structure can help.',
+    why: 'The rule says fever AND fast heart rate, so both must be true. A septic patient without fever can never set it off, whatever the heart rate is. Lowering the fever limit to normal values would also alarm for many people without sepsis.',
   },
   sections: [
     [
@@ -35,7 +35,7 @@ best = max(((T, H) for T in temps for H in rates),
         'How do AI, machine learning and deep learning relate?',
         'Deep learning is part of ML, ML is part of AI',
         ['They are three names for one thing', 'AI is part of deep learning'],
-        'Each is a smaller circle inside the previous one.',
+        'Think of circles inside each other. AI is the large goal, machine learning is one way to reach it, and deep learning is one kind of machine learning. Rule-based systems are AI too, but they do not learn from data.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         'Rules: 1. oxygen below 90% → red. 2. pain above 7 → yellow. Oxygen 85%, pain 9. What colour?',
         'Red',
         ['Yellow', 'Green'],
-        'The first rule that fires decides.',
+        'The rules are read from top to bottom, and the first one that fits decides. Oxygen 85% is below 90%, so the result is red. The pain rule is never reached, although it would fit as well.',
       ),
     ],
     [
@@ -64,7 +64,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         'What is NOT (fever AND cough)?',
         'No fever OR no cough',
         ['No fever AND no cough', 'Fever OR cough'],
-        'De Morgan: AND turns into OR.',
+        '"Both fever and cough" is already false if one of them is missing. So the opposite is "no fever or no cough". Asking for both to be missing is too strict: a patient with fever but no cough also fits.',
       ),
     ],
     [
@@ -77,7 +77,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         'Where do hand-written rules fail?',
         'Finding a tumour in pixels',
         ['Checking an age limit', 'Adding up a bill'],
-        'Nobody can list what a tumour looks like pixel by pixel.',
+        'A tumour can have many shapes, sizes and shades, and nobody can describe them pixel by pixel. An age limit or a bill follows a clear rule that fits into one line. For images it works better to learn from examples.',
       ),
     ],
     [
@@ -87,7 +87,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         'Trying many thresholds on past patients and keeping the best is...',
         'learning from data',
         ['a rule-based system', 'cheating'],
-        'The data chose the rule, not the expert.',
+        'The threshold was not written down by an expert, it was chosen because it worked best on data. That is learning, even if only one number is learned. The finished rule may still look like a simple if-then rule.',
       ),
     ],
     [
@@ -99,7 +99,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         'Which group is purest?',
         '10 sick, 0 healthy',
         ['5 sick, 5 healthy', '8 sick, 2 healthy'],
-        'Its Gini impurity is 0.',
+        'A group is pure if all members are alike. With 10 sick and 0 healthy, p = 1 and the Gini impurity is 2·1·0 = 0. The group with 8 and 2 has 2·0.8·0.2 = 0.32, and the even mix has the worst value, 0.5.',
       ),
     ],
   ],
@@ -113,7 +113,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
           'Machine learning and AI are the same',
           'Rule-based systems are a kind of deep learning',
         ],
-        'Think of three circles inside each other.',
+        'Imagine circles inside each other: AI is the largest, machine learning lies inside it, and deep learning inside that. Rule-based systems belong to AI but learn nothing from data, so they are not deep learning.',
       ),
     () => {
       const a = random() < 0.5,
@@ -128,7 +128,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         `A is ${a}, B is ${b}. What is ${q[0]}?`,
         q[1],
         [!q[1], 'It depends'],
-        'AND needs both, OR needs at least one, NOT flips the value.',
+        `${q[0] === 'A AND B' ? 'AND is true only if both parts are true.' : q[0] === 'A OR B' ? 'OR is true if at least one part is true.' : q[0] === 'A AND NOT B' ? `NOT flips B, so NOT B is ${!b}. AND then needs both A and NOT B to be true.` : `Start inside the brackets: A OR B is ${a || b}. NOT then flips this value.`} Here A is ${a} and B is ${b}, so the result is ${q[1]}. Both values are known, so nothing is left open.`,
       );
     },
     () => {
@@ -140,7 +140,9 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
         `Rules: IF oxygen < 90 OR heart rate > 130 THEN red. ELSE IF pain > 7 THEN yellow. ELSE green.<br>Patient: oxygen ${o}, heart rate ${h}, pain ${p}. Which colour?`,
         a,
         ['Red', 'Yellow', 'Green'],
-        'Go through the rules from top to bottom and stop at the first one that is true.',
+        o < 90 || h > 130
+          ? `Start with the first rule. Oxygen is ${o} and heart rate is ${h}, so ${o < 90 && h > 130 ? 'both parts of the OR are true' : o < 90 ? 'the oxygen part is true, and with OR one part is enough' : 'the heart rate part is true, and with OR one part is enough'}. The answer is red, and the pain rule is not read any more.`
+          : `The first rule needs oxygen below 90 or a heart rate above 130. With ${o} and ${h}, neither is true, so go on. Pain ${p} is ${p > 7 ? 'above 7, so the second rule decides: yellow' : 'not above 7, so only the last line is left: green'}.`,
       );
     },
     () => {
@@ -148,7 +150,7 @@ The order matters: the first rule that fires decides. MYCIN used hundreds of suc
       return numberProblem(
         `A group has ${Math.round(p * 100)}% sick patients. What is its Gini impurity 2p(1 − p)?`,
         2 * p * (1 - p),
-        `2·${p}·${fmt(1 - p)} = ${fmt(2 * p * (1 - p))}.`,
+        `With p = ${p}, the healthy share is 1 − p = ${fmt(1 - p)}. So 2·${p}·${fmt(1 - p)} = ${fmt(2 * p * (1 - p))}. ${p === 0 || p === 1 ? 'All patients are alike, so the group is pure and the impurity is 0.' : p === 0.5 ? 'This is the highest possible value, because the mix is even.' : 'The value is 0 for a pure group and at most 0.5 for an even mix.'}`,
         [p, p * (1 - p) || 0.25, 1 - p],
       );
     },

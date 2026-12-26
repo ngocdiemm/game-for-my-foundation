@@ -22,7 +22,7 @@ odds_ratio = model.weight.exp()`,
       'The risk is 70% for smokers',
       'Smoking causes 70% of the cases',
     ],
-    why: 'e^0.7 ≈ 2.0. It is an odds ratio, not a probability, and by itself it does not prove causation.',
+    why: 'e^0.7 ≈ 2.0, so a smoker has about twice the odds of a non-smoker with the same other inputs. The weight is not a risk, so 0.7 does not mean 70%. The model finds a link in the data, it does not prove a cause.',
   },
   sections: [
     [
@@ -31,11 +31,16 @@ odds_ratio = model.weight.exp()`,
 = z = w₁x₁ + w₂x₂ + ... + b     (a dot product plus a bias)
 = output = activation(z)
 The weights say how important each input is. The bias shifts the point at which the neuron starts to fire.`,
-      checkQuestion('w = (2, 1), x = (1, 3), b = −4. What is z?', '1', ['5', '9'], '2 + 3 − 4 = 1.'),
+      checkQuestion(
+        'w = (2, 1), x = (1, 3), b = −4. What is z?',
+        '1',
+        ['5', '9'],
+        'Multiply each input by its own weight and add: 2·1 + 1·3 = 5. Then add the bias: 5 + (−4) = 1. Stopping at 5 forgets the bias, and 9 comes from adding 4 instead of subtracting it.',
+      ),
     ],
     [
       'Logistic regression',
-      `Use the sigmoid as activation and you get a probability. This is <b>logistic regression</b>, a neuron with a statistical name.
+      `You already know <b>logistic regression</b>. It is exactly one neuron with the sigmoid as activation, so the output is a probability.
 = p = σ(w · x + b) = 1 / (1 + e⁻ᶻ)
 > w = (1, −2), b = 0.5, x = (2, 1)
 > z = 2 − 2 + 0.5 = 0.5, p = σ(0.5) ≈ 0.62`,
@@ -43,7 +48,7 @@ The weights say how important each input is. The bias shifts the point at which 
         'What is logistic regression?',
         'A single neuron with a sigmoid',
         ['A tree with one split', 'A regression for lengths'],
-        'Statisticians used it long before neural networks.',
+        'The sum w · x + b is exactly what a neuron computes, and the sigmoid squeezes it into a probability between 0 and 1. In spite of its name it predicts the chance of a yes or no, not a length. A tree asks questions instead of adding weighted inputs.',
       ),
     ],
     [
@@ -53,11 +58,11 @@ The weights say how important each input is. The bias shifts the point at which 
         'w · x + b = 0. What probability does the neuron give?',
         '0.5',
         ['0', '1'],
-        'σ(0) = 0.5, so the point lies on the border.',
+        'The sigmoid of 0 is 1/(1 + e⁰) = 1/(1 + 1) = 0.5, because e⁰ is 1. Both classes are equally likely, so the point lies exactly on the border. Values near 0 or 1 need a z far away from 0.',
       ),
     ],
     [
-      'Cross-entropy loss',
+      'Cross-entropy loss, again',
       `= L = −[ y·ln p + (1 − y)·ln(1 − p) ]
 > y = 1, p = 0.9: L = −ln 0.9 ≈ 0.105
 > y = 1, p = 0.1: L = −ln 0.1 ≈ 2.303
@@ -66,7 +71,7 @@ Being confidently wrong is very expensive. The formula comes from maximum likeli
         'y = 1. Which prediction has the largest loss?',
         'p = 0.01',
         ['p = 0.5', 'p = 0.99'],
-        'Being confidently wrong is very expensive.',
+        'For y = 1 the loss is −ln p, and it grows when p falls. p = 0.99 costs 0.01, p = 0.5 costs 0.69 and p = 0.01 costs 4.61. The last model was almost sure of the wrong answer, so it is punished most.',
       ),
     ],
     [
@@ -74,7 +79,12 @@ Being confidently wrong is very expensive. The formula comes from maximum likeli
       `Apply the chain rule, and almost everything cancels:
 = ∂L/∂z = p − y     ∂L/∂wⱼ = (p − y)·xⱼ     ∂L/∂b = p − y
 > p = 0.62, y = 1, x = (2, 1): the gradient is (−0.76, −0.38), so both weights grow`,
-      checkQuestion('p = 0.8, y = 1. What is ∂L/∂z?', '−0.2', ['0.8', '0.2'], 'It is simply p − y.'),
+      checkQuestion(
+        'p = 0.8, y = 1. What is ∂L/∂z?',
+        '−0.2',
+        ['0.8', '0.2'],
+        'With a sigmoid and cross-entropy the slope is prediction minus truth: 0.8 − 1 = −0.2. The minus sign says that a larger z would lower the loss. Getting +0.2 means that the order was swapped.',
+      ),
     ],
     [
       'Reading the weights',
@@ -84,12 +94,14 @@ For more than two classes, use <b>softmax</b>: pᵢ = e^(zᵢ) / Σ e^(zⱼ).`,
         'e^w = 1.5 for a risk factor. What does it mean?',
         'The odds are 1.5 times as high',
         ['The risk is 1.5%', 'The factor causes 1.5 cases'],
-        'An odds ratio, with the other features fixed.',
+        'e^w is the factor by which the odds change when this feature goes up by one and all others stay the same. So the odds are multiplied by 1.5. That is not a risk in percent, and it shows a link, not a cause.',
       ),
     ],
   ],
   problems: [
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const w = [randNonZero(-3, 3), randNonZero(-3, 3)],
         b = randInt(-2, 2),
         x = [randInt(-2, 3), randInt(-2, 3)],
@@ -97,16 +109,18 @@ For more than two classes, use <b>softmax</b>: pᵢ = e^(zᵢ) / Σ e^(zⱼ).`,
       return numberProblem(
         `w = (${w.map((v) => fmt(v)).join(', ')}), b = ${fmt(b)}, x = (${x.map((v) => fmt(v)).join(', ')}). What is z?`,
         z,
-        `${fmt(w[0])}·(${fmt(x[0])}) + ${fmt(w[1])}·(${fmt(x[1])}) + ${fmt(b)} = ${fmt(z)}.`,
+        `Multiply each input by its weight and add the bias: ${fmt(w[0])}·${br(x[0])} + ${fmt(w[1])}·${br(x[1])} + ${fmt(b)} = ${fmt(w[0] * x[0])} + ${fmt(w[1] * x[1])} + ${fmt(b)} = ${fmt(z)}. ${b ? `Without the bias you would get ${fmt(z - b)}.` : 'The bias is 0 here, so it changes nothing.'}`,
         [z - b, z - 2 * b],
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const z = pick([-3, -2, -1, 0, 1, 2, 3]);
       return numberProblem(
         `z = ${fmt(z)}. What is σ(z)?`,
         sigmoid(z),
-        `1/(1 + e<sup>${fmt(-z)}</sup>) = ${sigmoidText(z)}. ${z ? `It is ${z > 0 ? 'above' : 'below'} 0.5 because z is ${z > 0 ? 'positive' : 'negative'}.` : 'z = 0 is exactly the border.'}`,
+        `Put z into 1/(1 + e<sup>−z</sup>). Here e<sup>${fmt(-z)}</sup> ${eq(Math.exp(-z), 3)}, so σ(z) = 1/(1 + ${fmt(Math.exp(-z), 3)}) ${eq(sigmoid(z), 3)}. ${z ? `The result is ${z > 0 ? 'above' : 'below'} 0.5 because z is ${z > 0 ? 'positive' : 'negative'}.` : 'Both classes are equally likely, so this is exactly the border.'}`,
         [1 - sigmoid(z), Math.exp(z), 0.5 + z / 10],
         3,
       );
@@ -116,18 +130,20 @@ For more than two classes, use <b>softmax</b>: pᵢ = e^(zᵢ) / Σ e^(zⱼ).`,
       return numberProblem(
         `The true label is 1, and the model says p = ${p}. What is the cross-entropy loss?`,
         -Math.log(p),
-        `−ln ${p} = ${fmt(-Math.log(p))}.`,
+        `The true label is 1, so only the probability given to class 1 counts: −ln ${p} ≈ ${fmt(-Math.log(p))}. A perfect p = 1 would cost 0. The gap 1 − p = ${fmt(1 - p)} is not the loss, because the logarithm punishes confident mistakes much more.`,
         [1 - p, -Math.log(1 - p) === -Math.log(p) ? 1 : -Math.log(1 - p), p],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const p = pick([0.2, 0.6, 0.7, 0.9]),
         y = randInt(0, 1),
         x = randInt(1, 4);
       return numberProblem(
         `p = ${p}, true label y = ${y}, input x = ${x}. What is ∂L/∂w for cross-entropy?`,
         (p - y) * x,
-        `(p − y)·x = (${p} − ${y})·${x} = ${fmt((p - y) * x)}.`,
+        `The gradient is (prediction − truth)·input. First p − y = ${p} − ${y} = ${fmt(p - y)}. Then multiply by the input: ${br(p - y)}·${x} = ${fmt((p - y) * x)}. ${y ? 'It is negative, so a larger weight would lower the loss.' : 'It is positive, so a smaller weight would lower the loss.'}`,
         [p - y, (y - p) * x, p * x],
       );
     },

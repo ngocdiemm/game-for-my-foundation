@@ -80,12 +80,12 @@ const renderExam = (part) => {
       `<p class="check-title">Question ${index + 1}</p><p class="big">${problem.q}</p>
       <div class="ops">${problem.options.map((text, i) => `<button class="${optionClass(problem, text)}" data-option="${i}" aria-pressed="${problem.chosen === text}">${text}</button>`).join('')}</div>`;
     if (isGraded) {
-      const { index: lesson, code, label } = problem.lesson;
+      const { index: lesson, number, label } = problem.lesson;
       $('#exam-question').append(
         createEl(
           'div',
           'sol',
-          `<p><b>${isRight(problem) ? 'Right.' : 'Not quite.'}</b> ${problem.s}</p><div class="needs"><b>From lesson</b><button data-review="${lesson}">${code} ${label}</button></div>`,
+          `<p><b>${isRight(problem) ? 'Right.' : 'Not quite.'}</b> ${problem.s}</p><div class="needs"><b>From lesson</b><button data-review="${lesson}">${number} ${label}</button></div>`,
         ),
       );
     }
@@ -101,7 +101,7 @@ const renderExam = (part) => {
     playSound(isPassed ? 'win' : 'bad');
     const missed = [...new Set(paper.filter((problem) => !isRight(problem)).map(({ lesson }) => lesson))];
     const links = missed.map(
-      ({ index, code, label }) => `<button data-review="${index}">${code} ${label}</button>`,
+      ({ index, number, label }) => `<button data-review="${index}">${number} ${label}</button>`,
     );
     $('#exam-result').innerHTML =
       `<h2 tabindex="-1">${score}/${paper.length}: ${isPassed ? 'passed' : 'not yet'}</h2>
@@ -115,7 +115,7 @@ const renderExam = (part) => {
     $('#exam-buttons').replaceChildren(again);
     const isLastChapter = part !== last.module && following?.module !== last.module;
     if (isPassed && (following || isLastChapter)) {
-      const label = isLastChapter ? 'Take the module exam' : `Go on: ${following.code} ${following.label}`;
+      const label = isLastChapter ? 'Take the module exam' : `Go on: ${following.number} ${following.label}`;
       const next = createEl('button', 'b go', label);
       next.onclick = () => (isLastChapter ? goToExam(last.module.id) : goTo(following.index));
       $('#exam-buttons').prepend(next);

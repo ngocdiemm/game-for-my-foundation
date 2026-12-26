@@ -16,7 +16,7 @@ print(np.diag([2, 5]))       # diagonal matrix`,
   quiz: {
     question: 'Q is orthogonal and v has length 5. How long is Q·v?',
     options: ['5', '25', 'It depends on Q'],
-    why: 'Orthogonal matrices turn or mirror, but never stretch.',
+    why: 'An orthogonal matrix only turns or mirrors. Lengths stay the same, because ‖Q·v‖² = vᵀ·QᵀQ·v = vᵀ·v. So 5 stays 5 for every orthogonal Q. The 25 is the squared length.',
   },
   sections: [
     [
@@ -28,7 +28,7 @@ Products are easy too: multiply the diagonals. Powers are just as easy: the diag
         'What is ( 3 0 ; 0 2 ) · (1, 4)?',
         '(3, 8)',
         ['(7, 6)', '(3, 2)'],
-        'Each entry is multiplied by its own diagonal number.',
+        'A diagonal matrix treats each entry on its own. First: 3·1 = 3. Second: 2·4 = 8. So the result is (3, 8). The zeros beside the diagonal mean that the two entries never mix.',
       ),
     ],
     [
@@ -38,7 +38,7 @@ Products are easy too: multiply the diagonals. Powers are just as easy: the diag
         'What is 4·I times the vector (2, −1)?',
         '(8, −4)',
         ['(6, 3)', '(2, −1)'],
-        'Every entry is multiplied by 4.',
+        '4·I has the number 4 on the diagonal, so it multiplies each entry by 4: 4·2 = 8 and 4·(−1) = −4. Adding 4 to each entry would give (6, 3), but a matrix multiplies. Only I alone leaves the vector unchanged.',
       ),
     ],
     [
@@ -52,7 +52,7 @@ The determinant is the product of the diagonal.`,
         'What is the determinant of ( 2 7 ; 0 5 )?',
         '10',
         ['3', '14'],
-        'Triangular: multiply the diagonal, 2·5.',
+        'Below the diagonal stands a 0, so the second product disappears: 2·5 − 7·0 = 10. For a triangular matrix only the diagonal counts. The 7 has no influence, so 2·7 = 14 uses the wrong number.',
       ),
     ],
     [
@@ -63,7 +63,7 @@ For any table X, the product XᵀX is symmetric. You will meet it in regression 
         'Which matrix is symmetric?',
         '( 1 4 ; 4 2 )',
         ['( 1 4 ; −4 2 )', '( 1 2 ; 3 1 )'],
-        'The two numbers off the diagonal must be equal.',
+        'Symmetric means that the table looks the same after swapping rows and columns. So the two numbers beside the diagonal must be equal, here 4 and 4. The pairs 4 and −4, or 2 and 3, are different. The diagonal itself can hold any numbers.',
       ),
     ],
     [
@@ -75,7 +75,7 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
         'How do you invert an orthogonal matrix?',
         'Transpose it',
         ['Divide by its trace', 'It has no inverse'],
-        'QᵀQ = I says exactly that Qᵀ undoes Q.',
+        'For an orthogonal matrix QᵀQ = I. This says that Qᵀ undoes Q, which is just what an inverse does. So swapping rows and columns is enough. A turn or a mirror image can always be undone, so an inverse exists.',
       ),
     ],
     [
@@ -87,7 +87,7 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
         'Why store a matrix in a sparse format?',
         'It saves memory when most entries are 0',
         ['It makes the numbers more exact', 'It turns it into a diagonal matrix'],
-        'Zeros need not be written down.',
+        'If most entries are 0, you only store the few others and their positions. With 8 codes out of 10,000 per patient, that saves more than 99% of the space. The numbers themselves do not become more exact.',
       ),
     ],
   ],
@@ -97,11 +97,12 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
         b = randInt(2, 6),
         x = randNonZero(-4, 4),
         y = randNonZero(-4, 4);
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return textProblem(
         `Diagonal matrix with ${a} and ${b} on the diagonal, times ${vectorText([x, y])}?`,
         vectorText([a * x, b * y]),
         [vectorText([b * x, a * y]), vectorText([a + x, b + y]), vectorText([a * x + b * y, 0])],
-        `Stretch each entry alone: ${a}·${fmt(x)} and ${b}·${fmt(y)}.`,
+        `Each diagonal number works on one entry only: ${a}·${br(x)} = ${fmt(a * x)} and ${b}·${br(y)} = ${fmt(b * y)}. The zeros beside the diagonal mean that the two entries never mix, so nothing is added.`,
       );
     },
     () => {
@@ -113,7 +114,7 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
       return numberProblem(
         `${a}x + ${b}y = ${a * x + b * y} and ${d}y = ${d * y}. What is x?`,
         x,
-        `The last line gives y = ${y}. Then ${a}x = ${a * x + b * y} − ${b * y} = ${a * x}, so x = ${x}.`,
+        `Start with the last line, because it has only one unknown: y = ${d * y}/${d} = ${y}. Put it into the first line: ${a}x = ${a * x + b * y} − ${b}·${y} = ${a * x}. Divide by ${a}: x = ${x}.`,
         [y, x + y, a * x],
       );
     },
@@ -122,7 +123,7 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
       return numberProblem(
         `An upper triangular matrix has the diagonal ${d.join(', ')}. What is its determinant?`,
         d[0] * d[1] * d[2],
-        `Multiply the diagonal: ${d.join('·')} = ${d[0] * d[1] * d[2]}.`,
+        `In a triangular matrix every other product contains a 0, so only the diagonal counts: ${d.join('·')} = ${d[0] * d[1] * d[2]}. The numbers above the diagonal have no influence. Adding the diagonal gives the trace, not the determinant.`,
         [d[0] + d[1] + d[2], 0],
       );
     },
@@ -131,7 +132,7 @@ Rotations and mirror images are orthogonal. Lengths and angles stay the same.`,
       return numberProblem(
         `How many different numbers can a symmetric ${n} × ${n} matrix hold?`,
         (n * (n + 1)) / 2,
-        `The diagonal has ${n}, and one half beside it has ${(n * (n - 1)) / 2}. Together ${(n * (n + 1)) / 2}.`,
+        `Numbers mirrored at the diagonal are equal, so count each pair once. The diagonal has ${n} numbers, and the part above it has ${n}·${n - 1}/2 = ${(n * (n - 1)) / 2}. Together that is ${n} + ${(n * (n - 1)) / 2} = ${(n * (n + 1)) / 2}. All ${n * n} would count the pairs twice.`,
         [n * n, (n * (n - 1)) / 2],
       );
     },

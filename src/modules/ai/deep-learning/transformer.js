@@ -17,7 +17,7 @@ print(sum(p.numel() for p in model.parameters()))`,
   quiz: {
     question: 'What does a decoder block have that an encoder block has not?',
     options: ['A causal mask', 'Residual connections', 'An MLP'],
-    why: 'It must not look at later tokens.',
+    why: 'A decoder writes a text token by token, so during training it must not look at later tokens. The causal mask hides them. Residual connections and an MLP are found in both kinds of block, so they do not make the difference.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ Rare words are cut into several pieces, so no word is unknown. Medical words oft
         'A text has 200 tokens, d = 512. What is the shape of the input matrix?',
         '200 × 512',
         ['512 × 512', '200 × 200'],
-        'One row per token.',
+        'Every token becomes one row with d numbers. 200 tokens and d = 512 give 200 rows and 512 columns. A shape of 200 × 200 belongs to the attention matrix, which compares tokens with tokens.',
       ),
     ],
     [
@@ -42,14 +42,19 @@ Rare words are cut into several pieces, so no word is unknown. Medical words oft
         'What would a transformer without positions think of "dog bites man" and "man bites dog"?',
         'They are the same',
         ['The first is longer', 'They are opposite'],
-        'The set of words is equal.',
+        'Attention only sees which tokens are there, not in which order, like words in a bag. Both sentences contain the same three words, so they would look the same. Position information is needed to know who bites whom.',
       ),
     ],
     [
       'Many heads',
       `Split d into h parts. Each head has its own small Q, K, V and looks for another relation: one follows grammar, another names. Afterwards the parts are joined and mixed by one more matrix.
 > d = 512, h = 8: each head works with 64 numbers`,
-      checkQuestion('d = 768 and 12 heads. How many numbers per head?', '64', ['768', '12'], '768/12.'),
+      checkQuestion(
+        'd = 768 and 12 heads. How many numbers per head?',
+        '64',
+        ['768', '12'],
+        'The heads share the vector equally, so each gets 768/12 = 64 numbers. Afterwards the 12 results are joined again: 12·64 = 768. The answer 12 is the number of heads, not the size of one head.',
+      ),
     ],
     [
       'The MLP',
@@ -61,7 +66,7 @@ About two thirds of all weights sit here. Much of the stored knowledge seems to 
         'Do tokens exchange information in the MLP?',
         'No, only in attention',
         ['Yes, all of them', 'Only neighbours'],
-        'The same MLP runs on every token separately.',
+        'The MLP takes one token vector at a time and never sees the others. The same weights are used for every token, but each token is worked on alone. Mixing information between tokens is the job of attention.',
       ),
     ],
     [
@@ -73,7 +78,7 @@ Each part adds a correction to a running vector, the residual stream. Norm befor
         'What does a block do to the stream x?',
         'It adds something to it',
         ['It replaces it', 'It sorts it'],
-        'Thanks to the residual connection.',
+        'The formula is x ← x + a correction. The old vector stays, and each part of the block adds something to it. This keeps earlier information and gives the gradient a direct way back. Replacing x would lose both.',
       ),
       flowFigure({
         label: 'One transformer block',
@@ -89,7 +94,7 @@ Attention costs n², so halving the patch size makes 4 times more tokens and 16 
         'An image of 256 × 256 with patches of 16. How many tokens?',
         '256',
         ['16', '4,096'],
-        '16·16.',
+        'Each side is cut into 256/16 = 16 pieces. So the patches form a grid of 16 rows and 16 columns: 16·16 = 256 tokens. The answer 16 counts only one row, and 4,096 divides only one of the two sides.',
       ),
     ],
   ],
@@ -100,7 +105,7 @@ Attention costs n², so halving the patch size makes 4 times more tokens and 16 
       return numberProblem(
         `d = ${h * k}, ${h} heads. How many numbers does each head use?`,
         k,
-        `${h * k}/${h}.`,
+        `The ${h} heads share the ${h * k} numbers equally: ${h * k}/${h} = ${k}. Afterwards the results of all heads are joined to ${h * k} numbers again. So one head never works with the full vector.`,
         [h * k, h, k * 2],
       );
     },
@@ -110,7 +115,7 @@ Attention costs n², so halving the patch size makes 4 times more tokens and 16 
       return numberProblem(
         `Image ${s} × ${s}, patches ${p} × ${p}. How many tokens?`,
         (s / p) ** 2,
-        `${s / p}·${s / p}.`,
+        `Along one side there is room for ${s}/${p} = ${s / p} patches. The image has rows and columns, so ${s / p}·${s / p} = ${(s / p) ** 2} tokens. Stopping at ${s / p} would count only one row of patches.`,
         [s / p, (s * s) / p, (2 * s) / p],
       );
     },
@@ -119,7 +124,7 @@ Attention costs n², so halving the patch size makes 4 times more tokens and 16 
       return numberProblem(
         `d = ${d}, MLP with 4d hidden units, no biases. How many weights?`,
         8 * d * d,
-        `${d}·${4 * d}·2.`,
+        `The first layer goes from ${d} to 4·${d} = ${4 * d} numbers and needs ${d}·${4 * d} = ${4 * d * d} weights. The second layer goes back to ${d} and needs the same number again. Together 2·${4 * d * d} = ${8 * d * d}.`,
         [4 * d * d, 4 * d, 16 * d * d],
         0,
       );
@@ -129,7 +134,7 @@ Attention costs n², so halving the patch size makes 4 times more tokens and 16 
       return numberProblem(
         `The text is ${k} times longer. How much larger is the attention matrix?`,
         k * k,
-        `It has n² entries: ${k}².`,
+        `The matrix has one row and one column for every token. If the text is ${k} times longer, both the rows and the columns grow ${k} times: ${k}·${k} = ${k * k}. That is why long texts quickly become expensive.`,
         [k, 2 * k + (k === 2 ? 1 : 0), k ** 3],
         0,
         ' times',

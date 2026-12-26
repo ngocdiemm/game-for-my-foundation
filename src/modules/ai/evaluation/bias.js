@@ -24,7 +24,7 @@ print(df.groupby("group").correct.agg(["mean", "count"]))`,
       'How many layers it has',
       'Whether it can run on a phone',
     ],
-    why: 'With 95% light-skin images, a model can fail completely on dark skin and still report about 94%.',
+    why: 'An average can hide a small group. If 95% of the images show light skin, the model could be right on nearly all of these, fail on every dark-skin image, and still reach about 94%. So ask for the result and the size of each group.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ print(df.groupby("group").correct.agg(["mean", "count"]))`,
         'The training set has almost no children. What do you expect?',
         'The model may fail on children',
         ['The model works equally for all', 'The model refuses children'],
-        'A model learns what it sees.',
+        'A model copies patterns from its examples, and children are nearly missing there. Their normal values differ from those of adults, for example a faster heart rate. So its predictions for them can be wrong, and it will not warn you.',
       ),
     ],
     [
@@ -47,7 +47,7 @@ print(df.groupby("group").correct.agg(["mean", "count"]))`,
         'Pulse oximeters read too high on darker skin. Which bias is this?',
         'Measurement bias',
         ['Sampling bias', 'Proxy labels'],
-        'The device itself works differently.',
+        'The people are in the data, but the device gives them a wrong value. So the error happens while measuring. Sampling bias would mean that people with darker skin are missing. A proxy label would mean that the wrong target was chosen.',
       ),
     ],
     [
@@ -57,7 +57,7 @@ print(df.groupby("group").correct.agg(["mean", "count"]))`,
         'In the US hospital case, what was wrong?',
         'The target: costs instead of needs',
         ['The accuracy', 'The amount of data'],
-        'The model predicted its target correctly, but the target was unfair.',
+        'Less money was spent on Black patients with the same illness. An algorithm that predicts costs therefore rates them as healthier than they are. The accuracy for costs was fine, and there were plenty of data. The target itself was the mistake.',
       ),
     ],
     [
@@ -70,7 +70,7 @@ Always publish performance for sex, age, ethnicity, hospital and device, with co
         '90% of patients are in group A (accuracy 95%), 10% in B (accuracy 65%). Overall?',
         '92%',
         ['80%', '95%'],
-        '0.9·95 + 0.1·65 = 92. The average hides the gap.',
+        'Weight each accuracy by the size of its group: 0.9·95 + 0.1·65 = 85.5 + 6.5 = 92. The plain average, 80, would need equal groups. The value 92% looks good, although group B is 30 points worse.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ If the disease rate differs between groups, an imperfect model cannot satisfy ca
         'Which rule asks for the same sensitivity in all groups?',
         'Equal opportunity',
         ['Calibration', 'Random assignment'],
-        'Ill people should be found equally often in each group.',
+        'Sensitivity is the share of ill people who are found. If it is equal in all groups, every ill person has the same opportunity to be found and treated. Calibration is a different rule: a predicted 20% should mean 20% in each group.',
       ),
     ],
     [
@@ -96,7 +96,7 @@ If the disease rate differs between groups, an imperfect model cannot satisfy ca
         'The model is launched. What still has to be done?',
         'Monitor it, because populations change',
         ['Nothing', 'Delete the training data'],
-        'This change is called distribution shift.',
+        'Patients, devices and treatments change over time, so new data slowly differ from the training data. This is called distribution shift. A model that was good at the start can get worse without any error message, so its results must be checked regularly.',
       ),
     ],
   ],
@@ -112,7 +112,13 @@ If the disease rate differs between groups, an imperfect model cannot satisfy ca
         `${q[0]}. Which kind of bias is this?`,
         q[1],
         ['Proxy label', 'Sampling bias', 'Measurement bias', 'Label bias'],
-        'Ask what went wrong: who is included, how it was measured, how it was labelled, or what was chosen as the target.',
+        q[1] === 'Proxy label'
+          ? 'You want to know the need, but the model learns the cost, which is only a stand-in. Someone who needs care but has little access to it causes low costs. The model then rates this person as healthy.'
+          : q[1] === 'Sampling bias'
+            ? 'The problem is who is in the data: people with darker skin are almost missing. So the model has seen too few examples of them. The images and their labels could still be perfectly right.'
+            : q[1] === 'Measurement bias'
+              ? 'The people are in the data, but the device gives them less exact values. So the mistake happens while measuring. It would not disappear by adding more people measured with the same sensor.'
+              : 'The records contain a wrong diagnosis for many women, and the model takes it as the truth. So the label is distorted. Even if enough women are in the data, the model learns the old mistakes.',
       );
     },
     () => {
@@ -123,7 +129,7 @@ If the disease rate differs between groups, an imperfect model cannot satisfy ca
       return numberProblem(
         `Group A: TP ${t1}, FN ${f1}. Group B: TP ${t2}, FN ${f2}. How large is the gap in sensitivity?`,
         t1 - t2,
-        `${t1}% − ${t2}% = ${t1 - t2} percentage points. Equal opportunity is violated.`,
+        `Sensitivity is TP/(TP + FN). For group A this is ${t1}/100 = ${t1}%, for group B ${t2}/100 = ${t2}%. The gap is ${t1} − ${t2} = ${t1 - t2} points. Ill people in group B are missed more often, so equal opportunity is violated.`,
         [f1 + f2, t1 + t2 - 100],
         0,
         ' points',
@@ -136,7 +142,7 @@ If the disease rate differs between groups, an imperfect model cannot satisfy ca
       return numberProblem(
         `Group A is ${Math.round(s * 100)}% of the patients with ${a}% accuracy. Group B is the rest with ${b}%. What is the overall accuracy?`,
         s * a + (1 - s) * b,
-        `${s}·${a} + ${fmt(1 - s)}·${b} = ${fmt(s * a + (1 - s) * b, 1)}%. The gap of ${a - b} points is invisible in this number.`,
+        `Weight each accuracy by the share of its group: ${s}·${a} + ${fmt(1 - s)}·${b} = ${fmt(s * a + (1 - s) * b, 1)}%. The plain average ${fmt((a + b) / 2, 1)}% would need equal groups. The gap of ${a - b} points between the groups cannot be seen in the overall number.`,
         [(a + b) / 2, a, b],
         1,
         '%',

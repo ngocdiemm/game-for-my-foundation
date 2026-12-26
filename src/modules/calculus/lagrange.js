@@ -20,7 +20,7 @@ print(res.x)      # [5, 5]`,
       'The number of steps',
       'The size of the error',
     ],
-    why: 'It is the price of the condition.',
+    why: 'λ is the price of the condition. If the limit is moved by a small amount, the best value of f changes by about λ times this amount. With λ = 0 the limit costs nothing. It counts neither steps nor errors.',
   },
   sections: [
     [
@@ -31,7 +31,7 @@ You could replace y by 10 − x here. But for harder conditions we need a genera
         'What is a constraint?',
         'A condition that the solution must satisfy',
         ['The function to maximise', 'A starting point'],
-        'For example a budget or a dose limit.',
+        'A constraint says which solutions are allowed, for example within a budget or below a safe dose. You look for the best value of f among the allowed points only. The function that you want to make large is something else, the goal.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ You could replace y by 10 − x here. But for harder conditions we need a genera
         'You walk along the condition and cross a contour line of f. Are you at the optimum?',
         'No, f still changes',
         ['Yes', 'Only if λ = 0'],
-        'Going on or back would improve f.',
+        'A contour line joins points with equal f. If you cross one, f is larger on one side and smaller on the other. So a small step along the condition still improves f. At the optimum the path only touches a contour line.',
       ),
       graphFigure({
         label: 'A line touching a contour of x times y',
@@ -58,7 +58,12 @@ You could replace y by 10 − x here. But for harder conditions we need a genera
 > ∇f = (y, x), ∇g = (1, 1)
 > y = λ and x = λ, so x = y
 > With x + y = 10: x = y = 5 and f = 25`,
-      checkQuestion('Maximise x·y with x + y = 6. What is the best value?', '9', ['8', '6'], 'x = y = 3.'),
+      checkQuestion(
+        'Maximise x·y with x + y = 6. What is the best value?',
+        '9',
+        ['8', '6'],
+        'The gradients give y = λ and x = λ, so x = y. With x + y = 6 both are 3, and 3·3 = 9. Unequal numbers do worse, for example 2·4 = 8. The 6 is only the sum.',
+      ),
     ],
     [
       'The Lagrangian',
@@ -69,7 +74,7 @@ Set all its partial derivatives to zero. The derivative for λ gives back the co
         'What does ∂L/∂λ = 0 say?',
         'The condition holds',
         ['f is maximal', 'λ is zero'],
-        'It gives g(x) = c.',
+        'λ appears only in −λ·(g(x) − c). Its derivative is −(g(x) − c), and this is 0 only if g(x) = c. So the condition comes back by itself. λ need not be zero for this.',
       ),
     ],
     [
@@ -81,7 +86,7 @@ Set all its partial derivatives to zero. The derivative for λ gives back the co
         'Which distribution over 6 outcomes has the largest entropy?',
         'Uniform',
         ['One outcome with probability 1', 'A bell shape'],
-        'Without any other information, all are equally likely.',
+        'Entropy measures how uncertain the result is. With equal probabilities you can predict least, so the entropy is largest. If one outcome has probability 1, nothing is uncertain and the entropy is 0. A bell shape prefers some outcomes.',
       ),
     ],
     [
@@ -94,7 +99,7 @@ So λ·(g(x) − c) = 0 always holds. These are the KKT conditions. In a support
         'The best dose plan stays far below the limit for the kidney. What is λ for this limit?',
         '0',
         ['Very large', 'Negative'],
-        'The limit is not active, so relaxing it brings nothing.',
+        'λ is the price of a limit. This limit is far away, so raising it a little would not change the best plan, and its price is 0. A large λ would mean that the limit strongly holds the plan back.',
       ),
     ],
   ],
@@ -104,7 +109,7 @@ So λ·(g(x) − c) = 0 always holds. These are the KKT conditions. In a support
       return numberProblem(
         `Maximise x·y with x + y = ${s}. What is the largest value?`,
         (s * s) / 4,
-        `x = y = ${s / 2}.`,
+        `The gradients (y, x) and (1, 1) must be parallel, so x = y = ${s}/2 = ${s / 2}. The product is ${s / 2}·${s / 2} = ${(s * s) / 4}. If one number grows and the other shrinks by the same amount, the product gets smaller.`,
         [(s * s) / 2, s, (s * s) / 4 - 1],
       );
     },
@@ -117,7 +122,7 @@ So λ·(g(x) − c) = 0 always holds. These are the KKT conditions. In a support
         `Which point on ${a > 1 ? a : ''}x + ${b > 1 ? b : ''}y = ${c} is closest to the origin?`,
         `(${k * a}, ${k * b})`,
         [`(${fmt(c / a)}, 0)`, `(0, ${fmt(c / b)})`, `(${k * a + b}, ${k * b - a})`],
-        `It must be a multiple of (${a}, ${b}): t·${a * a + b * b} = ${c}, so t = ${k}.`,
+        `The shortest way from the origin meets the line at a right angle, so it points along (${a}, ${b}). The point is t·(${a}, ${b}). Put it into the equation: t·(${a}² + ${b}²) = ${a * a + b * b}t = ${c}, so t = ${k}. That gives (${k * a}, ${k * b}).`,
       );
     },
     () => {
@@ -125,7 +130,7 @@ So λ·(g(x) − c) = 0 always holds. These are the KKT conditions. In a support
       return numberProblem(
         `Minimise x<sup>2</sup> + y<sup>2</sup> with x + y = ${s}. What is the smallest value?`,
         (s * s) / 2,
-        `x = y = ${s / 2}, so 2·${(s * s) / 4}.`,
+        `The gradients (2x, 2y) and (1, 1) must be parallel, so x = y = ${s}/2 = ${s / 2}. The value is ${(s * s) / 4} + ${(s * s) / 4} = ${(s * s) / 2}. Putting everything into one number would give ${s}² = ${s * s}, which is twice as large.`,
         [s * s, (s * s) / 4, s],
       );
     },
@@ -135,7 +140,7 @@ So λ·(g(x) − c) = 0 always holds. These are the KKT conditions. In a support
       return numberProblem(
         `At the optimum λ = ${l}. The limit is relaxed by ${d}. About how much does f improve?`,
         l * d,
-        `λ times the change: ${l}·${d}.`,
+        `λ says how much the best value changes when the limit moves by 1. Here it moves by ${d}, so f improves by about ${l}·${d} = ${fmt(l * d)}. This is only an estimate for small changes, because λ can change too.`,
         [l, l / d, l + d],
       );
     },

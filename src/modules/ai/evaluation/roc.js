@@ -21,7 +21,7 @@ print(roc_auc_score(y_test, score_test))`,
   quiz: {
     question: 'Model A has AUC 0.90, model B has 0.88. Which one should the clinic use?',
     options: ['It depends on performance at the operating point and on calibration', 'Always A', 'Always B'],
-    why: 'AUC averages over thresholds nobody will use. The clinic works at one threshold with specific costs.',
+    why: 'The AUC averages over all thresholds, but the clinic uses just one. There, model B may find more patients at the same number of false alarms, or give more honest risks. A difference of 0.02 can also be chance.',
   },
   sections: [
     [
@@ -31,7 +31,7 @@ print(roc_auc_score(y_test, score_test))`,
         'You lower the threshold. What happens?',
         'More ill patients found, more false alarms',
         ['Fewer false alarms', 'The model learns more'],
-        'Only the decision changes, not the model.',
+        'With a lower limit, more patients count as positive. Among them are more ill people, so fewer are missed, but also more healthy ones, so there are more false alarms. The scores stay the same, since nothing is trained again.',
       ),
     ],
     [
@@ -44,7 +44,7 @@ The top left corner is perfect. The diagonal is guessing.`,
         'Where is the perfect point in a ROC plot?',
         'Top left',
         ['Bottom right', 'On the diagonal'],
-        'TPR = 1 and FPR = 0.',
+        'A perfect test finds all ill people, so TPR = 1, at the very top. It raises no false alarm, so FPR = 0, at the far left. The diagonal is pure guessing, and the bottom right is wrong about everybody.',
       ),
     ],
     [
@@ -57,7 +57,7 @@ The top left corner is perfect. The diagonal is guessing.`,
         'What does AUROC = 0.8 mean?',
         'In 80% of ill-healthy pairs the ill one scores higher',
         ['80% of the patients are classified correctly', '80% are ill'],
-        'It measures ranking, not accuracy.',
+        'Pick one ill and one healthy patient at random. AUROC is the chance that the ill one gets the higher score, here 80%. It measures only the order of the scores. Accuracy also needs a threshold, and the share of ill people is something else.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ The top left corner is perfect. The diagonal is guessing.`,
         'Which curve do you show for a very rare disease?',
         'Precision-recall',
         ['ROC only', 'The loss curve'],
-        'It shows how many alarms are false.',
+        'If hardly anyone is ill, even a small false positive rate means many false alarms, and the ROC curve hides this. Precision asks how many of the alarms are true, so the problem becomes visible. The loss curve only shows the progress of training.',
       ),
     ],
     [
@@ -79,7 +79,7 @@ Report sensitivity and specificity, or balanced accuracy = (TPR + TNR)/2.`,
         '2% of patients are ill. What accuracy has a model that always says "healthy"?',
         '98%',
         ['2%', '50%'],
-        'And it finds nobody.',
+        '98 of 100 patients are healthy, and for all of them "healthy" is right. So the accuracy is 98%, although the model finds none of the ill people. This is why accuracy alone is useless for rare diseases.',
       ),
     ],
     [
@@ -91,7 +91,7 @@ The best threshold depends on cost. If missing a patient is 9 times worse than a
         'What does calibrated mean?',
         'Of patients with predicted risk 20%, about 20% become ill',
         ['The AUROC is above 0.9', 'The threshold is 0.5'],
-        'The numbers can be read as real probabilities.',
+        'Calibrated means that the numbers can be taken literally: among 100 patients with "20% risk", about 20 become ill. A high AUROC shows only a good order, and the numbers themselves may still be far off. The threshold is a separate choice.',
       ),
     ],
   ],
@@ -101,7 +101,7 @@ The best threshold depends on cost. If missing a patient is 9 times worse than a
         'You lower the threshold. What happens?',
         'Sensitivity rises or stays, specificity falls or stays',
         ['Both rise', 'Sensitivity falls, specificity rises', 'The AUROC rises'],
-        'More patients are called positive, among both the ill and the healthy.',
+        'With a lower limit, nobody loses a positive result, but some patients get a new one. If they are ill, sensitivity rises. If they are healthy, specificity falls. The AUROC does not move, because it already contains all thresholds.',
       ),
     () => {
       const p = pick([0.5, 0.6, 0.8, 0.9]),
@@ -109,7 +109,7 @@ The best threshold depends on cost. If missing a patient is 9 times worse than a
       return numberProblem(
         `Precision ${p}, recall ${r}. What is F1?`,
         (2 * p * r) / (p + r),
-        `2·${p}·${r}/(${p} + ${r}) = ${fmt((2 * p * r) / (p + r))}.`,
+        `F1 combines both numbers: 2·precision·recall/(precision + recall) = 2·${p}·${r}/(${p} + ${r}) = ${fmt(2 * p * r, 3)}/${fmt(p + r)} = ${fmt((2 * p * r) / (p + r))}. ${p === r ? 'When both are equal, F1 has the same value.' : 'The result lies closer to the smaller of the two, so one weak number pulls F1 down.'}`,
         [(p + r) / 2 + 0.001 > (2 * p * r) / (p + r) + 0.006 ? (p + r) / 2 : p * r, p * r, p + r],
       );
     },
@@ -118,7 +118,7 @@ The best threshold depends on cost. If missing a patient is 9 times worse than a
       return numberProblem(
         `Missing a patient costs ${f} times as much as a false alarm. From which predicted risk should you act?`,
         1 / (1 + f),
-        `1/(1 + ${f}) = ${fmt(1 / (1 + f))}.`,
+        `Compare the costs: a false alarm costs 1, a missed patient costs ${f}. The threshold is cost(FP)/(cost(FP) + cost(FN)) = 1/(1 + ${f}) = ${fmt(1 / (1 + f))}. ${f === 1 ? 'Both errors are equally bad, so the limit is one half.' : 'Missing a patient is worse, so you act before the risk reaches one half.'}`,
         [f / (1 + f), 0.5 + f / 100, (1 / f) * 0.9],
       );
     },
@@ -130,7 +130,7 @@ The best threshold depends on cost. If missing a patient is 9 times worse than a
       return numberProblem(
         `Scores of ill patients: ${a.join(', ')}. Healthy: ${b.map((v) => fmt(v)).join(', ')}. What is the AUROC?`,
         s / 4,
-        `Compare all 4 pairs. The ill patient scores higher in ${s} of them: ${s}/4 = ${fmt(s / 4)}.`,
+        `Pair each ill patient with each healthy one, which makes 2·2 = 4 pairs. The ill patient has the higher score in ${s} of them, so AUROC = ${s}/4 = ${fmt(s / 4)}. ${s === 4 ? 'All pairs are in the right order, so the ranking is perfect.' : s < 2 ? 'This is below 0.5, so here the order is worse than guessing.' : s === 2 ? 'This is chance level, no better than guessing.' : 'One pair is in the wrong order, so the ranking is good but not perfect.'}`,
         [0.5, 1 - s / 4, 0.75, 0.25, 1],
       );
     },

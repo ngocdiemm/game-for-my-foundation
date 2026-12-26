@@ -16,7 +16,7 @@ y = f(x, a=0.5, h=1, k=-2)`,
   quiz: {
     question: 'How does the graph of f(x − 3) differ from f(x)?',
     options: ['It is moved 3 to the right', 'It is moved 3 to the left', 'It is moved 3 down'],
-    why: 'The new graph reaches the same height only when x is 3 larger.',
+    why: 'At x = 5 the new graph has the height f(5 − 3) = f(2). So every height appears 3 steps later, and the graph moves to the right. The minus sign misleads many people. To move it down, you would write f(x) − 3.',
   },
   sections: [
     [
@@ -27,7 +27,12 @@ y = f(x, a=0.5, h=1, k=-2)`,
 > Replace every x by 3: f(3) = 2·3 + 1 = 7
 > Replace every x by −2: f(−2) = 2·(−2) + 1 = −3
 The same input always gives the same output. Two different inputs may share an output: for f(x) = x², both 3 and −3 give 9.`,
-      checkQuestion('f(x) = 3x − 2. What is f(4)?', '10', ['12', '5'], '3·4 − 2 = 10.'),
+      checkQuestion(
+        'f(x) = 3x − 2. What is f(4)?',
+        '10',
+        ['12', '5'],
+        'Replace x by 4 and multiply first: 3·4 = 12. Then subtract 2: 12 − 2 = 10. Stopping at 12 forgets the −2, and 5 comes from 3 + 4 − 2, which adds where 3x asks you to multiply.',
+      ),
     ],
     [
       'The graph',
@@ -36,7 +41,7 @@ The same input always gives the same output. Two different inputs may share an o
         'On a graph, what is the height of the curve above x = 2?',
         'f(2)',
         ['2', 'f′(2)'],
-        'The graph shows the output as height.',
+        'Each point of the graph stands at the height that the function gives for its x. Above x = 2 that is f(2). The 2 itself is only the place on the horizontal axis, and f′(2) is the steepness, not the height.',
       ),
     ],
     [
@@ -52,14 +57,19 @@ The same input always gives the same output. Two different inputs may share an o
         'What is the slope of y = −2x + 7?',
         '−2',
         ['7', '2'],
-        'The slope is the number in front of x.',
+        'In y = m·x + b the slope is the number in front of x, here −2. When x grows by 1, y falls by 2. The minus sign belongs to the slope, because the line goes down. The 7 is the height at x = 0.',
       ),
     ],
     [
       'Powers and polynomials',
       `xⁿ means x multiplied by itself n times. x² = x·x is a parabola, a U shape. A polynomial adds several powers, like 2x³ − x + 4. Rules you need all the time:
 = xᵃ · xᵇ = xᵃ⁺ᵇ     (xᵃ)ᵇ = xᵃᵇ     x⁻ⁿ = 1/xⁿ     x^(1/2) = √x     x⁰ = 1`,
-      checkQuestion('What is x³ · x²?', 'x⁵', ['x⁶', '2x⁵'], 'Same base: add the powers.'),
+      checkQuestion(
+        'What is x³ · x²?',
+        'x⁵',
+        ['x⁶', '2x⁵'],
+        'Write it out: (x·x·x) · (x·x) is 5 times the factor x. So the powers are added: 3 + 2 = 5. Multiplying them to get x⁶ would be right for (x³)². No 2 appears in front, because nothing is added.',
+      ),
     ],
     [
       'Move and stretch a graph',
@@ -71,7 +81,7 @@ The same input always gives the same output. Two different inputs may share an o
         'How does y = (x + 3)² differ from y = x²?',
         'It is moved 3 to the left',
         ['It is moved 3 to the right', 'It is moved 3 up'],
-        'The bottom is where x + 3 = 0, so at x = −3.',
+        'The square is smallest when it is 0, so when x + 3 = 0. That happens at x = −3, which is 3 to the left of the old lowest point. A shift upwards would need the + 3 outside the square.',
       ),
     ],
     [
@@ -83,7 +93,7 @@ The same input always gives the same output. Two different inputs may share an o
         'f(x) = 2x, g(x) = x + 1. What is g(f(3))?',
         '7',
         ['8', '6'],
-        'First f(3) = 6, then g(6) = 7.',
+        'Start with the inner function: f(3) = 2·3 = 6. Then put 6 into g: 6 + 1 = 7. The 8 comes from the wrong order: g(3) = 4 and then 2·4 = 8. Stopping at 6 leaves out g.',
       ),
     ],
     [
@@ -92,7 +102,12 @@ The same input always gives the same output. Two different inputs may share an o
 = Σ xᵢ (i from 1 to 3) = x₁ + x₂ + x₃
 > For x = (4, 1, 7): Σ xᵢ = 12, and Σ xᵢ² = 16 + 1 + 49 = 66
 The mean of n numbers is (1/n)·Σ xᵢ.`,
-      checkQuestion('x = (2, 3, 5). What is Σ xᵢ?', '10', ['30', '38'], 'Σ means add: 2 + 3 + 5.'),
+      checkQuestion(
+        'x = (2, 3, 5). What is Σ xᵢ?',
+        '10',
+        ['30', '38'],
+        'Σ means that you add all entries: 2 + 3 + 5 = 10. Multiplying them gives 30, but Σ never multiplies. The 38 is the sum of the squares, 4 + 9 + 25.',
+      ),
     ],
   ],
   problems: [
@@ -103,7 +118,7 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
       return numberProblem(
         `f(x) = ${polyHtml([a, b])}. What is f(${fmt(x)})?`,
         a * x + b,
-        `Replace x by ${fmt(x)}: ${fmt(a)}·(${fmt(x)}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${fmt(a * x + b)}.`,
+        `Put ${fmt(x)} in place of x and multiply first: ${fmt(a)}·(${fmt(x)}) = ${fmt(a * x)}. ${b ? `Then ${b < 0 ? 'subtract' : 'add'} ${Math.abs(b)}: ${fmt(a * x)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${fmt(a * x + b)}. The ${fmt(a)} belongs only to x, not to the number behind it.` : 'There is no other number to add, so this is already the result.'}`,
         [a * x - b, a + x + b],
       );
     },
@@ -115,7 +130,7 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
       return numberProblem(
         `A line goes through (${x}, ${fmt(m * x + b)}) and (${x + g}, ${fmt(m * (x + g) + b)}). What is its slope?`,
         m,
-        `Slope = change in y / change in x = ${fmt(m * g)} / ${g} = ${fmt(m)}.`,
+        `The slope tells how much y changes for each step in x. y changes by ${fmt(m * (x + g) + b)} − (${fmt(m * x + b)}) = ${fmt(m * g)}, and x changes by ${x + g} − ${x} = ${g}. Divide: ${fmt(m * g)}/${g} = ${fmt(m)}. ${m < 0 ? 'The line falls, so the slope is negative.' : 'The line rises, so the slope is positive.'}`,
         [m * g, -m],
       );
     },
@@ -124,7 +139,7 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
       return numberProblem(
         `x = (${v.join(', ')}). What is Σ xᵢ²?`,
         v.reduce((s, a) => s + a * a, 0),
-        `Square first, then add: ${v.map((a) => a * a).join(' + ')} = ${v.reduce((s, a) => s + a * a, 0)}.`,
+        `Square each number first, then add: ${v.map((a) => a * a).join(' + ')} = ${v.reduce((s, a) => s + a * a, 0)}. If you add first and square the total, you get ${v.reduce((s, a) => s + a, 0)}² = ${v.reduce((s, a) => s + a, 0) ** 2}, which is a different quantity.`,
         [v.reduce((s, a) => s + a, 0) ** 2, v.reduce((s, a) => s + a, 0)],
       );
     },
@@ -135,7 +150,7 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
       return numberProblem(
         `f(x) = x + ${a} and g(x) = ${b === 1 ? '' : b}x². What is g(f(${x}))?`,
         b * (x + a) ** 2,
-        `First f(${x}) = ${x + a}. Then g(${x + a}) = ${b}·${(x + a) ** 2} = ${b * (x + a) ** 2}.`,
+        `Begin inside: f(${x}) = ${x} + ${a} = ${x + a}. Then put ${x + a} into g: ${b === 1 ? '' : `${b}·`}${x + a}² = ${b * (x + a) ** 2}. The whole result of f is squared, not only the x.`,
         [b * x * x + a, b * (x * x + a * a)],
       );
     },
@@ -146,7 +161,7 @@ The mean of n numbers is (1/n)·Σ xᵢ.`,
         `y = (x ${h > 0 ? '−' : '+'} ${Math.abs(h)})² ${k < 0 ? '−' : '+'} ${Math.abs(k)}. Where is the lowest point of this parabola?`,
         `(${fmt(h)}, ${fmt(k)})`,
         [`(${fmt(-h)}, ${fmt(k)})`, `(${fmt(h)}, ${fmt(-k)})`, `(${fmt(-h)}, ${fmt(-k)})`],
-        `The square is smallest (zero) when x = ${fmt(h)}. Then y = ${fmt(k)}.`,
+        `A square is never below 0, and it is 0 only when the bracket is 0, so at x = ${fmt(h)}. There y = ${fmt(k)}, and this is the lowest point. Careful with the sign: x ${h > 0 ? '−' : '+'} ${Math.abs(h)} is zero at ${fmt(h)}, not at ${fmt(-h)}.`,
       );
     },
   ],

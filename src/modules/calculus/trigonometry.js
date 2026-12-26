@@ -16,7 +16,7 @@ print(np.sin(np.pi / 2), np.cos(np.pi))`,
   quiz: {
     question: 'What is the period of sin(2πft)?',
     options: ['1/f', 'f', '2π'],
-    why: 'After the time 1/f the inside has grown by 2π, one full turn.',
+    why: 'A wave repeats when the inside has grown by 2π, one full turn. 2πft grows by 2π when t grows by 1/f. Example: with 2 turns per second, one turn takes 1/2 second. So f tells how often, and 1/f tells how long.',
   },
   sections: [
     [
@@ -25,7 +25,12 @@ print(np.sin(np.pi / 2), np.cos(np.pi))`,
 = 360° = 2π     180° = π     90° = π/2
 > 60° = 60·π/180 = π/3 ≈ 1.05
 In calculus angles are always in radians, otherwise the derivative rules are wrong.`,
-      checkQuestion('How many radians are 45°?', 'π/4', ['π/2', '45'], '45/180 = 1/4 of π.'),
+      checkQuestion(
+        'How many radians are 45°?',
+        'π/4',
+        ['π/2', '45'],
+        '180° is the same as π. And 45° is a quarter of 180°, because 45/180 = 1/4. So it is π/4 ≈ 0.79. The value π/2 belongs to 90°, and 45 is still the number in degrees.',
+      ),
     ],
     [
       'Sine and cosine',
@@ -33,7 +38,12 @@ In calculus angles are always in radians, otherwise the derivative rules are wro
 > θ = 0: position (1, 0), so cos 0 = 1 and sin 0 = 0
 > θ = π/2: position (0, 1), so cos = 0 and sin = 1
 Pythagoras gives sin²θ + cos²θ = 1. The tangent is sin θ / cos θ, the slope of the line.`,
-      checkQuestion('What is cos π?', '−1', ['1', '0'], 'Half a turn ends at (−1, 0).'),
+      checkQuestion(
+        'What is cos π?',
+        '−1',
+        ['1', '0'],
+        'π is half a turn on the unit circle. You start at (1, 0) and end on the opposite side, at (−1, 0). The cosine is the first number, so −1. The 0 is the second number, which is sin π.',
+      ),
     ],
     [
       'Waves',
@@ -46,7 +56,7 @@ Pythagoras gives sin²θ + cos²θ = 1. The tangent is sin θ / cos θ, the slop
         'y = 3·sin(t). What is the largest value of y?',
         '3',
         ['1', '6'],
-        'Sine lies between −1 and 1, times 3.',
+        'The sine never goes above 1 or below −1. The factor 3 stretches the wave, so its top is 3·1 = 3. The 6 is the whole distance from the lowest value −3 to the highest value 3.',
       ),
       graphFigure({
         label: 'sin t and 2 sin t',
@@ -61,7 +71,12 @@ Pythagoras gives sin²θ + cos²θ = 1. The tangent is sin θ / cos θ, the slop
 = ( sin x )′ = cos x     ( cos x )′ = −sin x
 = ( sin(ωx) )′ = ω·cos(ωx)
 After four derivatives you are back at the start.`,
-      checkQuestion('What is the slope of sin x at x = 0?', '1', ['0', '−1'], 'cos 0 = 1.'),
+      checkQuestion(
+        'What is the slope of sin x at x = 0?',
+        '1',
+        ['0', '−1'],
+        'The derivative of sin x is cos x. At x = 0 that is cos 0 = 1, so the wave rises with slope 1 there. The 0 is the height sin 0, not the slope.',
+      ),
     ],
     [
       'Every signal is a sum of waves',
@@ -71,7 +86,7 @@ Transformers use sine waves of different frequencies to mark the position of eac
         'An ECG has a hum at 50 Hz. How can you remove it?',
         'Delete that frequency in the Fourier picture',
         ['Average all values', 'Take the derivative'],
-        'In the frequency picture the hum is one narrow peak.',
+        'A Fourier picture shows how strong each frequency is. The hum is one narrow peak at 50 Hz, so you can remove it and turn the rest back into a curve. Averaging all values would leave a single number and destroy the ECG.',
       ),
     ],
   ],
@@ -83,7 +98,7 @@ Transformers use sine waves of different frequencies to mark the position of eac
         `How many radians are ${d}°?`,
         m[d],
         Object.values(m).filter((v) => v !== m[d]),
-        `${d}/180 of π is ${m[d]}.`,
+        `180° is the same as π, so divide the angle by 180 and multiply by π: ${d}/180·π = ${m[d]}. ${d > 180 ? 'It is more than half a turn, so the result is above π.' : d > 90 ? 'The angle lies between a quarter and half a turn, so the result lies between π/2 and π.' : 'It is less than a quarter turn, so the result is below π/2.'}`,
       );
     },
     () => {
@@ -94,19 +109,28 @@ Transformers use sine waves of different frequencies to mark the position of eac
         ['cos(π/2)', '0', ['1', '−1', '0.5']],
         ['sin(3π/2)', '−1', ['0', '1', '0.5']],
       ]);
+      const where = {
+        'sin(π/2)': 'π/2 is a quarter turn, so you stand at the top, at (0, 1).',
+        'cos 0': 'At the angle 0 you are still at the start, at (1, 0).',
+        'sin π': 'π is half a turn, so you stand on the left, at (−1, 0).',
+        'cos(π/2)': 'π/2 is a quarter turn, so you stand at the top, at (0, 1).',
+        'sin(3π/2)': '3π/2 is three quarters of a turn, so you stand at the bottom, at (0, −1).',
+      };
       return textProblem(
         `What is ${f}?`,
         a,
         w,
-        'Find the point on the unit circle: x is the cosine, y the sine.',
+        `Walk along the unit circle. ${where[f]} The cosine is the first number of this point and the sine is the second, so the answer is ${a}.`,
       );
     },
     () => {
       const b = pick([60, 75, 90, 120]);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `The heart beats ${b} times per minute. How long is one period in seconds?`,
         60 / b,
-        `60/${b} = ${fmt(60 / b)} s.`,
+        `One minute has 60 seconds, and ${b} beats share them: 60/${b} ${eq(60 / b)} s for each beat. The other way round, ${b}/60 is the number of beats per second. That is the frequency, not the period.`,
         [b / 60, b],
       );
     },
@@ -116,7 +140,7 @@ Transformers use sine waves of different frequencies to mark the position of eac
         `What is the derivative of sin(${w}x)?`,
         `${w}·cos(${w}x)`,
         [`cos(${w}x)`, `−${w}·cos(${w}x)`, `${w}·sin(${w}x)`],
-        `Outside: cosine. Inside derivative: ${w}.`,
+        `The outside sine becomes a cosine, and the inside ${w}x stays as it is. Then multiply by the derivative of the inside, ${w}. The wave runs ${w} times as fast as sin x, so it is also ${w} times as steep.`,
       );
     },
   ],

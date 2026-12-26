@@ -14,8 +14,19 @@ const matrixHtml = (rows) => {
   return `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</span>`;
 };
 
-const renderInline = (text) =>
+/* Hats, bars and tildes on letters. Fonts place the combining characters badly, so CSS draws them. */
+const ACCENTS = { '\u0302': 'ˆ', '\u0303': '˜', '\u0304': '¯', '\u0305': '¯' };
+const renderAccents = (text) =>
   text
+    .replace(/\u1FB1/g, 'α\u0304')
+    .replace(
+      /(\p{L})([\u0302-\u0305])/gu,
+      (_, letter, mark) =>
+        `<span class="accent${/[A-Zβθbdfhklt]/.test(letter) ? ' tall' : ''}" data-mark="${ACCENTS[mark]}">${letter}</span>`,
+    );
+
+const renderInline = (text) =>
+  renderAccents(text)
     .replace(
       /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵃᵇᵏˣᵀᵐᵖ⁽⁾]+/g,
       (run) => `<sup>${[...run].map((char) => SUPERSCRIPTS[char]).join('')}</sup>`,

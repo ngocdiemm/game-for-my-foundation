@@ -18,7 +18,7 @@ np.mean(d.sum(1) == 7)       # close to 6/36 = 0.167`,
     question:
       'P(rain) = 0.3 on each of two independent days. What is the chance of rain on at least one day?',
     options: ['0.51', '0.60', '0.09'],
-    why: '1 − 0.7·0.7 = 0.51. Adding 0.3 + 0.3 counts the overlap twice.',
+    why: 'It is easier to find the opposite first: no rain on both days has the chance 0.7·0.7 = 0.49. So rain on at least one day is 1 − 0.49 = 0.51. Adding 0.3 + 0.3 = 0.60 counts the case "rain on both days" twice.',
   },
   sections: [
     [
@@ -31,7 +31,7 @@ If all outcomes are equally likely:
         'You roll a die. What is P(5 or 6)?',
         '1/3',
         ['1/6', '1/2'],
-        '2 favourable outcomes out of 6.',
+        'A die has 6 equally likely results, and two of them fit: 5 and 6. So P = 2/6 = 1/3. The answer 1/6 would be right for only one of the two numbers.',
       ),
     ],
     [
@@ -41,7 +41,12 @@ If all outcomes are equally likely:
 - The <b>complement</b>: P(not A) = 1 − P(A).
 > P(at least one six in 4 rolls) = 1 − P(no six) = 1 − (5/6)⁴ ≈ 0.52
 "At least one" is nearly always easier through the complement.`,
-      checkQuestion('P(A) = 0.85. What is P(not A)?', '0.15', ['0.85', '1.85'], 'Both together must be 1.'),
+      checkQuestion(
+        'P(A) = 0.85. What is P(not A)?',
+        '0.15',
+        ['0.85', '1.85'],
+        'A either happens or it does not, and there is nothing else. So both probabilities add up to 1: 1 − 0.85 = 0.15. A probability of 1.85 is impossible, because 1 already means certain.',
+      ),
     ],
     [
       'Or: the union',
@@ -53,7 +58,7 @@ You subtract the overlap because you counted it twice.
         'P(A) = 0.5, P(B) = 0.3, P(A and B) = 0.1. What is P(A or B)?',
         '0.7',
         ['0.8', '0.15'],
-        'Subtract the overlap once.',
+        'Adding gives 0.5 + 0.3 = 0.8, but the cases where both happen are now counted twice. Take them away once: 0.8 − 0.1 = 0.7. Multiplying to 0.15 would be a rule for "and", not for "or".',
       ),
     ],
     [
@@ -66,7 +71,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         'P(A) = 0.5, P(B) = 0.4, independent. What is P(A and B)?',
         '0.2',
         ['0.9', '0.1'],
-        'For independent events you may multiply.',
+        'B happens in 0.4 of all cases. A happens in half of these, because B does not change its chance: 0.5·0.4 = 0.2. Adding gives 0.9, but "both" can never be more likely than one of them alone.',
       ),
     ],
     [
@@ -80,7 +85,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         'How many ways are there to choose 2 of 4 people?',
         '6',
         ['8', '12'],
-        '4·3/2 = 6, because the order does not matter.',
+        'You can pick the first person in 4 ways and the second in 3 ways, which makes 12 ordered picks. Anna and Ben is the same choice as Ben and Anna, so halve it: 12/2 = 6.',
       ),
     ],
     [
@@ -90,7 +95,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         'Who reads a probability as a degree of belief?',
         'Bayesians',
         ['Frequentists', 'Nobody'],
-        'Frequentists read it as a long-run share.',
+        'For a Bayesian, a probability says how strongly you believe something, and new data change it. A frequentist needs an experiment that can be repeated many times and reads P as the share of times something happens.',
       ),
     ],
   ],
@@ -101,7 +106,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
       return numberProblem(
         `In how many ways can you choose ${k} of ${n} patients, if order does not matter?`,
         choose(n, k),
-        `C(${n}, ${k}) = ${n}! / (${k}!·${n - k}!) = ${choose(n, k)}.`,
+        `Use C(n, k) = n!/(k!·(n − k)!): ${n}!/(${k}!·${n - k}!) = ${choose(n, k)}. Picking in order would give ${choose(n, k) * factorial(k)} ways, but each group appears ${factorial(k)} times among them, once for each order.`,
         [n * k, choose(n, k) * factorial(k), n ** k],
       );
     },
@@ -112,7 +117,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
       return numberProblem(
         `P(A) = ${a}, P(B) = ${b}, P(A and B) = ${c}. What is P(A or B)?`,
         a + b - c,
-        `${a} + ${b} − ${c} = ${fmt(a + b - c)}. The overlap was counted twice.`,
+        `Add both probabilities: ${a} + ${b} = ${fmt(a + b)}. The cases where both happen are now counted twice, so take ${c} away once: ${fmt(a + b)} − ${c} = ${fmt(a + b - c)}. Leaving this out gives a value that is too large.`,
         [a + b, a * b, a + b + c],
       );
     },
@@ -125,7 +130,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
         `P(A) = ${a}, P(B) = ${b}, P(A and B) = ${fmt(c, 3)}. Are A and B independent?`,
         ind ? 'Yes' : 'No',
         [ind ? 'No' : 'Yes', 'You cannot tell from these numbers'],
-        `P(A)·P(B) = ${fmt(a * b, 3)}. ${ind ? 'It equals P(A and B).' : 'It differs from P(A and B).'}`,
+        `Independent events must fulfil P(A and B) = P(A)·P(B). Here the product is ${a}·${b} = ${fmt(a * b, 3)}. ${ind ? 'It equals the given value, so knowing one event does not change the chance of the other.' : `The given value is ${fmt(c, 3)}, so both happen together more often than they would by pure chance.`}`,
       );
     },
     () => {
@@ -134,7 +139,7 @@ In the example above 0.4 · 0.2 = 0.08, not 0.10. So hypertension and diabetes a
       return numberProblem(
         `Each scan has a false alarm with probability ${p}, independently. What is the chance of at least one false alarm in ${n} scans?`,
         1 - (1 - p) ** n,
-        `1 − P(none) = 1 − ${fmt(1 - p)}<sup>${n}</sup> = ${fmt(1 - (1 - p) ** n, 3)}.`,
+        `First find the chance of no false alarm at all. Each scan is fine with probability ${fmt(1 - p)}, so all ${n} are fine with ${fmt(1 - p)}<sup>${n}</sup> = ${fmt((1 - p) ** n, 3)}. The rest is 1 − ${fmt((1 - p) ** n, 3)} = ${fmt(1 - (1 - p) ** n, 3)}. Adding ${p} for each scan counts double alarms twice.`,
         [n * p, p ** n, (1 - p) ** n],
         3,
       );

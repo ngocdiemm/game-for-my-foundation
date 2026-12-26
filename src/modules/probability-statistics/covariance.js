@@ -15,7 +15,7 @@ print(np.cov(x, y)); print(np.corrcoef(x, y)[0, 1])`,
   quiz: {
     question: 'ρ = 0.9 between the errors of two models. Does averaging them help much?',
     options: ['No, they make the same mistakes', 'Yes, the variance halves', 'It doubles the error'],
-    why: 'Averages only cancel errors that differ.',
+    why: 'Averaging helps when one model is too high while the other is too low. With ρ = 0.9 both are usually wrong in the same direction, so little cancels. The variance falls only to (1 + 0.9)/2 = 95% of its old value, and would halve only for ρ = 0.',
   },
   sections: [
     [
@@ -25,7 +25,12 @@ print(np.cov(x, y)); print(np.corrcoef(x, y)[0, 1])`,
 > E[X] = 1, E[Y] = 2, E[XY] = 4
 > Cov = 4 − 2 = 2
 Positive: above average together. Negative: when one is high, the other tends to be low.`,
-      checkQuestion('E[X] = 2, E[Y] = 3, E[XY] = 5. What is the covariance?', '−1', ['5', '1'], '5 − 2·3.'),
+      checkQuestion(
+        'E[X] = 2, E[Y] = 3, E[XY] = 5. What is the covariance?',
+        '−1',
+        ['5', '1'],
+        'Covariance is the mean of the product minus the product of the means: 5 − 2·3 = 5 − 6 = −1. The negative sign says that when X is high, Y tends to be low. The value 5 alone forgets to subtract.',
+      ),
     ],
     [
       'Units and correlation',
@@ -36,7 +41,7 @@ Positive: above average together. Negative: when one is high, the other tends to
         'You change height from m to cm. What stays the same?',
         'The correlation',
         ['The covariance', 'The variance'],
-        'Scaling cancels when you divide by the SDs.',
+        'Going from m to cm multiplies the covariance and the SD of height by 100. In the correlation you divide one by the other, so the 100 cancels. The variance even grows by a factor of 100² = 10,000.',
       ),
     ],
     [
@@ -49,7 +54,7 @@ Positive: above average together. Negative: when one is high, the other tends to
         'X and Y are independent with variances 4 and 5. What is Var(X − Y)?',
         '9',
         ['−1', '1'],
-        'Variances add, also for a difference.',
+        'Subtracting Y still brings in all of its uncertainty, so variances add: 4 + 5 = 9. For independent variables the covariance term is 0. A variance of −1 is impossible, because it is an average of squares.',
       ),
     ],
     [
@@ -61,7 +66,7 @@ Positive: above average together. Negative: when one is high, the other tends to
         'Where do you find Var(X₂) in Σ?',
         'On the diagonal, second place',
         ['In the first row, second place', 'It is the sum of row 2'],
-        'Beside the diagonal stand covariances.',
+        'Entry (i, j) of Σ is the covariance of Xᵢ and Xⱼ. A variable with itself gives its variance, so Var(X₂) stands in row 2, column 2. In row 1, column 2 you find Cov(X₁, X₂).',
       ),
     ],
     [
@@ -73,7 +78,7 @@ Even for n → ∞ the part ρ·σ² stays. So random forests try to make their 
         'n grows to infinity and ρ = 0.3. What remains of the variance?',
         '30% of σ²',
         ['Nothing', 'All of it'],
-        'Averaging removes only the independent part.',
+        'In σ²·(ρ + (1 − ρ)/n) the second part goes to 0 when n grows. The first part, 0.3·σ², stays. It is the error that all values share, and averaging cannot remove what is the same everywhere.',
       ),
     ],
     [
@@ -87,7 +92,7 @@ Covariance sees only straight-line relations. For jointly normal variables, zero
         'Cov(X, Y) = 0. Are X and Y independent?',
         'Not necessarily',
         ['Yes, always', 'No, never'],
-        'A curved relation can have covariance 0.',
+        'Covariance only notices straight-line relations. With Y = X² and symmetric X, Y is fully decided by X, and still the covariance is 0. It can also happen that they are independent, so both "always" and "never" go too far.',
       ),
     ],
   ],
@@ -97,9 +102,9 @@ Covariance sees only straight-line relations. For jointly normal variables, zero
         b = randInt(1, 5),
         c = randInt(-3, 3);
       return numberProblem(
-        `E[X] = ${a}, E[Y] = ${b}, E[XY] = ${a * b + c}. What is Cov(X, Y)?`,
+        `E[X] = ${a}, E[Y] = ${b}, E[XY] = ${fmt(a * b + c)}. What is Cov(X, Y)?`,
         c,
-        `${a * b + c} − ${a}·${b} = ${fmt(c)}.`,
+        `Take the mean of the product and subtract the product of the means: ${fmt(a * b + c)} − ${a}·${b} = ${fmt(a * b + c)} − ${a * b} = ${fmt(c)}. ${c > 0 ? 'It is positive, so X and Y tend to be high together.' : c < 0 ? 'It is negative, so one tends to be low when the other is high.' : 'A value of 0 means there is no straight-line relation.'}`,
         [a * b + c, c + a],
       );
     },
@@ -110,7 +115,7 @@ Covariance sees only straight-line relations. For jointly normal variables, zero
       return numberProblem(
         `Var(X) = ${x}, Var(Y) = ${y}, Cov = ${fmt(c)}. What is Var(X + Y)?`,
         x + y + 2 * c,
-        `${x} + ${y} + 2·(${fmt(c)}).`,
+        `Add both variances and twice the covariance: ${x} + ${y} + 2·(${fmt(c)}) = ${x + y + 2 * c}. ${c > 0 ? 'X and Y move together, so their sum varies more than it would without a link.' : c < 0 ? 'X and Y partly cancel each other, so their sum varies less.' : 'Here the covariance is 0, so the variances simply add.'}`,
         [x + y + (c ? 0 : 2), x + y + c, x + y - 2 * c],
       );
     },
@@ -121,7 +126,7 @@ Covariance sees only straight-line relations. For jointly normal variables, zero
       return numberProblem(
         `Cov = ${fmt(r * s * t)}, σₓ = ${s}, σᵧ = ${t}. What is ρ?`,
         r,
-        `${fmt(r * s * t)}/(${s}·${t}).`,
+        `Divide the covariance by both standard deviations: ${fmt(r * s * t)}/(${s}·${t}) = ${fmt(r * s * t)}/${s * t} = ${fmt(r)}. This removes the units, so the result always lies between −1 and 1. The sign stays the same as for the covariance.`,
         [r * s * t, -r, r * s],
       );
     },
@@ -132,7 +137,7 @@ Covariance sees only straight-line relations. For jointly normal variables, zero
       return numberProblem(
         `Σ has the rows (${a + 2}, ${c}) and (${c}, ${b + 2}). What is Var(X₁ − X₂)?`,
         a + b + 4 - 2 * c,
-        `${a + 2} + ${b + 2} − 2·${c}.`,
+        `The variances stand on the diagonal: ${a + 2} and ${b + 2}. The covariance ${c} stands beside it. For a difference, subtract it twice: ${a + 2} + ${b + 2} − 2·${c} = ${a + b + 4 - 2 * c}. The variances themselves are added, never subtracted.`,
         [a + b + 4 + 2 * c + (c ? 0 : 1), a - b, a + b + 4 - c],
       );
     },

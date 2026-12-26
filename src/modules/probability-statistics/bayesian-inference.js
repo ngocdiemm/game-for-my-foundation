@@ -15,7 +15,7 @@ print(post.mean(), post.interval(0.95))`,
   quiz: {
     question: 'You collect more and more data. What happens to the influence of the prior?',
     options: ['It fades', 'It grows', 'It stays the same'],
-    why: 'The likelihood gets sharper and dominates.',
+    why: 'The posterior multiplies prior and likelihood. Each new patient makes the likelihood narrower and stronger, while the prior stays as it was. So with a lot of data, two people with different priors end up with almost the same answer.',
   },
   sections: [
     [
@@ -26,7 +26,7 @@ print(post.mean(), post.interval(0.95))`,
         'What is the prior?',
         'The belief before seeing the data',
         ['The result of the study', 'The size of the sample'],
-        'It may come from earlier studies.',
+        '"Prior" means "before". It is what you believe about the parameter before you look at the new data, for example from earlier studies. What you believe after the study is the posterior.',
       ),
     ],
     [
@@ -40,7 +40,7 @@ Just add the counts.`,
         'Prior Beta(1, 1), data: 4 successes, 1 failure. What is the posterior?',
         'Beta(5, 2)',
         ['Beta(4, 1)', 'Beta(5, 1)'],
-        'Add 4 to the first number and 1 to the second.',
+        'For a beta prior you only count: successes are added to the first number, failures to the second. So 1 + 4 = 5 and 1 + 1 = 2, which gives Beta(5, 2). Beta(4, 1) contains only the data and forgets the prior.',
       ),
       graphFigure({
         label: 'Prior Beta(2, 2) and posterior Beta(9, 5)',
@@ -58,7 +58,7 @@ With much data it is close to the data, with little data close to the prior. Thi
         '2 of 2 patients recover, prior Beta(2, 2). What is the posterior mean?',
         '0.67',
         ['1.00', '0.50'],
-        '(2 + 2)/(4 + 2).',
+        'Two recoveries and no failure turn Beta(2, 2) into Beta(4, 2). The mean is the first number divided by the sum: 4/(4 + 2) ≈ 0.67. The raw rate 2/2 = 1.00 ignores the prior, and 0.50 ignores the data.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ With much data it is close to the data, with little data close to the prior. Thi
         'Which statement belongs to a credible interval?',
         'θ lies inside with probability 95%',
         ['95% of all studies would contain θ', 'p is below 0.05'],
-        'The second describes a confidence interval.',
+        'A Bayesian treats θ as uncertain, so it may have a probability of lying in a range. The sentence about 95% of all studies describes a confidence interval: there the method is judged, not this one interval.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ The Kalman filter, used in monitors and navigation, repeats this step every mome
         'Prior and data have the same precision, with means 10 and 20. What is the posterior mean?',
         '15',
         ['10', '20'],
-        'Equal weights.',
+        'Precision says how much weight a source gets. Here both weights are equal, so the posterior mean is the plain average: (10 + 20)/2 = 15. Choosing 10 or 20 would ignore one of the two sources.',
       ),
     ],
     [
@@ -93,7 +93,7 @@ The Kalman filter, used in monitors and navigation, repeats this step every mome
         'What does MCMC produce?',
         'Samples from the posterior',
         ['The exact formula', 'A larger dataset'],
-        'From the samples you read means and intervals.',
+        'MCMC walks randomly through the possible values of θ and visits likely ones more often. The visited values are samples from the posterior, and you can read means and intervals from them. It gives no formula and no new patients.',
       ),
     ],
   ],
@@ -107,17 +107,18 @@ The Kalman filter, used in monitors and navigation, repeats this step every mome
         `Prior Beta(${a}, ${b}), data: ${s} successes, ${f} failures. Posterior?`,
         `Beta(${a + s}, ${b + f})`,
         [`Beta(${s}, ${f})`, `Beta(${a + f}, ${b + s})`, `Beta(${a + s}, ${b + s + f})`],
-        'Add successes to the first and failures to the second number.',
+        `The first number of a beta counts successes, the second counts failures. So ${a} + ${s} = ${a + s} and ${b} + ${f} = ${b + f}, which gives Beta(${a + s}, ${b + f}). Both the prior counts and the new counts must be included.`,
       );
     },
     () => {
       const a = randInt(1, 6),
         b = randInt(1, 6);
-      return numberProblem(`What is the mean of Beta(${a}, ${b})?`, a / (a + b), `${a}/(${a} + ${b}).`, [
-        b / (a + b),
-        a / b,
-        a / 10,
-      ]);
+      return numberProblem(
+        `What is the mean of Beta(${a}, ${b})?`,
+        a / (a + b),
+        `Think of ${a} as successes and ${b} as failures seen before. The mean is the share of successes among all: ${a}/(${a} + ${b}) = ${fmt(a / (a + b))}. Dividing ${a} by ${b} would give the odds, not the mean.`,
+        [b / (a + b), a / b, a / 10],
+      );
     },
     () => {
       const m = randInt(8, 14) * 10,
@@ -126,7 +127,7 @@ The Kalman filter, used in monitors and navigation, repeats this step every mome
       return numberProblem(
         `Prior mean ${m} with precision 1, data mean ${d} with precision ${w}. What is the posterior mean?`,
         (m + w * d) / (1 + w),
-        `(${m} + ${w}·${d})/${1 + w}.`,
+        `The two means are averaged, with the precisions 1 and ${w} as weights: (1·${m} + ${w}·${d})/(1 + ${w}) = ${m + w * d}/${1 + w} = ${fmt((m + w * d) / (1 + w), 1)}. ${w === 1 ? 'With equal weights this is the plain average.' : 'The data have more precision, so the result lies closer to the data mean.'}`,
         [(m + d) / 2, d, (w * m + d) / (1 + w)],
         1,
       );
@@ -136,7 +137,7 @@ The Kalman filter, used in monitors and navigation, repeats this step every mome
       return numberProblem(
         `Prior Beta(1, 1), and ${n} of ${n} patients recover. What is the posterior mean?`,
         (n + 1) / (n + 2),
-        `(1 + ${n})/(2 + ${n}).`,
+        `Add ${n} successes and 0 failures to the prior: Beta(1 + ${n}, 1) = Beta(${n + 1}, 1). Its mean is ${n + 1}/(${n + 1} + 1) = ${fmt((n + 1) / (n + 2))}. The prior keeps the estimate below 1, which is wise after only ${n} patients.`,
         [1, 0.5, n / (n + 2)],
       );
     },

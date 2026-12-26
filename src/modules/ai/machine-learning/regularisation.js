@@ -16,7 +16,7 @@ print((lasso.coef_ != 0).sum(), 'features kept')`,
   quiz: {
     question: 'λ is extremely large. What does ridge regression predict?',
     options: ['Almost the mean for everyone', 'The training labels exactly', 'Random values'],
-    why: 'All weights go to 0, only the intercept is left.',
+    why: 'With a huge λ, any weight costs far more than it can save, so all weights shrink almost to 0. The features then hardly matter. Only the intercept is left, because it is not penalised, and for squared error it equals the mean.',
   },
   sections: [
     [
@@ -28,7 +28,7 @@ A simple model has high bias, a flexible one high variance. The best model lies 
         'Train error 2%, validation error 20%. What is too high?',
         'Variance',
         ['Bias', 'Noise'],
-        'The large gap is a sign of overfitting.',
+        'The model does very well on the training data, so it is flexible enough, and bias is not the problem. But it fails on new patients, because it learned chance details of the training set. This large gap is a sign of high variance.',
       ),
     ],
     [
@@ -41,7 +41,7 @@ The penalty pulls all weights towards 0, large ones most. Correlated features sh
         'x · y = 12, x · x = 4, λ = 2. What is the ridge weight?',
         '2',
         ['3', '6'],
-        '12/(4 + 2).',
+        'For one centred feature, w = (x · y)/(x · x + λ) = 12/(4 + 2) = 2. Without the penalty it would be 12/4 = 3. The λ below the line makes the weight smaller, and it does so more when there are few data.',
       ),
     ],
     [
@@ -52,7 +52,7 @@ The penalty |w| has a corner at 0. A small weight is not worth its price and bec
         'You need a model with only 10 of 5,000 genes. Which penalty?',
         'L1 (lasso)',
         ['L2 (ridge)', 'None'],
-        'Only L1 sets weights exactly to zero.',
+        'The L1 penalty makes many weights exactly 0, so their genes drop out of the model. The L2 penalty makes all weights small but keeps nearly every gene in. Without a penalty, all 5,000 genes stay.',
       ),
     ],
     [
@@ -62,7 +62,7 @@ The penalty |w| has a corner at 0. A small weight is not worth its price and bec
         'Why standardise before ridge regression?',
         'So that the penalty treats features equally',
         ['To remove outliers', 'To make λ equal 1'],
-        'Weights depend on the unit of the feature.',
+        'The size of a weight depends on the unit: the same feature in mm has a weight 1,000 times smaller than in m. The penalty would then hit one harder than the other. After standardising, all features are measured in SDs.',
       ),
     ],
     [
@@ -72,7 +72,7 @@ The penalty |w| has a corner at 0. A small weight is not worth its price and bec
         'λ = 0 gives which model?',
         'Plain least squares',
         ['The mean', 'The lasso'],
-        'There is no penalty.',
+        'With λ = 0 the penalty term is 0, so only the squared error is left, and that is plain least squares. Predicting only the mean happens at the other end, when λ is extremely large.',
       ),
       graphFigure({
         label: 'Training and validation error against the penalty',
@@ -94,7 +94,7 @@ All of them keep the model from following the noise.`,
         'Which is not a form of regularisation?',
         'Training longer on the same data',
         ['Early stopping', 'Dropout'],
-        'That makes overfitting worse.',
+        'Regularisation holds the model back so that it does not follow the noise. Training longer on the same data does the reverse and gives it more time to learn chance details. Early stopping and dropout both limit this.',
       ),
     ],
   ],
@@ -106,7 +106,7 @@ All of them keep the model from following the noise.`,
       return numberProblem(
         `x · y = ${w * (xx + l)}, x · x = ${xx}, λ = ${l}. What is the ridge weight?`,
         w,
-        `${w * (xx + l)}/(${xx} + ${l}).`,
+        `The formula is w = (x · y)/(x · x + λ), so ${w * (xx + l)}/(${xx} + ${l}) = ${w * (xx + l)}/${xx + l} = ${w}. Without the penalty it would be ${w * (xx + l)}/${xx} = ${fmt((w * (xx + l)) / xx)}. So λ pulls the weight towards 0.`,
         [(w * (xx + l)) / xx, (w * (xx + l)) / l],
       );
     },
@@ -116,7 +116,7 @@ All of them keep the model from following the noise.`,
       return numberProblem(
         `w = ${vectorText(w)}, λ = ${l}. How large is the L1 penalty?`,
         l * (Math.abs(w[0]) + Math.abs(w[1]) + w[2]),
-        `λ times the sum of absolute values.`,
+        `L1 adds the sizes of the weights without their signs: ${Math.abs(w[0])} + ${Math.abs(w[1])} + ${w[2]} = ${Math.abs(w[0]) + Math.abs(w[1]) + w[2]}. Then multiply by λ: ${l}·${Math.abs(w[0]) + Math.abs(w[1]) + w[2]} = ${fmt(l * (Math.abs(w[0]) + Math.abs(w[1]) + w[2]))}. If you keep the minus sign, weights would wrongly cancel each other.`,
         [l * (w[0] ** 2 + w[1] ** 2 + w[2] ** 2), l * (w[0] + w[1] + w[2])],
       );
     },
@@ -126,7 +126,7 @@ All of them keep the model from following the noise.`,
       return numberProblem(
         `w = ${vectorText(w)}, λ = ${l}. How large is the L2 penalty?`,
         l * (w[0] ** 2 + w[1] ** 2),
-        `${l}·(${w[0] ** 2} + ${w[1] ** 2}).`,
+        `L2 squares each weight and adds: ${w[0] ** 2} + ${w[1] ** 2} = ${w[0] ** 2 + w[1] ** 2}. Then multiply by λ: ${l}·${w[0] ** 2 + w[1] ** 2} = ${fmt(l * (w[0] ** 2 + w[1] ** 2))}. The minus sign disappears when you square. Adding the plain sizes would be the L1 penalty.`,
         [l * (Math.abs(w[0]) + Math.abs(w[1])), l * (w[0] + w[1]) ** 2 + l],
       );
     },
@@ -141,7 +141,9 @@ All of them keep the model from following the noise.`,
         `Train error ${t}%, validation error ${v}%, experts reach 5%. What is it?`,
         a,
         ['Overfitting', 'Underfitting', 'A good fit'],
-        a === 'Overfitting' ? 'The gap between both errors is large.' : 'Both errors are high.',
+        a === 'Overfitting'
+          ? `The model is good on the training data (${t}%) but much worse on new patients (${v}%). This large gap shows that it learned noise by heart. A model that underfits would already fail on the training data.`
+          : `Experts reach 5%, but the model makes ${t}% errors even on the data it was trained on. The gap to ${v}% is small, so learning noise is not the main problem. The model is too simple or was not trained enough.`,
       );
     },
   ],

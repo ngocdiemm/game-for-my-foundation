@@ -23,7 +23,7 @@ minimize(nll, [4, 1], bounds=[(None, None), (0.1, None)]).x
       'The formula is wrong',
       'The MLE must be 50%',
     ],
-    why: 'The MLE has no doubt built in. Add a confidence interval or a prior.',
+    why: 'The formula does its job: 100% explains two recoveries best. But two patients can both recover by luck, and the MLE does not know that such a rate is unlikely in medicine. A confidence interval or a prior shows or adds this doubt.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ You treat 10 patients and 7 recover. What is the true recovery rate p?`,
         'Likelihood asks which question?',
         'Which parameter explains the data best?',
         ['How likely is the next patient?', 'Is the parameter random?'],
-        'The data are fixed, the parameter varies.',
+        'In a likelihood the data are already on the table and stay fixed. You try out different parameter values and ask how well each one explains these data. Asking how likely new data are is probability, the other direction.',
       ),
     ],
     [
@@ -49,7 +49,7 @@ p = 0.7 makes the observed data most probable. That is the <b>maximum likelihood
         '3 of 4 patients recover. What is L(p)?',
         'p³·(1 − p)',
         ['p³', '3p + (1 − p)'],
-        'Multiply the probabilities of the four patients.',
+        'Each recovery has probability p, and the one failure has 1 − p. The patients are independent, so multiply all four: p·p·p·(1 − p). With p³ alone you would forget the patient who did not recover.',
       ),
     ],
     [
@@ -63,7 +63,7 @@ In general the MLE of a rate is successes divided by trials. It matches your int
         '8 of 40 patients recover. What is the MLE of the rate?',
         '0.2',
         ['0.8', '0.5'],
-        'Successes divided by trials.',
+        'For a yes/no result, the likelihood is highest at the observed share: 8/40 = 0.2. The value 0.8 is the share of patients who did not recover.',
       ),
     ],
     [
@@ -75,7 +75,7 @@ Maximising over μ means <b>minimising the squared errors</b>. The MLE of μ is 
         'Normal noise and maximum likelihood give which loss?',
         'Squared error',
         ['Cross-entropy', 'Accuracy'],
-        'The square comes from the exponent of the bell curve.',
+        'The normal density contains −(x − μ)² in its exponent. After taking the log, only this square and constants remain. So the most likely μ is the one with the smallest squared errors. Cross-entropy comes from yes/no or class labels instead.',
       ),
     ],
     [
@@ -89,7 +89,7 @@ Training a classifier or a language model is maximum likelihood estimation.
         'Which loss belongs to yes/no labels?',
         'Binary cross-entropy',
         ['MSE', 'KL to a normal'],
-        'It is the negative log-likelihood of a Bernoulli variable.',
+        'A yes/no label is a Bernoulli variable: the model gives it probability p or 1 − p. The negative log of this probability is binary cross-entropy. MSE would fit numbers with normal noise.',
       ),
     ],
     [
@@ -99,7 +99,7 @@ Training a classifier or a language model is maximum likelihood estimation.
         'What does weight decay correspond to?',
         'A normal prior centred at 0',
         ['More data', 'A uniform prior'],
-        'Small weights are believed to be more plausible.',
+        'A normal prior centred at 0 says that small weights are more plausible than large ones. Its negative log is a constant times the squared weights, which is just the L2 penalty. A uniform prior would prefer no value and add no penalty.',
       ),
     ],
   ],
@@ -110,7 +110,7 @@ Training a classifier or a language model is maximum likelihood estimation.
       return numberProblem(
         `${k} of ${n} patients respond. What is the maximum likelihood estimate of the response rate?`,
         k / n,
-        `Successes divided by trials: ${k}/${n} = ${fmt(k / n, 3)}.`,
+        `The likelihood is highest when the model rate equals the observed share: ${k}/${n} = ${fmt(k / n, 3)}. Dividing ${k} by the ${n - k} patients without a response would give the odds, not the rate.`,
         [k / (n - k), 1 - k / n, 0.5],
         3,
       );
@@ -120,7 +120,7 @@ Training a classifier or a language model is maximum likelihood estimation.
       return numberProblem(
         `Data ${x.join(', ')} come from N(μ, 1). What is the maximum likelihood estimate of μ?`,
         mean(x),
-        `It is the sample mean: ${x.reduce((a, b) => a + b)}/3 = ${fmt(mean(x))}.`,
+        `For normal data, the most likely μ is the value with the smallest sum of squared distances, and that is the sample mean. Add and divide: (${x.join(' + ')})/3 = ${x.reduce((a, b) => a + b)}/3 = ${fmt(mean(x))}.`,
         [[...x].sort((a, b) => a - b)[1] + 0.5, Math.max(...x) + 1],
       );
     },
@@ -129,7 +129,7 @@ Training a classifier or a language model is maximum likelihood estimation.
       return numberProblem(
         `The model gives the correct class a probability of ${p}. What is the cross-entropy loss −ln p for this example?`,
         -Math.log(p),
-        `−ln(${p}) = ${fmt(-Math.log(p), 3)}. A confident right answer costs little.`,
+        `Put the probability of the correct class into −ln: −ln(${p}) = ${fmt(-Math.log(p), 3)}. ${p > 0.7 ? 'The model was quite sure and right, so the loss is small.' : p === 0.5 ? 'The model was undecided, so the loss is moderate.' : 'The model gave the right class only a small chance, so the loss is large.'} A probability of 1 would cost 0.`,
         [1 - p, p, (1 - p) ** 2],
         3,
       );
@@ -139,7 +139,7 @@ Training a classifier or a language model is maximum likelihood estimation.
         'Your model assumes y = f(x) + normal noise with constant variance. Which loss is maximum likelihood?',
         'Mean squared error',
         ['Cross-entropy', 'Mean absolute error', 'Accuracy'],
-        'The log of the normal density contains −(y − f(x))²/(2σ²).',
+        'The log of the normal density contains −(y − f(x))²/(2σ²). With constant σ, making the likelihood large means making the squared errors small. Mean absolute error would belong to Laplace noise, and cross-entropy to class labels.',
       ),
   ],
 });

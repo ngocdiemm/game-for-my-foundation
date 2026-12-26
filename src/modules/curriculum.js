@@ -129,6 +129,12 @@ const MODULES = [
         blurb: 'Is it real or is it luck?',
         lessons: ['hypothesis-test', 't-tests', 'chi-square', 'power'],
       },
+      {
+        id: 'information',
+        title: 'Information Theory',
+        blurb: 'Measure surprise, and the distance between beliefs.',
+        lessons: ['entropy', 'cross-entropy'],
+      },
     ],
   },
   {
@@ -147,7 +153,21 @@ const MODULES = [
         id: 'machine-learning',
         title: 'Machine Learning',
         blurb: 'Let the data write the rules.',
-        lessons: ['regression', 'descent', 'regularisation', 'knn', 'k-means', 'naive-bayes', 'trees', 'svm'],
+        lessons: [
+          'learning-workflow',
+          'regression',
+          'descent',
+          'regularisation',
+          'logistic-regression',
+          'softmax',
+          'knn',
+          'naive-bayes',
+          'model-selection',
+          'trees',
+          'svm',
+          'k-means',
+          'gaussian-mixture',
+        ],
       },
       {
         id: 'evaluation',
@@ -163,14 +183,20 @@ const MODULES = [
           'neuron',
           'backprop',
           'network',
+          'initialisation',
           'optimisers',
           'normalisation',
           'cnn',
+          'resnet',
           'rnn',
+          'embeddings',
           'attention',
           'transformer',
           'sampling',
           'pretraining',
+          'vision-transformer',
+          'graph-networks',
+          'explainability',
         ],
       },
       {
@@ -185,14 +211,24 @@ const MODULES = [
         blurb: 'Start from pure noise and paint something new, one small step at a time.',
         featured: 'painter',
         lessons: [
+          'autoencoder',
+          'gaussian-tools',
+          'elbo',
           'vae',
           'gan',
           'diffusion',
+          'forward-process',
+          'reverse-process',
+          'denoising-loss',
+          'denoising-unet',
           'score',
+          'diffusion-sde',
           'ddim',
           'guidance',
           'flow-matching',
           'latent-diffusion',
+          'inverse-problems',
+          'generative-evaluation',
         ],
       },
       {
@@ -202,7 +238,10 @@ const MODULES = [
         featured: 'dreamer',
         lessons: [
           'mdp',
+          'q-learning',
+          'policy-gradient',
           'world-model',
+          'latent-dynamics',
           'self-supervised',
           'jepa',
           'collapse',
@@ -216,14 +255,17 @@ const MODULES = [
 ];
 
 /* Flat list of all lessons in order. Each lesson learns its place:
-     code: "2.3.1" is lesson 1 of chapter 3 in module 2
+     number: "B.III.1" is lesson 1 of chapter III in module B
      index: position in this list, used internally
      needs: the lessons to know before this one */
+const MODULE_LETTERS = ['A', 'B', 'C', 'D'];
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const LESSONS = [];
 MODULES.forEach((module, m) => {
-  module.number = String(m + 1);
+  module.number = MODULE_LETTERS[m];
   module.chapters.forEach((chapter, c) => {
-    chapter.number = `${module.number}.${c + 1}`;
+    chapter.roman = ROMAN_NUMERALS[c];
+    chapter.number = `${module.number}.${chapter.roman}`;
     chapter.lessons.forEach((id, i) => {
       const lesson = lessonsById.get(id);
       if (!lesson) throw new Error(`Lesson "${id}" is in the curriculum but its file is not loaded`);
@@ -235,7 +277,7 @@ MODULES.forEach((module, m) => {
       });
       const index = LESSONS.length;
       LESSONS.push(
-        Object.assign(lesson, { module, chapter, needs, index, code: `${chapter.number}.${i + 1}` }),
+        Object.assign(lesson, { module, chapter, needs, index, number: `${chapter.number}.${i + 1}` }),
       );
     });
   });

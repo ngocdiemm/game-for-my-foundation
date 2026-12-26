@@ -19,7 +19,7 @@ print(s.y[0, -1])                            # close to 100`,
   quiz: {
     question: 'What does a diffusion model solve when it samples without fresh noise?',
     options: ['A differential equation', 'A linear system', 'A sorting problem'],
-    why: 'It follows the probability flow ODE from noise to image.',
+    why: 'Without fresh noise the path from noise to image is smooth and fixed. At each point the network gives the direction of the next step, which is a rule for the slope. Such a rule is a differential equation, here called the probability flow ODE.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ print(s.y[0, -1])                            # close to 100`,
         'What is the solution of a differential equation?',
         'A function',
         ['A number', 'A slope'],
-        'It must obey the rule at every point.',
+        'The equation is a rule for the slope at every moment. What fits such a rule is a whole curve y(t), so a function. A single number only tells the value at one moment, and the slope is what the rule itself gives you.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ You can check any solution by putting it into the equation.`,
         'y′ = 3y and y(0) = 2. What is y?',
         '2·e^(3t)',
         ['3·e^(2t)', '2 + 3t'],
-        'Start value in front, rate in the exponent.',
+        'y′ = k·y has the solution y₀·e^(k·t). The start value 2 stands in front, the rate 3 goes into the exponent. Check: the derivative of 2·e^(3t) is 3 times itself, and at t = 0 it is 2. The line 2 + 3t has the same slope all the time.',
       ),
     ],
     [
@@ -56,7 +56,7 @@ You can check any solution by putting it into the equation.`,
         'dy/dt = y². How do you separate it?',
         'dy/y² = dt',
         ['dy = y² + dt', 'y² dy = dt'],
-        'Divide by y² and multiply by dt.',
+        'All y must go to one side and all t to the other. Divide by y² and multiply by dt: dy/y² = dt. Now each side can be integrated alone. The form y² dy = dt multiplies by y² where you must divide.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ Far below K it is exponential. At y = K/2 it is fastest. At K it stops. The solu
         'Logistic growth with K = 1,000. When is it fastest?',
         'At y = 500',
         ['At y = 1,000', 'At the start'],
-        'Half of the capacity.',
+        'The growth is r·y·(1 − y/K). At the start y is small, so there is little that can grow. Near 1,000 the bracket is almost 0. The product is largest in the middle, at K/2 = 500.',
       ),
       graphFigure({
         label: 'Logistic growth towards 100',
@@ -88,7 +88,7 @@ Smaller steps are more exact. Better methods (Runge-Kutta) look at several slope
         'y = 10, y′ = 2, step h = 0.1. What is the next y?',
         '10.2',
         ['12', '10.02'],
-        '10 + 0.1·2.',
+        'One step adds step size times slope: 0.1·2 = 0.2. So the next value is 10 + 0.2 = 10.2. Adding the full slope gives 12, but that would be a step of size 1.',
       ),
     ],
     [
@@ -97,7 +97,12 @@ Smaller steps are more exact. Better methods (Runge-Kutta) look at several slope
 > Infusion: y′ = 5 − 0.25·y
 > Steady state: 5 = 0.25·y, so y = 20
 If small disturbances die out, the state is stable. Here it is: above 20 the level falls, below 20 it rises.`,
-      checkQuestion('y′ = 6 − 2y. What is the steady state?', '3', ['6', '12'], '6 = 2y.'),
+      checkQuestion(
+        'y′ = 6 − 2y. What is the steady state?',
+        '3',
+        ['6', '12'],
+        'Steady means that nothing changes, so y′ = 0. Then 6 − 2y = 0, so 2y = 6 and y = 3. Check: 6 − 2·3 = 0. The 6 is the inflow, not the level, and 12 multiplies where you must divide.',
+      ),
     ],
   ],
   problems: [
@@ -108,7 +113,7 @@ If small disturbances die out, the state is stable. Here it is: above 20 the lev
         `y′ = ${fmt(k)}y, y(0) = ${a}. What is y(t)?`,
         `${a}·e<sup>${fmt(k)}t</sup>`,
         [`${fmt(k)}·e<sup>${a}t</sup>`, `${a} + ${fmt(k)}t`, `e<sup>${fmt(k)}t</sup> + ${a}`],
-        'Start value times e to the power k·t.',
+        `The rule says that the slope is always ${fmt(k)} times the value. The solution is the start value times e<sup>kt</sup>, so ${a} stands in front and ${fmt(k)} goes into the exponent. ${k < 0 ? 'Because it is negative, y shrinks towards 0.' : 'Because it is positive, y grows faster and faster.'}`,
       );
     },
     () => {
@@ -118,7 +123,7 @@ If small disturbances die out, the state is stable. Here it is: above 20 the lev
       return numberProblem(
         `y′ = ${fmt(k)}y, y = ${y}, step h = ${h}. What is one Euler step?`,
         y + h * k * y,
-        `${y} + ${h}·(${fmt(k * y)}) = ${fmt(y + h * k * y, 3)}.`,
+        `First find the slope at this point: ${fmt(k)}·${y} = ${fmt(k * y)}. Then take one step: y + h·slope = ${y} + ${h}·(${fmt(k * y)}) = ${fmt(y + h * k * y, 3)}. The slope is multiplied by the step size before you add it.`,
         [y + k * y + (h === 1 ? 1 : 0), y + h * k, y - h * k * y],
         3,
       );
@@ -129,7 +134,7 @@ If small disturbances die out, the state is stable. Here it is: above 20 the lev
       return numberProblem(
         `Infusion of ${fmt(s * k * 4)} mg/h, elimination ${k}·y. What is the steady state?`,
         s * 4,
-        `${fmt(s * k * 4)} = ${k}·y, so y = ${s * 4}.`,
+        `Steady means that as much comes in as goes out: ${fmt(s * k * 4)} = ${k}·y. Divide by ${k}: y = ${fmt(s * k * 4)}/${k} = ${s * 4} mg. Above this level more is removed than comes in, below it less, so the level settles there.`,
         [s * k * 4, s * k * 4 * k, s],
         2,
         ' mg',
@@ -141,7 +146,7 @@ If small disturbances die out, the state is stable. Here it is: above 20 the lev
       return numberProblem(
         `y′ = ${r}·y·(1 − y/${K}). What is y′ at y = ${K / 2}?`,
         (r * K) / 4,
-        `${r}·${K / 2}·½ = ${fmt((r * K) / 4)}.`,
+        `At y = ${K / 2} the bracket is 1 − ${K / 2}/${K} = ½. So y′ = ${r}·${K / 2}·½ = ${fmt((r * K) / 4)}. This is the fastest growth of all: with a smaller y there is less to grow, and with a larger y the limit slows it down.`,
         [(r * K) / 2, 0, r * K],
       );
     },

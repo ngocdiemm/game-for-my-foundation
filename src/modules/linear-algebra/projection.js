@@ -22,7 +22,7 @@ x @ error                    # 0 (up to rounding)`,
       'Because noise is always orthogonal',
       'Because features are independent',
     ],
-    why: 'A remaining part along a feature means that its weight is not yet optimal.',
+    why: 'Suppose a part of the error still points along a feature. Then changing the weight of that feature a little would remove this part and make the error shorter. At the best fit nothing like this is left, so the error stands at a right angle to all features.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ x @ error                    # 0 (up to rounding)`,
         'How does the shortest path from b to a line meet that line?',
         'At a right angle',
         ['Parallel to it', 'At 45°'],
-        'Any slanted path is longer.',
+        'At a right angle you walk straight towards the line. A slanted path is the long side of a right triangle, so it is always longer than the straight one. A path parallel to the line never reaches it.',
       ),
     ],
     [
@@ -47,7 +47,7 @@ x @ error                    # 0 (up to rounding)`,
         'a = (1, 0), b = (3, 4). What is the projection of b onto a?',
         '(3, 0)',
         ['(0, 4)', '(3, 4)'],
-        't = 3/1 = 3, so p = 3·(1, 0).',
+        'Use t = (a · b)/(a · a) = 3/1 = 3, so p = 3·(1, 0) = (3, 0). The line of a is the x axis, so the projection keeps the 3 and drops the 4. The part (0, 4) that is left over is the error.',
       ),
     ],
     [
@@ -61,7 +61,7 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         'In least squares, what do we project?',
         'y onto the space of the columns of X',
         ['X onto y', 'The weights onto the errors'],
-        'The predictions X·w can only lie in the column space. We take the closest one to y.',
+        'X·w can only produce mixes of the columns of X. The measured y usually lies outside of that space, because of noise. So we take the point in the space that is closest to y, and that is the projection of y.',
       ),
     ],
     [
@@ -73,7 +73,7 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         'x = (1, 1), y = (2, 4), model ŷ = w·x. What is the best w?',
         '3',
         ['2', '6'],
-        'x · y = 6, x · x = 2, so w = 3. That is the mean of 2 and 4.',
+        'The best slope is (x · y)/(x · x). On top: 1·2 + 1·4 = 6. Below: 1·1 + 1·1 = 2. So w = 6/2 = 3, the mean of 2 and 4. Stopping at 6 forgets to divide, and 2 fits only the first point.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         'Q has orthonormal columns. What is QᵀQ?',
         'I',
         ['Q', '0'],
-        'Each column has length 1 and is orthogonal to the others.',
+        'Each entry of QᵀQ is the dot product of two columns. A column with itself gives 1, because its length is 1. Two different columns give 0, because they are at right angles. Ones on the diagonal and zeros elsewhere make I.',
       ),
     ],
     [
@@ -93,7 +93,7 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         'What does ridge regression add to XᵀX?',
         'λ on the diagonal',
         ['A new column', 'Random noise'],
-        'This makes the matrix invertible even with copied features.',
+        'Ridge adds λ·I, so every diagonal number of XᵀX grows by λ. With copied features the determinant was 0, and this small addition lifts it above 0. The data stay the same: no new column and no noise is added.',
       ),
     ],
   ],
@@ -103,13 +103,14 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         'What is true for the error vector of a least squares fit?',
         'It is orthogonal to every feature column',
         ['It is always zero', 'It is parallel to the predictions', 'All its entries are positive'],
-        'If the error had a part along some column, changing that weight would reduce it further.',
+        'If the error had a part along some column, changing that weight would make the error smaller. At the best fit no such part is left. The errors themselves are usually not zero: some points lie above the line, others below.',
       ),
     () => {
       const a = [randInt(1, 3), randInt(0, 2)],
         t = randNonZero(-2, 3),
         e = pick([1, -1]),
         b = [t * a[0] - e * a[1], t * a[1] + e * a[0]];
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return textProblem(
         `Project b = ${vectorText(b)} onto a = ${vectorText(a)}. What is p?`,
         vectorText([t * a[0], t * a[1]]),
@@ -119,7 +120,7 @@ These are the <b>normal equations</b>. You get the same result when you set the 
           vectorText([-t * a[0], -t * a[1]]),
           vectorText([(t - 2) * a[0], (t - 2) * a[1]]),
         ],
-        `t = a·b / a·a = ${fmt(a[0] * b[0] + a[1] * b[1])} / ${a[0] ** 2 + a[1] ** 2} = ${fmt(t)}. Then p = ${fmt(t)}·a.`,
+        `The factor is t = (a·b)/(a·a) = (${a[0]}·${br(b[0])} + ${a[1]}·${br(b[1])})/${a[0] ** 2 + a[1] ** 2} = ${fmt(a[0] * b[0] + a[1] * b[1])}/${a[0] ** 2 + a[1] ** 2} = ${fmt(t)}. Then p = ${fmt(t)}·${vectorText(a)} = ${vectorText([t * a[0], t * a[1]])}. The rest, b − p = ${vectorText([b[0] - t * a[0], b[1] - t * a[1]])}, stands at a right angle to a.`,
       );
     },
     () => {
@@ -129,10 +130,12 @@ These are the <b>normal equations</b>. You get the same result when you set the 
         y = x.map((v, i) => v * w + n[i]),
         xy = x.reduce((s, v, i) => s + v * y[i], 0),
         xx = x.reduce((s, v) => s + v * v, 0);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `Fit ŷ = w·x to x = ${vectorText(x)}, y = ${vectorText(y)}. What is the best w?`,
         xy / xx,
-        `w = x·y / x·x = ${fmt(xy)} / ${xx} = ${fmt(xy / xx)}.`,
+        `Multiply each x with its y and add: ${x.map((v, i) => `${v}·${y[i]}`).join(' + ')} = ${fmt(xy)}. Add the squares of x: ${x.map((v) => v * v).join(' + ')} = ${xx}. The best slope is the first divided by the second: ${fmt(xy)}/${xx} ${eq(xy / xx)}.`,
         [xx / xy, xy, y[0] / x[0]],
       );
     },

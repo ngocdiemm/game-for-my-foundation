@@ -16,7 +16,7 @@ clf = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1.0))`,
   quiz: {
     question: 'You delete a training point far away from the border. What happens to the SVM?',
     options: ['Nothing', 'The border jumps', 'The margin halves'],
-    why: 'Only the support vectors decide.',
+    why: 'The border depends only on the support vectors, the points at the edge of the street, inside it or on the wrong side. A point far away has no influence, so nothing changes without it. In logistic regression, every point has at least a small influence.',
   },
   sections: [
     [
@@ -27,14 +27,19 @@ clf = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1.0))`,
         'Two lines separate the training data. Which one does the SVM prefer?',
         'The one with more distance to the closest points',
         ['The steeper one', 'The one through a point'],
-        'Maximum margin.',
+        'The SVM looks for the widest street between the two groups. If the border is far from the closest points, a new patient who differs a little still lands on the right side. How steep the line is does not matter.',
       ),
     ],
     [
       'Margin and weights',
       `Scale w so that the closest points have f(x) = ±1. Then the street has the width 2/‖w‖. Wide street means small weights, so the SVM contains an L2 penalty.
 > w = (3, 4): width 2/5 = 0.4`,
-      checkQuestion('‖w‖ = 4. How wide is the margin?', '0.5', ['8', '4'], '2/4.'),
+      checkQuestion(
+        '‖w‖ = 4. How wide is the margin?',
+        '0.5',
+        ['8', '4'],
+        'The width of the street is 2/‖w‖, so 2/4 = 0.5. Larger weights mean a narrower street. Multiplying to 8 turns this relation around.',
+      ),
     ],
     [
       'Support vectors',
@@ -43,7 +48,7 @@ clf = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1.0))`,
         'What is a support vector?',
         'A training point that decides the border',
         ['The normal of the border', 'The mean of a class'],
-        'Usually a small part of the data.',
+        'Only points at the edge of the street, inside it or on the wrong side fix the border. They hold it in place, hence the name "support". If you delete any other point, the border stays where it is.',
       ),
     ],
     [
@@ -56,7 +61,7 @@ C sets the price. Large C: few violations, narrow street. Small C: wide street, 
         'y = −1 and f(x) = 0.5. What is the hinge loss?',
         '1.5',
         ['0.5', '0'],
-        '1 − (−1)·0.5 = 1.5.',
+        'Put the numbers into max(0, 1 − y·f(x)). First y·f(x) = (−1)·0.5 = −0.5, then 1 − (−0.5) = 1.5. The signs of y and f differ, so the point is on the wrong side and pays more than 1.',
       ),
       graphFigure({
         label: 'Hinge loss against y times f',
@@ -75,7 +80,7 @@ The kernel equals a dot product in a much larger space that you never have to bu
         'What does a kernel return?',
         'The similarity of two points',
         ['A new dataset', 'The class'],
-        'It takes the place of the dot product.',
+        'A kernel takes two points and returns one number, large if they are similar. It equals a dot product in a larger space that you never have to build. The class is decided only later, from many such values.',
       ),
     ],
     [
@@ -85,7 +90,7 @@ The kernel equals a dot product in a much larger space that you never have to bu
         'What limits kernel methods?',
         'The n × n kernel matrix',
         ['The number of classes', 'They need labels'],
-        'Memory grows with the square of n.',
+        'The matrix holds one entry for each pair of training points, so n² numbers. For a million patients that is 10¹² entries, too many to store. The number of classes hardly matters, and other classifiers need labels too.',
       ),
     ],
   ],
@@ -99,11 +104,12 @@ The kernel equals a dot product in a much larger space that you never have to bu
           [0, 4],
         ]),
         n = Math.hypot(...w);
-      return numberProblem(`w = ${vectorText(w)}. How wide is the margin?`, 2 / n, `2/‖w‖ = 2/${n}.`, [
-        n,
-        1 / n,
-        2 * n,
-      ]);
+      return numberProblem(
+        `w = ${vectorText(w)}. How wide is the margin?`,
+        2 / n,
+        `First find the length of w: ‖w‖ = √(${w[0]}² + ${w[1]}²) = ${n}. The street has the width 2/‖w‖ = 2/${n} = ${fmt(2 / n)}. With 1/${n} you get only half of it, from the border to one edge.`,
+        [n, 1 / n, 2 * n],
+      );
     },
     () => {
       const y = pick([-1, 1]),
@@ -111,7 +117,7 @@ The kernel equals a dot product in a much larger space that you never have to bu
       return numberProblem(
         `y = ${fmt(y)}, f(x) = ${fmt(f)}. What is the hinge loss?`,
         Math.max(0, 1 - y * f),
-        `max(0, 1 − ${fmt(y * f)}).`.replace('− −', '+ '),
+        `Multiply label and score: y·f(x) = (${fmt(y)})·(${fmt(f)}) = ${fmt(y * f)}. The loss is max(0, 1 − (${fmt(y * f)})) = ${fmt(Math.max(0, 1 - y * f))}. ${y * f >= 1 ? 'The point is on the right side and outside the street, so it costs nothing.' : y * f > 0 ? 'The point is on the right side but inside the street, so it still costs a little.' : 'The point is on the wrong side, so it costs more than 1.'}`,
         [Math.abs(1 - f) + (y === 1 ? 1 : 0), Math.max(0, 1 + y * f), 1],
       );
     },
@@ -122,7 +128,7 @@ The kernel equals a dot product in a much larger space that you never have to bu
       return numberProblem(
         `k(x, z) = (x · z + 1)<sup>2</sup>, x = ${vectorText(x)}, z = ${vectorText(z)}. What is k?`,
         (d + 1) ** 2,
-        `x · z = ${d}, so ${d + 1}².`,
+        `First the dot product: ${x[0]}·${z[0]} + ${x[1]}·${z[1]} = ${d}. Then add 1 and square: (${d} + 1)² = ${d + 1}² = ${(d + 1) ** 2}. The 1 must be added before squaring, not after.`,
         [d * d + 1, d + 1, d * d],
       );
     },
@@ -132,7 +138,7 @@ The kernel equals a dot product in a much larger space that you never have to bu
       return numberProblem(
         `RBF kernel with γ = ${g}. Two points have distance ${d}. What is k?`,
         Math.exp(-g * d * d),
-        `e to the power −${g * d * d}.`,
+        `Square the distance and multiply by −γ: −${g}·${d}² = ${fmt(-g * d * d)}. Then k = e to the power ${fmt(-g * d * d)} = ${fmt(Math.exp(-g * d * d), 3)}. ${d === 0 ? 'Two equal points have the highest possible similarity, 1.' : 'The value is 1 for equal points and falls towards 0 as the distance grows.'}`,
         [0, 1 - Math.exp(-g * d * d), Math.exp(-g * d) === Math.exp(-g * d * d) ? 0.75 : Math.exp(-g * d)],
         3,
       );

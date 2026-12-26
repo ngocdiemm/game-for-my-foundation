@@ -14,7 +14,7 @@ print(v)     # 9.0`,
   quiz: {
     question: 'Two variables have a joint density p(x, y). How do you get the density of x alone?',
     options: ['Integrate over y', 'Set y = 0', 'Divide by p(y)'],
-    why: 'Add up all possibilities for y. This is called marginalising.',
+    why: 'To know x alone, you must count every possible value of y. So add up the joint density over all y, which means integrating. Setting y = 0 looks at one slice only. Dividing by p(y) gives the density of x for a known y.',
   },
   sections: [
     [
@@ -24,7 +24,7 @@ print(v)     # 9.0`,
         'f = 3 everywhere above a region of area 5. What is the double integral?',
         '15',
         ['8', '3'],
-        'Height times ground area.',
+        'The body has the same height 3 everywhere, so its volume is height times ground area: 3·5 = 15. Adding 3 + 5 = 8 does not give a volume. The 3 alone is only the height.',
       ),
     ],
     [
@@ -37,7 +37,7 @@ print(v)     # 9.0`,
         'What does y count as in the inner integral over x?',
         'A constant',
         ['A second x', 'Zero'],
-        'Just like in a partial derivative.',
+        'In the inner integral only x moves. y stands still, so it behaves like a plain number and can be moved in front of the integral. It is not zero: its values come into play in the outer integral.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ In probability this is independence.`,
         '∫ g dx = 4 and ∫ h dy = 0.5 on a rectangle. What is ∬ g·h dA?',
         '2',
         ['4.5', '8'],
-        'Multiply the two numbers.',
+        'On a rectangle a product splits into two separate integrals, and their results are multiplied: 4·0.5 = 2. Adding them gives 4.5, which is a common mistake. The 8 comes from dividing by 0.5.',
       ),
     ],
     [
@@ -63,7 +63,7 @@ Integrating 1 gives the area of the region. Always draw the region first.`,
         'What does ∬ 1 dA measure?',
         'The area of the region',
         ['Always 1', 'The height'],
-        'Columns of height 1 have a volume equal to the ground area.',
+        'Over each small square dA stands a column of height 1. Its volume is 1·dA, the same number as its ground area. Adding them all gives the area of the region. The result is 1 only if the region has the area 1.',
       ),
     ],
     [
@@ -76,7 +76,7 @@ The famous result ∫ e^(−x²) dx = √π is found this way.`,
         'Which factor must not be forgotten in polar coordinates?',
         'r',
         ['θ', 'π'],
-        'It is the determinant of the Jacobian.',
+        'A small patch at distance r from the centre has the sides dr and r·dθ. So its area is r·dr·dθ: the further out, the wider the patch. Without the r, patches near the centre would count too much.',
       ),
     ],
     [
@@ -88,7 +88,7 @@ In many dimensions such integrals can no longer be computed on a grid: 10 points
         'Why not use a grid in 100 dimensions?',
         'The number of points explodes',
         ['Integrals do not exist there', 'A grid is too exact'],
-        'It is the curse of dimensionality.',
+        'Each axis multiplies the number of points. With 10 points per axis, 2 axes need 100 points and 100 axes need 10¹⁰⁰. No computer can handle that. The integrals do exist, and being too exact is not the problem.',
       ),
     ],
   ],
@@ -100,7 +100,7 @@ In many dimensions such integrals can no longer be computed on a grid: 10 points
       return numberProblem(
         `Integrate f = ${c} over the rectangle 0 ≤ x ≤ ${a}, 0 ≤ y ≤ ${b}.`,
         a * b * c,
-        `Height ${c} times area ${a * b}.`,
+        `The height is ${c} everywhere, so the body is a box. The ground area is ${a}·${b} = ${a * b}. Times the height: ${a * b}·${c} = ${a * b * c}. The ground area alone is not enough, because this integral measures a volume.`,
         [a * b, a + b + c, c],
       );
     },
@@ -110,7 +110,7 @@ In many dimensions such integrals can no longer be computed on a grid: 10 points
       return numberProblem(
         `Integrate x·y over 0 ≤ x ≤ ${a}, 0 ≤ y ≤ ${b}.`,
         (a * a * b * b) / 4,
-        `(${a * a}/2)·(${b * b}/2) = ${fmt((a * a * b * b) / 4)}.`,
+        `x·y is a product on a rectangle, so split it. The part with x gives ${a}²/2 = ${fmt((a * a) / 2)}, the part with y gives ${b}²/2 = ${fmt((b * b) / 2)}. Multiply: ${fmt((a * a) / 2)}·${fmt((b * b) / 2)} = ${fmt((a * a * b * b) / 4)}. Each part brings its own division by 2.`,
         [(a * a * b * b) / 2, a * b, a * a * b * b],
       );
     },
@@ -119,7 +119,7 @@ In many dimensions such integrals can no longer be computed on a grid: 10 points
       return numberProblem(
         `What is the area of the triangle below y = x from x = 0 to ${a}, as ∬ 1 dA?`,
         (a * a) / 2,
-        `∫ x dx from 0 to ${a} = ${a * a}/2.`,
+        `At each x the triangle has the height x, so the inner integral gives x. Then ∫ x dx from 0 to ${a} is ${a}²/2 = ${fmt((a * a) / 2)}. That is half of the square with side ${a}, because the line y = x cuts the square into two equal parts.`,
         [a * a, a],
       );
     },
@@ -130,7 +130,7 @@ In many dimensions such integrals can no longer be computed on a grid: 10 points
         `Integrate f = ${h} over a disc of radius ${R}.`,
         `${h * R * R}π`,
         [`${2 * h * R + (R === 2 ? 1 : 0)}π`, `${h * R * R}`, `${h * R * R * 2}π`],
-        `Area π·${R * R} times ${h}.`,
+        `The height is ${h} everywhere, so multiply it by the ground area. A disc of radius ${R} has the area π·${R}² = ${R * R === 1 ? '' : R * R}π. Times ${h} gives ${h * R * R}π. The formula 2π·R is the length of the edge, not the area.`,
       );
     },
   ],

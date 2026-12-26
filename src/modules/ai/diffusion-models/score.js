@@ -29,7 +29,7 @@ for sigma in sigmas:                      # from large to small
       'Remove the fresh noise',
       'Make the images larger',
     ],
-    why: 'At large noise the groups melt together, so samples can move between them and settle in the right proportions. At small noise they are trapped.',
+    why: 'With little noise the groups are like islands without bridges, and each sample stays on the island nearest to its start. So the shares come out wrong. Large noise melts the islands together, and samples can move to the right proportions. Without fresh noise they would be trapped even more.',
   },
   sections: [
     [
@@ -41,7 +41,7 @@ It is a gradient, as in calculus, but with respect to the <b>image</b> x, not th
         'Where does the score point?',
         'To where data become more likely',
         ['To the origin', 'Away from all data'],
-        'It is the gradient of the log density with respect to x.',
+        'The score is the gradient of log p(x), and a gradient points where a function rises fastest. So the arrow leads to places where real data are denser. The origin has no special role, and the opposite direction would lead away from the data.',
       ),
     ],
     [
@@ -54,7 +54,7 @@ The arrow points to the mean. It is long when you are far away or when σ is sma
         'μ = 0, σ = 1, x = 2. What is the score?',
         '−2',
         ['2', '0'],
-        '−(x − μ)/σ² points back to the mean.',
+        'Put the numbers into −(x − μ)/σ²: −(2 − 0)/1 = −2. The point lies to the right of the mean, so the arrow must point left, which is the minus sign. The score would be 0 only exactly at the mean.',
       ),
     ],
     [
@@ -65,7 +65,7 @@ The arrow points to the mean. It is long when you are far away or when σ is sma
         'Why does the unknown constant Z not matter?',
         'The gradient of log Z is 0',
         ['Z is always 1', 'Z is very small'],
-        'It does not depend on x.',
+        'log(p/Z) is log p − log Z. Z is one fixed number for all images, so it does not change when x changes, and its gradient is 0. Z can be huge or tiny, it drops out in every case.',
       ),
     ],
     [
@@ -78,7 +78,7 @@ The arrow pulls towards the data. The noise z keeps the samples spread out. With
         'You leave out the noise in Langevin sampling. What do you get?',
         'Only the peaks',
         ['Better samples', 'Pure noise'],
-        'Every sample climbs to the nearest hilltop.',
+        'Without the noise only the arrows are left, and they always lead uphill to denser data. Every sample climbs to the nearest peak and stays there. So you get the most typical images, but no variety. That is worse, not better.',
       ),
     ],
     [
@@ -88,7 +88,7 @@ The arrow pulls towards the data. The noise z keeps the samples spread out. With
         'Why begin with large noise?',
         'It joins the islands into one hill',
         ['It is faster', 'It hides errors'],
-        'Then every start can reach every island.',
+        'Far apart islands have empty space between them, and samples cannot cross it. Large noise blurs everything into one hill, so every start can reach every region. Then the noise is lowered slowly. This takes extra steps, so it is not faster.',
       ),
     ],
     [
@@ -96,7 +96,12 @@ The arrow pulls towards the data. The noise z keeps the samples spread out. With
       `Make a noisy point xₜ = x₀ + σ·ε. The best guess of the score and the best guess of the noise are linked:
 = s(xₜ) = − ε̂ / σ
 So a network that predicts noise already knows the score. This view also allows <b>deterministic</b> samplers, which follow a smooth path without fresh noise during sampling (the probability flow ODE), and <b>flow matching</b>, which learns such paths directly.`,
-      checkQuestion('ε̂ = 0.5 and σ = 0.5. What is the score?', '−1', ['1', '−0.25'], 's = −ε̂/σ.'),
+      checkQuestion(
+        'ε̂ = 0.5 and σ = 0.5. What is the score?',
+        '−1',
+        ['1', '−0.25'],
+        'Put the numbers into s = −ε̂/σ: −0.5/0.5 = −1. The noise pushed the point away from the data, and the score points back, hence the minus sign. The answer 1 forgets it, and −0.25 multiplies by σ instead of dividing.',
+      ),
     ],
   ],
   problems: [
@@ -105,9 +110,11 @@ So a network that predicts noise already knows the score. This view also allows 
         'You run Langevin sampling but forget the fresh noise z. What happens?',
         'All samples end at the peaks, with no variety',
         ['The samples spread out forever', 'Nothing changes', 'The score becomes zero everywhere'],
-        'Without noise it is plain gradient ascent on the density.',
+        'Without fresh noise each step only follows the arrow uphill. So every sample ends at a nearby peak of the density, and the samples look alike. The noise is what keeps them spread out like the real data. The score itself does not change.',
       ),
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const mu = randInt(-3, 3);
       const x = mu + randNonZero(-4, 4);
       const sigma = pick([1, 2]);
@@ -115,21 +122,25 @@ So a network that predicts noise already knows the score. This view also allows 
       return numberProblem(
         `Data follow N(${fmt(mu)}, ${sigma ** 2}). What is the score at x = ${fmt(x)}?`,
         score,
-        `s = −(x − μ)/σ² = −(${fmt(x - mu)})/${sigma ** 2} = ${fmt(score)}.`,
+        `The score is −(x − μ)/σ². The distance from the mean is ${fmt(x)} − ${br(mu)} = ${fmt(x - mu)}, and the variance σ² is ${sigma ** 2}. So −${br(x - mu)}/${sigma ** 2} = ${fmt(score)}. ${x > mu ? 'x lies above the mean, so the arrow points down.' : 'x lies below the mean, so the arrow points up.'}`,
         [-score, x - mu, score * sigma],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const noise = randNonZero(-3, 3);
       const sigma = pick([0.5, 2, 4]);
       return numberProblem(
         `A network predicts the noise ε̂ = ${fmt(noise)} at noise level σ = ${sigma}. What is the score?`,
         -noise / sigma,
-        `s = −ε̂/σ = −(${fmt(noise)})/${sigma} = ${fmt(-noise / sigma)}.`,
+        `Noise and score point in opposite directions: s = −ε̂/σ = −${br(noise)}/${sigma} = ${fmt(-noise / sigma)}. The noise pushed the point away from the data, and the score leads back. Forgetting the minus sign would send the sample the wrong way.`,
         [noise / sigma, -noise * sigma, -noise],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const x = randInt(1, 5);
       const score = -randInt(1, 4);
       const eta = pick([0.02, 0.08]);
@@ -138,7 +149,7 @@ So a network that predicts noise already knows the score. This view also allows 
       return numberProblem(
         `One Langevin step: x = ${x}, score = ${fmt(score)}, η = ${eta}, z = 1. What is the new x?`,
         next,
-        `${x} + ${eta}·(${fmt(score)}) + √${fmt(2 * eta)}·1 = ${x} − ${fmt(-eta * score)} + ${fmt(spread)} = ${fmt(next)}.`,
+        `The arrow moves x by ${eta}·${br(score)} = ${fmt(eta * score)}. The noise adds √(2·${eta})·1 = √${fmt(2 * eta)} = ${fmt(spread)}. Together ${x} + ${fmt(eta * score)} + ${fmt(spread)} = ${fmt(next)}. Leaving out the noise would give only ${fmt(x + eta * score)}.`,
         [x + eta * score, x - eta * score + spread, x + score],
       );
     },

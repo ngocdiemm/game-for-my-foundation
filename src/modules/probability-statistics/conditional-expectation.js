@@ -16,7 +16,7 @@ print(df.groupby('ward').days.mean())    # E[days | ward]`,
   quiz: {
     question: 'A network is trained with squared error on huge data. What does it approximate?',
     options: ['E[Y | X = x]', 'The median of Y', 'P(Y)'],
-    why: 'The conditional mean minimises the squared error at every x.',
+    why: 'At each x, the number with the smallest average squared error is the mean of the Y values found there. With huge data the network can learn this mean for every x. The median would come from training with absolute error.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ print(df.groupby('ward').days.mean())    # E[days | ward]`,
         'Men have a mean of 80 kg, women of 66 kg. What is E[weight | woman]?',
         '66 kg',
         ['73 kg', '80 kg'],
-        'Look only at the group in the condition.',
+        'The part after the bar says which group you may use: only women. Their mean weight is 66 kg. The value 73 kg is the average over both groups, which ignores the condition.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ Average the group means, weighted by group size.
         'Half of the patients stay 2 days on average, the other half 6. What is the overall mean?',
         '4',
         ['8', '3'],
-        '0.5·2 + 0.5·6.',
+        'Weight each group mean by the share of patients in that group, then add: 0.5·2 + 0.5·6 = 1 + 3 = 4. Adding 2 and 6 without the weights gives 8, which is longer than either group mean.',
       ),
     ],
     [
@@ -53,7 +53,7 @@ With absolute error the answer would be the conditional median.`,
         'You train with absolute error. What do the predictions approximate?',
         'The conditional median',
         ['The conditional mean', 'The largest value'],
-        'The median minimises absolute distances.',
+        'The loss decides which "centre" the model learns. The median is the point with the smallest average absolute distance, so absolute error leads to the conditional median. Squared error would lead to the conditional mean.',
       ),
     ],
     [
@@ -67,7 +67,7 @@ R² is the share of the part "between", which X explains.`,
         'All groups have the same mean. How much of the variance does the group explain?',
         'Nothing',
         ['All', 'Half'],
-        'The part between the groups is 0.',
+        'Total variance is the part within the groups plus the part between them. If all group means are equal, the part between is 0. Knowing the group then does not improve your prediction, so it explains nothing.',
       ),
     ],
     [
@@ -80,7 +80,7 @@ In general the mean of a geometric variable is 1/p. The Bellman equation in rein
         'A treatment works with probability 0.25 at each try. How many tries on average?',
         '4',
         ['2.5', '25'],
-        '1/p = 1/0.25.',
+        'Each try works in 1 of 4 cases, so on average you need 4 tries for one success. As a formula: 1/p = 1/0.25 = 4. The 25 comes from reading 25% as a number of tries.',
       ),
     ],
   ],
@@ -92,7 +92,7 @@ In general the mean of a geometric variable is 1/p. The Bellman equation in rein
       return numberProblem(
         `Group A (share ${p}) has mean ${a}, group B mean ${b}. What is the overall mean?`,
         p * a + (1 - p) * b,
-        `${p}·${a} + ${fmt(1 - p)}·${b}.`,
+        `Each group mean counts as much as its group is large. Group B has the share 1 − ${p} = ${fmt(1 - p)}. So the overall mean is ${p}·${a} + ${fmt(1 - p)}·${b} = ${fmt(p * a + (1 - p) * b)}. The plain average ${fmt((a + b) / 2)} would only fit equal groups.`,
         [(a + b) / 2, (1 - p) * a + p * b],
       );
     },
@@ -101,7 +101,7 @@ In general the mean of a geometric variable is 1/p. The Bellman equation in rein
       return numberProblem(
         `An event has probability ${p} per day. How many days until it happens, on average?`,
         1 / p,
-        `1/${p}.`,
+        `If something happens on a share of ${p} of all days, the average wait is one divided by this share: 1/${p} = ${fmt(1 / p)} days. The rarer the event, the smaller p and the longer the wait.`,
         [p * 100, 1 / p / 2],
       );
     },
@@ -111,7 +111,7 @@ In general the mean of a geometric variable is 1/p. The Bellman equation in rein
       return numberProblem(
         `Two equally large groups with means ${10 - d} and ${10 + d}, and variance ${w} inside each. What is the total variance?`,
         w + d * d,
-        `Within ${w} + between ${d * d}.`,
+        `Total variance = within + between. Within the groups it is ${w}. Both group means lie ${d} away from the overall mean 10, so the part between is ${d}² = ${d * d}. Together: ${w} + ${d * d} = ${w + d * d}.`,
         [w, d * d, w + 2 * d],
       );
     },
@@ -121,7 +121,7 @@ In general the mean of a geometric variable is 1/p. The Bellman equation in rein
       return numberProblem(
         `Total variance ${t}, variance between groups ${fmt(b)}. Which share does the group explain?`,
         (b / t) * 100,
-        `${fmt(b)}/${t}.`,
+        `The explained share is the variance between groups divided by the total variance: ${fmt(b)}/${t} = ${fmt(b / t)}, which is ${fmt((b / t) * 100, 0)}%. The remaining ${fmt(100 - (b / t) * 100, 0)}% are differences between people inside the same group.`,
         [100 - (b / t) * 100, b],
         0,
         '%',

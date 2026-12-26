@@ -49,7 +49,7 @@ const chapterTabsHtml = (module) => {
       id: chapter.id,
       isActive: chapter === open,
       panel: 'chapter-panel',
-      content: tabLabel(`${chapter.number} ${chapter.title}`, lessonsOf(chapter)),
+      content: `<span class="tab-count">Chapter ${chapter.roman}</span>${tabLabel(chapter.title, lessonsOf(chapter))}`,
     }),
   );
   return `<div class="chapter-tabs" role="tablist" aria-label="Chapters">${tabs.join('')}</div>`;

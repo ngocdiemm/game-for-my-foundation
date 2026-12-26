@@ -22,7 +22,7 @@ checks = ["split by patient", "test set used once",
       'Submit quickly before others do',
       'Search for a dataset where the gap is larger',
     ],
-    why: 'A difference that small may be noise. Estimate the uncertainty before you write a claim.',
+    why: 'One seed is one lucky or unlucky start, and a gap of 0.4% can easily come from that. Several seeds and confidence intervals show whether the gap is real. Looking for a dataset with a larger gap means choosing the result that you like.',
   },
   sections: [
     [
@@ -36,7 +36,7 @@ checks = ["split by patient", "test set used once",
         'Where do you find out how to repeat a study?',
         'Methods',
         ['Abstract', 'Discussion'],
-        'They should contain every detail.',
+        'The Methods section is like a recipe: patients, data split, model, settings and statistics. With it another team should be able to repeat the work. The Abstract is too short for this, and the Discussion is about what the results mean.',
       ),
     ],
     [
@@ -46,7 +46,7 @@ checks = ["split by patient", "test set used once",
         'What do you read in the first 10 minutes?',
         'Title, abstract, figures, conclusion',
         ['Every formula', 'The reference list'],
-        'Then decide whether the paper deserves a second pass.',
+        'These parts tell you the question, the main result and what the authors conclude. That is enough to decide whether the paper deserves a second pass. Formulas and references take a long time and help only when you know what the paper is about.',
       ),
     ],
     [
@@ -63,7 +63,7 @@ checks = ["split by patient", "test set used once",
         'A paper reports 97% accuracy for a disease with 3% prevalence. What is wrong?',
         'Accuracy says little for rare diseases',
         ['Nothing', 'The sample is too large'],
-        'Always saying "healthy" would also reach 97%.',
+        'If 3% are ill, a model that always says "healthy" is right for the other 97%. It finds no ill patient and still reaches 97% accuracy. Ask for sensitivity and precision instead. A large sample is a strength, not a fault.',
       ),
     ],
     [
@@ -73,7 +73,7 @@ checks = ["split by patient", "test set used once",
         'Which guideline fits a clinical prediction model?',
         'TRIPOD+AI',
         ['CONSORT-AI', 'SPIRIT-AI'],
-        'The other two are for randomised trials.',
+        'TRIPOD+AI was written for studies that build or test prediction models. CONSORT-AI is for reports of randomised trials and SPIRIT-AI for the plans of such trials. The type of study decides, not the type of AI.',
       ),
     ],
     [
@@ -87,7 +87,7 @@ checks = ["split by patient", "test set used once",
         'What does an ablation study do?',
         'It removes parts to see what each contributes',
         ['It repeats the study in another country', 'It deletes patients'],
-        'Change one thing at a time.',
+        'You take one part out, train again and compare. If the result gets worse, this part was useful. If nothing changes, the method does not need it. Repeating the study in another country would be external validation.',
       ),
     ],
     [
@@ -98,7 +98,7 @@ For applications you need: one or two finished projects with public code, a clea
         'What must happen before you use patient data?',
         'Approval by an ethics board',
         ['Publication', 'Training the model'],
-        'And identifying details must be removed.',
+        'An ethics board checks that patients are protected and that the study is worth the risk. This must happen before anyone works with the data. After training or publication it is too late to prevent harm. Details that identify a patient must be removed too.',
       ),
     ],
   ],
@@ -108,7 +108,7 @@ For applications you need: one or two finished projects with public code, a clea
         'What is an ablation study?',
         'Removing parts of a method to see what each one contributes',
         ['Testing on a second hospital', 'Collecting more patients', 'Comparing two drugs'],
-        'It shows whether your new component really causes the improvement.',
+        'You switch off one part, train again and compare with the full method. If the result drops, you know what this part was worth. Testing in a second hospital is called external validation and answers another question: does it work elsewhere?',
       ),
     () => {
       const q = pick([
@@ -120,15 +120,24 @@ For applications you need: one or two finished projects with public code, a clea
         `Which reporting guideline fits ${q[0]}?`,
         q[1],
         ['TRIPOD+AI', 'CONSORT-AI', 'STARD', 'PRISMA'],
-        'PRISMA is for systematic reviews.',
+        {
+          'TRIPOD+AI':
+            'TRIPOD+AI is the checklist for studies that build or test a prediction model. CONSORT-AI is for randomised trials, STARD for diagnostic accuracy and PRISMA for systematic reviews. The type of study decides which one you need.',
+          'CONSORT-AI':
+            'CONSORT is the known checklist for randomised trials, and CONSORT-AI adds the points that matter for AI systems. TRIPOD+AI is for prediction models without a trial, STARD for diagnostic accuracy and PRISMA for systematic reviews.',
+          STARD:
+            'STARD asks for what matters in a diagnostic study: who was tested, against which reference test, and how often the result was right. TRIPOD+AI is for prediction models, CONSORT-AI for randomised trials and PRISMA for systematic reviews.',
+        }[q[1]],
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const v = [randInt(80, 84), randInt(83, 87), randInt(85, 90)];
       return numberProblem(
         `Three random seeds give an AUROC of ${v.join(', ')} (in %). Which mean do you report?`,
         mean(v),
-        `(${v.join(' + ')})/3 = ${fmt(mean(v), 1)}. Add the standard deviation: ${fmt(stdDev(v), 1)}. Do not report only the best run.`,
+        `Add the values and divide by the number of runs: (${v.join(' + ')})/3 = ${v[0] + v[1] + v[2]}/3 ${eq(mean(v), 1)}. Report the standard deviation too: about ${fmt(stdDev(v), 1)}. Giving only the best run, ${Math.max(...v)}, would make the model look better than it usually is.`,
         [Math.max(...v), v[1] + 0.5],
         1,
       );
@@ -160,7 +169,18 @@ For applications you need: one or two finished projects with public code, a clea
           'The difference is within the uncertainty',
           'The test set was used for choosing',
         ].sort(() => random() - 0.5),
-        'Go through the checklist: patients, split, validation, baseline, uncertainty, metric, claim.',
+        {
+          'Accuracy is misleading with unbalanced classes':
+            'Only 1% are ill, so a model that always says "healthy" also reaches 99% and finds nobody. When one class is so rare, ask for sensitivity, precision or AUROC instead of accuracy.',
+          'The same patient can be on both sides':
+            'There are many images of each patient. A random split puts some of them into training and others into the test set. The model can then recognise the person instead of the disease, and the result looks too good. Split by patient.',
+          'There is no external validation':
+            'The model was tested only at the hospital of its authors. Other places have different scanners, patients and habits, so it may do worse there. A claim about worldwide use needs tests on data from other hospitals.',
+          'The difference is within the uncertainty':
+            'With only 90 patients an AUROC can move by several points just by chance. A gap of 0.01 is much smaller than that, so it does not show that one model is better. A confidence interval would make this visible.',
+          'The test set was used for choosing':
+            'The test set should be used once, to measure a finished model. A threshold that is tuned on it fits exactly these patients, so the result looks too good. Choose the threshold on a validation set instead.',
+        }[q[1]],
       );
     },
   ],

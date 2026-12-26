@@ -1,13 +1,19 @@
 /* Practice problems: { q: question, a: answer, w: wrong answers, s: worked solution }. */
 
 /** "3 + −2" reads better as "3 − 2". */
-const tidySigns = (text) => text.replace(/\+ −(?=\d)/g, '− ').replace(/− −(?=\d)/g, '+ ');
+const tidySigns = (text) =>
+  renderAccents(text)
+    .replace(/\+ −(?=\d)/g, '− ')
+    .replace(/− −(?=\d)/g, '+ ');
 
 /** Problem with text answers. */
 const textProblem = (question, answer, wrong, solution) => ({
   q: tidySigns(question),
-  a: String(answer),
-  w: [...new Set(wrong.map(String))].filter((option) => option !== String(answer)).slice(0, 3),
+  a: renderAccents(String(answer)),
+  w: [...new Set(wrong.map(String))]
+    .filter((option) => option !== String(answer))
+    .slice(0, 3)
+    .map(renderAccents),
   s: tidySigns(solution),
 });
 

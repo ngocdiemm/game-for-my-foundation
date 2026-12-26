@@ -25,7 +25,7 @@ def imagine(state, actions):
       'It has too many training examples',
       'One-step accuracy is always measured wrongly',
     ],
-    why: 'Each prediction starts from the previous prediction. Test a world model at the horizon you plan with, and replan often.',
+    why: 'In a long plan each prediction is the input for the next one, so a small error is passed on and grows. After 50 steps it can be large, although a single step looks almost perfect. Test the model at the length you plan with, and look again often.',
   },
   sections: [
     [
@@ -35,7 +35,7 @@ def imagine(state, actions):
         'What does a world model predict?',
         'The consequences of actions',
         ['The label of an image', 'The next word'],
-        'So you can think before you act.',
+        'A world model answers the question: what happens if I do this? So you can compare actions in your head before you try one. Naming what is in an image is the job of a classifier, and the next word belongs to a language model.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ def imagine(state, actions):
         'Position 4, speed 1, action "speed up by 1". What comes next?',
         'Position 5, speed 2',
         ['Position 6, speed 1', 'Position 4, speed 2'],
-        'The rule of the lesson: move by the old speed, then change the speed.',
+        'The position changes by the old speed: 4 + 1 = 5. Then the action changes the speed: 1 + 1 = 2. Position 6 would mean that the new speed already counts, but it is used only in the next step.',
       ),
     ],
     [
@@ -62,7 +62,7 @@ def imagine(state, actions):
         'Which model can answer "what if I do this instead"?',
         'A world model',
         ['A classifier', 'A clustering'],
-        'It takes an action as input.',
+        '"What if I do this" contains an action. A world model takes an action as input and predicts what follows from it. A classifier only names what is already there, and clustering only sorts similar things into groups.',
       ),
     ],
     [
@@ -72,7 +72,7 @@ def imagine(state, actions):
         'What is a rollout?',
         'Feeding predictions back in, step after step',
         ['Training on more data', 'Publishing the model'],
-        'It is like dreaming a future.',
+        'The model predicts the next state and then uses this prediction as its new input, again and again. So it imagines a whole future without one real step. No new data are collected, and the weights stay the same during a rollout.',
       ),
     ],
     [
@@ -86,7 +86,7 @@ Remedies: plan only a short way, then look again. Or predict in a simpler space,
         'Each step multiplies the error by 2. By how much does it grow in 5 steps?',
         '32',
         ['10', '7'],
-        '2⁵ = 32.',
+        'The error doubles in every step: 2·2·2·2·2 = 2⁵ = 32. The answer 10 multiplies 2·5, and 7 adds 2 + 5, but repeated factors need a power. This fast growth is why long plans go wrong.',
       ),
     ],
     [
@@ -98,7 +98,7 @@ You can train this by redrawing the image from z (generative world models) or by
         'Why predict z instead of pixels?',
         'Most pixels do not matter',
         ['Pixels are secret', 'z is larger'],
-        'Leaves and shadows need not be predicted.',
+        'An image has millions of pixels, and many of them show leaves, shadows or noise that do not help you decide. A good vector z keeps what matters and is easier to predict. It is much smaller than the image, not larger.',
       ),
     ],
   ],
@@ -108,7 +108,7 @@ You can train this by redrawing the image from z (generative world models) or by
         'Which input does a world model for planning need that an image classifier does not?',
         'The action',
         ['The label', 'The file name', 'The learning rate'],
-        'To compare plans, the model must know what you intend to do.',
+        'To plan means to compare what happens after different actions, so the model must be told which action you have in mind. A classifier only looks at the picture and names it. A label or a learning rate is used in training, not for planning.',
       ),
     () => {
       const position = randInt(0, 9);
@@ -117,7 +117,7 @@ You can train this by redrawing the image from z (generative world models) or by
       return numberProblem(
         `Model: position ← position + speed, then speed ← speed + action. Start: position ${position}, speed ${speed}. Take action ${fmt(push)}, then action 0. What is the position after both steps?`,
         position + speed + speed + push,
-        `Step 1: position ${position + speed}, speed ${fmt(speed + push)}. Step 2: ${position + speed} + (${fmt(speed + push)}) = ${position + 2 * speed + push}.`,
+        `Step 1 moves by the old speed: ${position} + ${speed} = ${position + speed}. Then the action changes the speed: ${speed} + ${fmt(push)} = ${fmt(speed + push)}. Step 2 moves by the new speed: ${position + speed} + ${fmt(speed + push)} = ${position + 2 * speed + push}. So the action changes the position only one step later.`,
         [position + 2 * speed, position + speed + push, position + 2 * speed + 2 * push],
       );
     },
@@ -127,17 +127,19 @@ You can train this by redrawing the image from z (generative world models) or by
       return numberProblem(
         `There are ${actions} possible actions. How many different plans of ${horizon} steps exist?`,
         actions ** horizon,
-        `${actions} choices at each of ${horizon} steps: ${actions}<sup>${horizon}</sup> = ${actions ** horizon}. That is why planners try only a clever selection.`,
+        `At every step you have all ${actions} choices again, so multiply: ${Array(horizon).fill(actions).join('·')} = ${actions ** horizon}. Multiplying ${actions}·${horizon} = ${actions * horizon} counts too few plans. Because the number grows so fast, planners try only a clever selection.`,
         [actions * horizon, horizon ** actions, actions ** (horizon - 1)],
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const factor = pick([1.1, 1.5, 2]);
       const steps = randInt(3, 5);
       return numberProblem(
         `The error grows by a factor ${factor} per step. By what factor has it grown after ${steps} steps?`,
         factor ** steps,
-        `${factor}<sup>${steps}</sup> = ${fmt(factor ** steps)}.`,
+        `Each step multiplies the error again, so the factor appears ${steps} times: ${Array(steps).fill(factor).join('·')} ${eq(factor ** steps)}. Multiplying ${factor}·${steps} would be wrong, because each step enlarges an error that has already grown.`,
         [factor * steps, 1 + (factor - 1) * steps, factor ** (steps - 1)],
       );
     },

@@ -11,9 +11,9 @@ const progressBar = (lessons) => {
 const houseButton = (lesson) => {
   const stars = progress.stars(lesson.id);
   const isNext = lesson.index === nextLessonIndex();
-  return `<button class="home-lesson${isNext ? ' now' : ''}" data-lesson="${lesson.index}" aria-label="Lesson ${lesson.code}: ${lesson.title}, ${stars} of 3 stars">
+  return `<button class="home-lesson${isNext ? ' now' : ''}" data-lesson="${lesson.index}" aria-label="Lesson ${lesson.number}: ${lesson.title}, ${stars} of 3 stars">
     ${mushroomHouse(lesson.index, lesson.icon)}
-    <span class="home-lesson-name">${lesson.code} ${lesson.label}</span><span class="stars">${starRow(stars)}</span></button>`;
+    <span class="home-lesson-name">${lesson.number} ${lesson.label}</span><span class="stars">${starRow(stars)}</span></button>`;
 };
 
 const chapterHtml = (chapter) => {
@@ -21,7 +21,7 @@ const chapterHtml = (chapter) => {
   const houses = `<div class="houses">${lessons.map(houseButton).join('')}</div>`;
   return `<section class="chapter chapter-${chapter.id}${chapter.featured ? ' featured' : ''}">
     ${chapter.featured ? featuredScene(chapter.featured) : ''}
-    <div class="chapter-body"><h3>${chapter.number} ${chapter.title}</h3><p>${chapter.blurb}</p>${houses}${examCard(chapter)}</div></section>`;
+    <div class="chapter-body"><h3>Chapter ${chapter.roman}. ${chapter.title}</h3><p>${chapter.blurb}</p>${houses}${examCard(chapter)}</div></section>`;
 };
 
 const moduleHtml = (module) => {
@@ -39,15 +39,15 @@ const moduleHtml = (module) => {
 };
 
 /** Formula, code, reading and exercise: used in the notebook and after a quiz. */
-const lessonExtras = (lesson) => `<p class="f">${lesson.formula}</p><pre>${lesson.code}</pre>
+const lessonExtras = (lesson) => `<p class="f">${renderAccents(lesson.formula)}</p><pre>${lesson.code}</pre>
   <p><b>Read:</b> <a href="${lesson.reading[1]}">${lesson.reading[0]}</a></p><p><b>Exercise:</b> ${lesson.exercise}</p>`;
 
 const notebookCard = (lesson) => {
-  const name = `${lesson.code} ${lesson.title}`;
+  const name = `${lesson.number} ${lesson.title}`;
   if (!progress.stars(lesson.id)) {
     return `<button class="lock" data-lesson="${lesson.index}">${name}<span>Learn</span></button>`;
   }
-  return `<details><summary>${name}</summary><p>${lesson.idea}</p><p><b>In medicine:</b> ${lesson.medical}</p>
+  return `<details><summary>${name}</summary><p>${renderAccents(lesson.idea)}</p><p><b>In medicine:</b> ${lesson.medical}</p>
     <div class="more">${lessonExtras(lesson)}</div><button class="b" data-lesson="${lesson.index}" data-view="lesson">Read the lesson again</button></details>`;
 };
 
@@ -71,7 +71,7 @@ const renderHome = () => {
   $('#continue').textContent =
     next < 0
       ? 'Play again from the start'
-      : `${done ? 'Continue' : 'Start'}: ${LESSONS[next].code} ${LESSONS[next].title}`;
+      : `${done ? 'Continue' : 'Start'}: ${LESSONS[next].number} ${LESSONS[next].title}`;
   if (!homeTabs.active) homeTabs.showLesson(LESSONS[Math.max(0, next)]);
   renderHomeTabs();
   $('#notebook').innerHTML = MODULES.map(

@@ -31,7 +31,7 @@ for t, s in zip(target_encoder.parameters(), encoder.parameters()):
       'The JEPA produces sharper video',
       'Only the pixel model needs video',
     ],
-    why: 'The JEPA loss compares representations, and the encoder can drop what cannot be predicted. A plain JEPA does not produce images at all.',
+    why: 'Nobody can predict how every single leaf moves. A pixel model is punished for each such mistake. A JEPA compares representations, and its encoder can leave out what cannot be predicted. It produces no images, so sharper video is not its strength.',
   },
   sections: [
     [
@@ -41,7 +41,7 @@ for t, s in zip(target_encoder.parameters(), encoder.parameters()):
         'What gives the task in self-supervised learning?',
         'The data itself',
         ['A doctor', 'A robot'],
-        'Hide a part and predict it from the rest.',
+        'One part of the data is hidden and serves as the answer, and the rest is the question. So millions of images can be used without a single label. That is why no doctor is needed at this stage.',
       ),
     ],
     [
@@ -53,7 +53,7 @@ for t, s in zip(target_encoder.parameters(), encoder.parameters()):
         'A pixel is 0 or 100, half and half. What does a model trained on squared error say?',
         '50',
         ['0', '100'],
-        'The average, which is never right. That is a blur.',
+        'The model must give one answer, and the average of 0 and 100 has the smallest squared error: 50. It is always wrong by 50. But saying 0 would be wrong by 100 in half of the cases, and squaring makes large mistakes very expensive.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ Nothing is ever redrawn. If a detail cannot be predicted, the target encoder can
         'What does a JEPA predict?',
         'The vector of the hidden part',
         ['The pixels of the hidden part', 'The file name'],
-        'Details that cannot be predicted can be left out.',
+        'The target encoder turns the hidden part into a vector, and the predictor tries to guess this vector. Pixels are never drawn. So details that nobody can know, such as the place of each leaf, can be left out.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ JEPAs do not need hand-made image changes, such as random colours, which may not
         'Which family redraws the pixels?',
         'Masked autoencoder',
         ['JEPA', 'DINO'],
-        'It is a generative approach.',
+        'A masked autoencoder hides patches and then paints the missing pixels, so it is generative. A JEPA and DINO never redraw anything, they only compare vectors. That is the main difference between the families.',
       ),
     ],
     [
@@ -94,7 +94,7 @@ JEPAs do not need hand-made image changes, such as random colours, which may not
         'm = 0.9, target 1.0, context 2.0. What is the new target?',
         '1.1',
         ['1.9', '1.5'],
-        '0.9·1 + 0.1·2.',
+        'Keep 0.9 of the old target and take 0.1 of the context: 0.9·1 + 0.1·2 = 0.9 + 0.2 = 1.1. The target should move only slowly. The answer 1.9 swaps the two shares, and 1.5 is the plain average.',
       ),
     ],
     [
@@ -107,7 +107,7 @@ With an action as extra input, a JEPA becomes a <b>world model</b>. LeCun's 2022
         'How does a JEPA become a world model?',
         'Add the action as an extra input',
         ['Add more pixels', 'Remove the encoder'],
-        'Then it predicts what an action leads to.',
+        'To plan, you must know what each action leads to. With the action as an input, the JEPA predicts the next state for every action you consider, and you can compare them. More pixels would not tell the model what you intend to do.',
       ),
     ],
   ],
@@ -117,7 +117,7 @@ With an action as extra input, a JEPA becomes a <b>world model</b>. LeCun's 2022
         'What does the predictor of a JEPA output?',
         'The representation of the hidden part',
         ['The pixels of the hidden part', 'The label of the image', 'The next word'],
-        'The loss compares two vectors in representation space.',
+        'The predictor guesses the vector that the target encoder makes from the hidden part. The loss then measures how far these two vectors are apart. Nothing is painted, and there is no label or next word in this task.',
       ),
     () => {
       const guess = [randInt(-3, 3), randInt(-3, 3)];
@@ -127,19 +127,21 @@ With an action as extra input, a JEPA becomes a <b>world model</b>. LeCun's 2022
       return numberProblem(
         `The predictor says ẑ = ${vectorText(guess)}, the target encoder says z = ${vectorText(target)}. What is ‖ẑ − z‖²?`,
         loss,
-        `The difference is ${vectorText(gaps)}. ${gaps[0] ** 2} + ${gaps[1] ** 2} = ${loss}.`,
+        `Subtract place by place: ẑ − z = ${vectorText(gaps)}. Square both numbers and add them: ${gaps[0] ** 2} + ${gaps[1] ** 2} = ${loss}. The small 2 behind the bars means the squared length, so do not take a root at the end.`,
         [Math.abs(gaps[0]) + Math.abs(gaps[1]), Math.sqrt(loss), loss + 2],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const m = pick([0.9, 0.99]);
       const target = randInt(1, 5);
       const context = target + pick([-2, -1, 1, 2]);
       const next = m * target + (1 - m) * context;
       return numberProblem(
-        `Moving average with m = ${m}: the target weight is ${target}, the context weight is ${context}. What is the new target weight?`,
+        `Moving average with m = ${m}: the target weight is ${target}, the context weight is ${fmt(context)}. What is the new target weight?`,
         next,
-        `${m}·${target} + ${fmt(1 - m)}·${context} = ${fmt(next)}.`,
+        `The target keeps ${m} of its old weight and takes only ${fmt(1 - m)} of the context: ${m}·${target} + ${fmt(1 - m)}·${br(context)} = ${fmt(next)}. So it moves slowly and stays stable. With the shares swapped it would jump almost to the context weight.`,
         [m * context + (1 - m) * target, (target + context) / 2, context],
       );
     },
@@ -148,7 +150,7 @@ With an action as extra input, a JEPA becomes a <b>world model</b>. LeCun's 2022
       return numberProblem(
         `A hidden pixel is 0 or ${high}, each with probability ½. A model with squared error gives its best guess. What does it say?`,
         high / 2,
-        `The mean minimises the squared error: (0 + ${high})/2 = ${high / 2}. This value never occurs in a real image, which is why it looks like blur.`,
+        `The squared error is smallest at the mean: (0 + ${high})/2 = ${high / 2}. The model is then always wrong by ${high / 2}, but saying 0 or ${high} would cost more on average. No real image has this value here, which is why the result looks like blur.`,
         [0, high, high / 4],
       );
     },

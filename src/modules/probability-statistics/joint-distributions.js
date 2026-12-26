@@ -16,7 +16,7 @@ print(P[1] / P[1].sum())                  # p(y | x = 1)`,
   quiz: {
     question: 'You know both marginals. Do you know the joint distribution?',
     options: ['No, the link between the variables is missing', 'Yes, always', 'Only for normal variables'],
-    why: 'Many tables have the same margins.',
+    why: 'The margins only tell how common each value is on its own. With margins 0.5 and 0.5, the two variables could always agree, never agree, or have no link at all. The cells of the table differ in each case.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ All cells add up to 1. Each cell answers: how likely are both together?`,
         'What must all cells of a joint table add up to?',
         '1',
         ['The number of cells', '0.5'],
-        'Some combination must happen.',
+        'Every person falls into exactly one cell, because some combination of X and Y must happen. So the cells together cover everything, which has probability 1. The number of cells does not matter for this sum.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ For continuous variables, integrate instead.`,
         'p(x=1, y=0) = 0.2 and p(x=1, y=1) = 0.5. What is p(x=1)?',
         '0.7',
         ['0.1', '0.35'],
-        'Add over all values of y.',
+        'x = 1 can happen together with y = 0 or with y = 1. Add both ways: 0.2 + 0.5 = 0.7. Multiplying gives 0.1, but these are two separate cases, not two things that must both happen.',
       ),
     ],
     [
@@ -55,7 +55,7 @@ For continuous variables, integrate instead.`,
         'p(x, y) = 0.06 and p(x) = 0.2. What is p(y | x)?',
         '0.3',
         ['0.012', '0.26'],
-        '0.06/0.2.',
+        'Look only at the cases with this x, and ask which part of them has y as well: 0.06/0.2 = 0.3. Multiplying to 0.012 goes the wrong way, since it makes the value smaller instead of rescaling the row.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ For continuous variables, integrate instead.`,
         'Margins 0.5 and 0.4. Which cell value means independence?',
         '0.2',
         ['0.9', '0.1'],
-        '0.5·0.4.',
+        'Under independence, each cell is the product of its two margins: 0.5·0.4 = 0.2. A cell of 0.9 would be impossible, because a cell can never be larger than its own margin.',
       ),
     ],
     [
@@ -80,7 +80,7 @@ This is a straight line: linear regression.`,
         'ρ = 0 for a bivariate normal. What does learning x tell you about Y?',
         'Nothing',
         ['Everything', 'Its sign'],
-        'The line E[Y | X = x] is flat.',
+        'With ρ = 0 the term with x disappears from the formula, so the best guess for Y is always its mean μᵧ. The spread of Y does not change either. For a bivariate normal, zero correlation means full independence.',
       ),
     ],
     [
@@ -90,7 +90,7 @@ This is a straight line: linear regression.`,
         'Patients with very high blood pressure are measured again without treatment. What do you expect on average?',
         'Lower values',
         ['Higher values', 'The same values'],
-        'Part of the extreme value was chance.',
+        'A very high reading is partly a high true value and partly bad luck on that day. The luck does not repeat, so the next average is lower. This happens without any treatment and can look like a drug effect.',
       ),
     ],
   ],
@@ -98,10 +98,12 @@ This is a straight line: linear regression.`,
     () => {
       const a = randInt(1, 4) / 10,
         b = randInt(1, 4) / 10;
-      return numberProblem(`p(x=0, y=0) = ${a}, p(x=0, y=1) = ${b}. What is p(x=0)?`, a + b, `${a} + ${b}.`, [
-        a * b,
-        1 - a - b === a + b ? 0.15 : 1 - a - b,
-      ]);
+      return numberProblem(
+        `p(x=0, y=0) = ${a}, p(x=0, y=1) = ${b}. What is p(x=0)?`,
+        a + b,
+        `x = 0 happens either with y = 0 or with y = 1, and these cases do not overlap. So add the two cells: ${a} + ${b} = ${fmt(a + b)}. Multiplying is for independent events that must both happen.`,
+        [a * b, 1 - a - b === a + b ? 0.15 : 1 - a - b],
+      );
     },
     () => {
       const p = pick([0.2, 0.4, 0.5]),
@@ -109,7 +111,7 @@ This is a straight line: linear regression.`,
       return numberProblem(
         `p(x) = ${p} and p(x, y) = ${fmt(p * c, 3)}. What is p(y | x)?`,
         c,
-        `${fmt(p * c, 3)}/${p}.`,
+        `Divide the joint probability by the probability of the condition: ${fmt(p * c, 3)}/${p} = ${fmt(c, 3)}. This rescales the row of x so that it adds up to 1. Multiplying the two numbers would shrink the value once more.`,
         [p * c, p * p * c, 1 - c],
         3,
       );
@@ -120,7 +122,7 @@ This is a straight line: linear regression.`,
       return numberProblem(
         `X and Y are independent with p(x) = ${a}, p(y) = ${b}. What is p(x, y)?`,
         a * b,
-        `${a}·${b}.`,
+        `For independent variables, the joint probability is the product of the two single ones: ${a}·${b} = ${fmt(a * b)}. Both must happen together, so the result is smaller than each of them. Adding belongs to "either or" cases.`,
         [a + b, Math.min(a, b)],
       );
     },
@@ -130,7 +132,7 @@ This is a straight line: linear regression.`,
       return numberProblem(
         `Correlation ρ = ${r}. A patient is ${z} SD${z > 1 ? 's' : ''} above average in X. How many SDs above average do you expect in Y?`,
         r * z,
-        `ρ·${z} = ${fmt(r * z)}.`,
+        `Measured in SDs, the expected Y is ρ times the value of X: ${r}·${z} = ${fmt(r * z)}. Because ρ is below 1, the expected value moves closer to the average. Expecting ${z} again would need a perfect correlation of 1.`,
         [z, z / r, r + z],
       );
     },

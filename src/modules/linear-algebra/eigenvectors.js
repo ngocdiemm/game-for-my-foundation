@@ -23,7 +23,7 @@ scores = Xc @ Vt[:2].T       # data in the first two components`,
       'Yes, always',
       'No, the last one is always better',
     ],
-    why: 'High variance can come from age, scanner type or batch effects.',
+    why: 'PCA only looks at how widely the features spread, never at who is ill. A large spread can come from age, the scanner type or the laboratory. The signal for the disease may hide in a component with little variance, so you must test it with the labels.',
   },
   sections: [
     [
@@ -37,7 +37,7 @@ scores = Xc @ Vt[:2].T       # data in the first two components`,
         'A·v = 5·v. What does A do to v?',
         'It makes v 5 times longer',
         ['It turns v by 5°', 'It adds 5 to every entry'],
-        'An eigenvector keeps its direction.',
+        'A·v = 5·v says that the result is 5 times the old vector. The direction stays the same and the length grows by the factor 5. A turn would change the direction, and adding 5 to every entry is not a multiplication.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ A quick check: the sum of the eigenvalues equals the diagonal sum (<b>trace</b>)
         'A 2 × 2 matrix has trace 5 and determinant 6. What are its eigenvalues?',
         '2 and 3',
         ['1 and 5', '1 and 6'],
-        'They add up to 5 and multiply to 6.',
+        'The eigenvalues must add up to the trace 5 and multiply to the determinant 6. For 2 and 3: 2 + 3 = 5 and 2·3 = 6. The pair 1 and 5 adds up to 6, and 1 and 6 adds up to 7, so both fail.',
       ),
     ],
     [
@@ -62,7 +62,7 @@ Q holds the eigenvectors, Λ (capital lambda) holds the eigenvalues on its diago
         'What is special about a symmetric matrix?',
         'Its eigenvectors are at right angles',
         ['It has no eigenvalues', 'Its eigenvalues are all 1'],
-        'For A = Aᵀ all eigenvalues are real and the directions are orthogonal.',
+        'When A = Aᵀ, you can always find eigenvectors at right angles to each other, and all eigenvalues are real numbers. So the matrix only stretches along such axes. The eigenvalues can have any size and need not be 1.',
       ),
     ],
     [
@@ -78,7 +78,7 @@ Keep the first few components and you compress the data with little loss. Scale 
         'What is the first step of PCA?',
         'Subtract the mean of every column',
         ['Compute the labels', 'Delete the smallest feature'],
-        'Without centring, the first direction would point at the mean.',
+        'PCA looks for the spread around the centre of the data. If you do not subtract the mean, the first direction mostly points from the origin to the mean and says little about the spread. Labels are never used in PCA.',
       ),
     ],
     [
@@ -90,7 +90,7 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
         'Which matrices have a singular value decomposition?',
         'All of them',
         ['Only square ones', 'Only symmetric ones'],
-        'That is what makes the SVD so useful for data tables.',
+        'Every table of numbers has an SVD, whatever its shape. Eigenvectors need a square matrix. In the SVD, U and V can have different sizes, one for the outputs and one for the inputs. That makes it so useful for data tables.',
       ),
     ],
     [
@@ -102,7 +102,7 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
         'The largest |λ| of A is 0.5. What happens to Aⁿ·v for large n?',
         'It goes to 0',
         ['It explodes', 'It stays the same length'],
-        'Every step at least halves the largest part.',
+        'Each step multiplies every eigenvector part by at most 0.5 in size. After 10 steps the factor is 0.5¹⁰ ≈ 0.001, and it keeps falling towards 0. The values would explode only if some |λ| were above 1.',
       ),
     ],
   ],
@@ -110,10 +110,11 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
     () => {
       const l = randNonZero(-4, 5),
         v = [randNonZero(-3, 3), randNonZero(-3, 3)];
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `A·v = ${vectorText([l * v[0], l * v[1]])} for v = ${vectorText(v)}. What is the eigenvalue?`,
         l,
-        `${vectorText([l * v[0], l * v[1]])} is ${fmt(l)} times ${vectorText(v)}.`,
+        `An eigenvalue is the factor between v and A·v. Compare the first numbers: ${fmt(l * v[0])}/${br(v[0])} = ${fmt(l)}. The second numbers give the same factor: ${fmt(l * v[1])}/${br(v[1])} = ${fmt(l)}. So A·v is ${fmt(l)} times v.`,
         [-l, l * v[0]],
       );
     },
@@ -126,16 +127,18 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
         `Which vector is an eigenvector of ${matrixHtml(A)}?`,
         '(0, 1)',
         ['(1, 1)', '(1, 2)', '(2, −1)'],
-        `A·(0, 1) = (0, ${A[1][1]}), which is ${A[1][1]}·(0, 1). A diagonal matrix stretches along the axes.`,
+        `A·(0, 1) = (0, ${A[1][1]}) = ${A[1][1]}·(0, 1), so the direction stays the same. The two axes are stretched by different factors, ${A[0][0]} and ${A[1][1]}. That is why a slanted vector turns: (1, 1) goes to (${A[0][0]}, ${A[1][1]}).`,
       );
     },
     () => {
       const e = [randInt(5, 9), randInt(2, 4), 1],
         s = e.reduce((a, b) => a + b);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `The covariance matrix has eigenvalues ${e.join(', ')}. What share of the variance do the first two components explain?`,
         Math.round(((e[0] + e[1]) / s) * 100),
-        `(${e[0]} + ${e[1]}) / ${s} = ${Math.round(((e[0] + e[1]) / s) * 100)}%.`,
+        `Each eigenvalue is the variance along its component. Together they are ${e.join(' + ')} = ${s}, and the first two hold ${e[0]} + ${e[1]} = ${e[0] + e[1]}. So the share is ${e[0] + e[1]}/${s} ${eq(((e[0] + e[1]) / s) * 100, 0)}%. The total must include the last eigenvalue too.`,
         [Math.round((e[0] / s) * 100), Math.round((e[1] / s) * 100)],
         0,
         '%',
@@ -151,7 +154,7 @@ U and V are orthonormal, Σ is diagonal with singular values σ₁ ≥ σ₂ ≥
         ])}?`,
         `${fmt(a - b)} and ${a + b}`,
         [`${a} and ${b}`, `${a} and ${a}`, `${fmt(-a - b)} and ${fmt(b - a)}`, `0 and ${2 * a + 1}`],
-        `(${a} − λ)² = ${b * b}, so λ = ${a} ± ${b}. Check: the sum ${2 * a} equals the trace.`,
+        `The determinant of A − λI must be 0: (${a} − λ)² − ${b * b} = 0. So ${a} − λ is ${b} or −${b}, which gives λ = ${fmt(a - b)} or ${a + b}. Check: their sum is ${2 * a}, the same as the trace ${a} + ${a}.`,
       );
     },
   ],

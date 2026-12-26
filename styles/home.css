@@ -10,7 +10,7 @@
 .tab-bar { position: sticky; top: 0; z-index: 5; background: #fff; box-shadow: 0 4px 0 var(--blue-soft); }
 .module-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding-block: 8px; }
 .module-tabs button { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; padding: 6px 10px 6px 6px; border-radius: 20px; }
-.module-tabs b { display: block; font: 800 17px/1.1 var(--font-display); }
+.module-tabs b { display: block; font: 800 17px/1.1 var(--font); }
 .tab-count { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .module-tabs button:hover, .chapter-tabs button:hover { background: var(--blue-pale); }
 .module-tabs [aria-selected='true'], .module-tabs [aria-selected='true']:hover { background: var(--pink-soft); }
@@ -35,7 +35,7 @@
 .home-lesson { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 4px 10px; border-radius: 22px; }
 .home-lesson .house { width: min(118px, 100%); transition: transform .18s; transform-origin: bottom; }
 .home-lesson:hover .house { transform: translateY(-5px) rotate(-2deg); }
-.home-lesson-name { font: 800 17px/1.15 var(--font-display); }
+.home-lesson-name { font: 800 17px/1.15 var(--font); }
 .home-lesson.now { background: var(--blue-soft); }
 
 /* the open chapter */
@@ -79,7 +79,7 @@
 .end { margin: 26px 0 0; font-size: 15px; }
 .backup { display: grid; gap: 10px; max-width: 640px; margin-top: 14px; }
 .backup label { font-weight: 700; }
-.backup textarea { width: 100%; font: 14px/1.5 ui-monospace, monospace; padding: 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); color: inherit; resize: vertical; overflow-wrap: anywhere; }
+.backup textarea { width: 100%; font: 14px/1.5 var(--font); padding: 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); color: inherit; resize: vertical; overflow-wrap: anywhere; }
 
 @media (max-width: 1000px) {
   .module-tabs { gap: 4px; }

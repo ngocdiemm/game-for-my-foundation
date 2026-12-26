@@ -23,7 +23,7 @@ def attention(Q, K, V, mask=None):
       'To make the matrix symmetric',
       'To save memory',
     ],
-    why: 'The variance of a dot product grows with the dimension. Scaling keeps the softmax in a range where it can still learn.',
+    why: 'A dot product adds up d_k products, so its typical size grows with the dimension. Very large scores push the softmax to almost 0 or 1, where its slope is nearly 0 and learning stops. Dividing by √d_k brings the scores back to a normal size.',
   },
   sections: [
     [
@@ -33,7 +33,7 @@ def attention(Q, K, V, mask=None):
         'Why is one fixed vector per word not enough?',
         'The meaning depends on the context',
         ['Vectors are too slow', 'Words have different lengths'],
-        '"Cold" can be weather or an illness.',
+        'With one fixed vector, "cold" would mean the same in a weather report and in a patient note. But the words around it decide what is meant. So each vector must be adjusted with information from its neighbours, which is the job of attention.',
       ),
     ],
     [
@@ -46,7 +46,7 @@ def attention(Q, K, V, mask=None):
         'Which vector says "what am I looking for"?',
         'Query',
         ['Key', 'Value'],
-        'It is compared with the keys of all tokens.',
+        'The query is the question that a token asks. It is compared with the keys, which say what each token has to offer. The value is the information that is handed over when query and key match well.',
       ),
     ],
     [
@@ -61,7 +61,7 @@ Dividing by √d keeps the scores small. Large scores would make the softmax alm
         'Two scaled scores are equal. What does the softmax give?',
         '0.5 and 0.5',
         ['1 and 0', '1 and 1'],
-        'Equal scores share the attention equally.',
+        'The softmax divides e to the power of each score by the sum of all of them. Equal scores give x/(x + x) = 0.5 for each. The weights must add up to 1, so "1 and 1" is impossible, and "1 and 0" would need one score to be far larger.',
       ),
     ],
     [
@@ -74,7 +74,7 @@ Dividing by √d keeps the scores small. Large scores would make the softmax alm
         'What happens to attention without position information?',
         'Word order is ignored',
         ['It becomes slower', 'It sees only one word'],
-        '"Dog bites man" would equal "man bites dog".',
+        'Attention compares tokens by their content and adds up the results. A sum does not depend on the order, so "dog bites man" would equal "man bites dog". Position information tells the model where each token stands.',
       ),
     ],
     [
@@ -86,7 +86,7 @@ Every token compares itself with every other, so cost and memory grow with n².`
         'What does a causal mask do?',
         'It hides later tokens',
         ['It hides rare tokens', 'It hides the query'],
-        'The model must not see the answer it has to predict.',
+        'A GPT-like model learns by predicting the next token. If it could see later tokens, it would copy the answer instead of learning. The mask sets their scores to minus infinity, so their weight after the softmax is 0.',
       ),
     ],
     [
@@ -96,7 +96,7 @@ Every token compares itself with every other, so cost and memory grow with n².`
         'What does RAG add to a language model?',
         'Trusted documents found by a search',
         ['More layers', 'A higher temperature'],
-        'The answer can then be checked against sources.',
+        'RAG first searches trusted documents and adds the passages it finds to the question. The model can then use current facts, and you can check the answer against the source. The layers stay the same, and a higher temperature would only add randomness.',
       ),
     ],
   ],
@@ -106,27 +106,31 @@ Every token compares itself with every other, so cost and memory grow with n².`
         'What does the causal mask do in a GPT-like model?',
         'It hides future tokens',
         ['It hides rare tokens', 'It removes stop words', 'It speeds up the embedding'],
-        'The model is trained to predict the next token, so it must not see it.',
+        'During training the whole text is available, including the words that the model should predict. Without the mask it could simply copy the next token and would learn nothing useful. Rare words are not affected, only tokens that come later.',
       ),
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const q = [randInt(-2, 3), randInt(-2, 3)],
         k = [randInt(-2, 3), randInt(-2, 3)],
         d = pick([4, 16]);
       return numberProblem(
         `q = (${q.map((v) => fmt(v))}), k = (${k.map((v) => fmt(v))}). The score is divided by √${d}. What is the scaled score?`,
         (q[0] * k[0] + q[1] * k[1]) / Math.sqrt(d),
-        `q·k = ${fmt(q[0] * k[0] + q[1] * k[1])}. Divided by ${Math.sqrt(d)}: ${fmt((q[0] * k[0] + q[1] * k[1]) / Math.sqrt(d))}.`,
+        `Multiply matching entries and add: ${fmt(q[0])}·${br(k[0])} + ${fmt(q[1])}·${br(k[1])} = ${fmt(q[0] * k[0] + q[1] * k[1])}. Then divide by √${d} = ${Math.sqrt(d)}: ${fmt(q[0] * k[0] + q[1] * k[1])}/${Math.sqrt(d)} = ${fmt((q[0] * k[0] + q[1] * k[1]) / Math.sqrt(d))}. Use the root, not ${d} itself.`,
         [q[0] * k[0] + q[1] * k[1], (q[0] * k[0] + q[1] * k[1]) / d],
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const a = randInt(0, 3),
         b = randInt(0, 3),
         e = Math.exp(a) / (Math.exp(a) + Math.exp(b));
       return numberProblem(
         `Two scores after scaling: ${a} and ${b}. What weight does the first token get after softmax?`,
         e,
-        `e<sup>${a}</sup>/(e<sup>${a}</sup> + e<sup>${b}</sup>) = ${fmt(e)}.`,
+        `The softmax turns scores into shares. e<sup>${a}</sup> ${eq(Math.exp(a))} and e<sup>${b}</sup> ${eq(Math.exp(b))}, so the first share is ${fmt(Math.exp(a))}/(${fmt(Math.exp(a))} + ${fmt(Math.exp(b))}) ${eq(e)}. ${a === b ? 'Equal scores get equal shares.' : a > b ? 'The higher score gets more than half, but the other token still counts.' : 'Its score is the lower one, so it gets less than half.'}`,
         [a + b ? a / (a + b) : 0.75, 1 - e, e / 2],
       );
     },
@@ -135,7 +139,7 @@ Every token compares itself with every other, so cost and memory grow with n².`
       return numberProblem(
         `The text becomes ${k} times longer. How many times larger is the attention matrix?`,
         k * k,
-        `n tokens need n² entries, so ${k}² = ${k * k}.`,
+        `Every token is compared with every token, so n tokens give n·n scores. If the text is ${k} times longer, the matrix has ${k} times more rows and ${k} times more columns: ${k}·${k} = ${k * k}. Counting only one side would give ${k}.`,
         [k, 2 * k + 1, k ** 3],
       );
     },

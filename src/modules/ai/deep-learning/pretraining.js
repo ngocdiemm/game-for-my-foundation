@@ -17,7 +17,7 @@ model.print_trainable_parameters()     # often below 1%`,
   quiz: {
     question: 'A chatbot scores 95% on a public exam. Why be careful?',
     options: ['The questions may be in its training text', 'Exams are too easy', '95% is too low'],
-    why: 'This is contamination, a form of leakage.',
+    why: 'The model has read huge amounts of public text, and exam questions with their answers can be part of it. Then a high score may show memory, not understanding. This is called contamination. New questions that were never published give a fairer test.',
   },
   sections: [
     [
@@ -30,7 +30,7 @@ To predict well, the model must learn grammar, facts and some reasoning. BERT-li
         'Who writes the labels for pretraining?',
         'Nobody, the text itself is the label',
         ['Doctors', 'Another model'],
-        'This is self-supervised learning.',
+        'The next token already stands in the text, so the text is question and answer at the same time. Nobody has to label anything by hand. That is why huge amounts of text can be used. The method is called self-supervised learning.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ Many later models use far more tokens, because small models are cheaper to run.`
         'About how many tokens for 1 billion weights by this rule?',
         '20 billion',
         ['1 billion', '20 million'],
-        '20 per weight.',
+        'The rule says about 20 tokens for each weight: 20·1 billion = 20 billion tokens. The answer 1 billion would be only one token per weight, and 20 million is 1,000 times too small.',
       ),
     ],
     [
@@ -55,7 +55,7 @@ This shapes behaviour. It does not guarantee truth.`,
         'What do people provide for RLHF?',
         'Which of two answers is better',
         ['The next token', 'The learning rate'],
-        'A reward model is trained on these comparisons.',
+        'Writing a perfect answer is hard, but saying which of two answers is better is easy. A reward model learns from these choices, and the language model is then trained to please it. Predicting the next token belongs to the earlier pretraining.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ You can store one small file per task and swap them.`,
         'What is frozen in LoRA?',
         'The original weights',
         ['The matrices A and B', 'The input'],
-        'Only the small update is trained.',
+        'LoRA leaves the large matrix W as it is. It trains only two small matrices, A and B, and adds their product to W. So few numbers are learned, and the same base model can serve many tasks.',
       ),
     ],
     [
@@ -82,7 +82,7 @@ You can store one small file per task and swap them.`,
         'The hospital guideline changes every month. What fits best?',
         'RAG',
         ['Fine-tuning every month', 'A higher temperature'],
-        'Just exchange the document.',
+        'With RAG the model looks up the current guideline each time it answers. When the text changes, you only replace the document. Fine-tuning every month is expensive and can leave old facts in the model, and a higher temperature only adds randomness.',
       ),
     ],
     [
@@ -96,7 +96,7 @@ A model that judges answers is handy, but it prefers long answers and its own st
         'An LLM is used as a judge. What do you need?',
         'A comparison with human ratings',
         ['Nothing else', 'A larger font'],
-        'Judges have their own biases.',
+        'A judging model has habits of its own. For example, it often prefers long answers and its own style. Only a comparison with human ratings shows whether you can trust its scores. Without it, such a bias would stay hidden.',
       ),
     ],
   ],
@@ -106,7 +106,7 @@ A model that judges answers is handy, but it prefers long answers and its own st
       return numberProblem(
         `The model gives the right token the probability ${p}. What is the loss?`,
         -Math.log(p),
-        `−ln ${p} = ${fmt(-Math.log(p))}.`,
+        `The loss is the negative natural logarithm of the probability that the right token got: −ln ${p} ≈ ${fmt(-Math.log(p))}. A probability of 1 would cost 0, and the loss grows as the probability falls. The gap 1 − ${p} is not the loss.`,
         [1 - p, p, 1 / p],
       );
     },
@@ -116,7 +116,7 @@ A model that judges answers is handy, but it prefers long answers and its own st
       return numberProblem(
         `W is ${m} × ${m}. How many weights does LoRA with rank ${r} train?`,
         2 * m * r,
-        `${m}·${r} + ${r}·${m}.`,
+        `LoRA learns two thin matrices instead of W. B has ${m}·${r} = ${m * r} weights, and A has ${r}·${m} = ${m * r}. Together 2·${m * r} = ${2 * m * r}. The full matrix would have ${m}·${m} = ${m * m} weights.`,
         [m * r, m * m, r * r],
         0,
       );
@@ -126,7 +126,7 @@ A model that judges answers is handy, but it prefers long answers and its own st
       return numberProblem(
         `Average loss ${l} per token (natural log). What is the perplexity?`,
         Math.exp(l),
-        `e to the power ${l}.`,
+        `Perplexity is e to the power of the average loss: e to the power ${l} ≈ ${fmt(Math.exp(l), 1)}. So the model is as unsure as if it chose among about ${fmt(Math.exp(l), 1)} equally likely tokens. The loss uses the natural logarithm, so the base is e, not 2.`,
         [l, 2 ** l, l * 10],
         1,
       );
@@ -141,7 +141,13 @@ A model that judges answers is handy, but it prefers long answers and its own st
         `${q}. What fits best?`,
         a,
         w,
-        'Facts that change: RAG. Style: fine-tuning. First trial: a prompt.',
+        {
+          RAG: 'A drug list changes often, so the model should look it up when it answers. RAG searches the current list and adds it to the question. Fine-tuning would store an old version in the weights.',
+          'Fine-tuning':
+            'A fixed style is a habit, and habits are learned from many examples. Fine-tuning on reports in this style does that. RAG brings in facts but does not teach a form, and pretraining from zero is far too expensive.',
+          Prompting:
+            'A prompt needs no training. You write what you want, add a few examples and see the result at once. Fine-tuning needs data and time, and pretraining from zero needs very much of both, so they come later, if at all.',
+        }[a],
       );
     },
   ],

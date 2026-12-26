@@ -34,6 +34,5 @@
   --grid: #e4f0fb;
   --shadow: 0 6px 0 var(--blue-soft);
 
-  --font-display: 'Baloo 2', Nunito, 'Segoe UI', sans-serif;
-  --font-body: Nunito, 'Segoe UI', system-ui, sans-serif;
+  --font: 'Baloo 2', 'Segoe UI', system-ui, sans-serif;
 }

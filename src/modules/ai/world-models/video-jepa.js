@@ -18,7 +18,7 @@ loss = (z - target).abs().mean()`,
     question:
       'A model watches a ball roll behind a box and is surprised when it does not come out. What has it learned?',
     options: ['Objects continue to exist when hidden', 'The colour of the box', 'The names of objects'],
-    why: 'This is object permanence, one of the first things babies learn about physics.',
+    why: 'The model expected the ball to come out again, so it must have kept the ball in mind while it was hidden. This is object permanence, one of the first things that babies learn about the world. Colours or names would not explain the surprise.',
   },
   sections: [
     [
@@ -30,7 +30,7 @@ A vision transformer reads them. Positions have three numbers: time, height, wid
         '8 frames, tubes of 2 frames, 10 × 10 patches per frame. How many tokens?',
         '400',
         ['800', '100'],
-        '4·10·10.',
+        'Each tube covers 2 frames, so 8 frames give 8/2 = 4 steps in time. Each of them has 10·10 = 100 patches, and 4·100 = 400. The answer 800 counts every frame alone, and 100 counts only one step in time.',
       ),
     ],
     [
@@ -40,7 +40,7 @@ A vision transformer reads them. Positions have three numbers: time, height, wid
         'Why hide the same region in all frames?',
         'So that it cannot be copied from the next frame',
         ['To save disk space', 'To make it blurry'],
-        'The task must need understanding.',
+        'Neighbouring frames look almost the same. If a region is hidden in only one frame, the model can copy it from the next one without understanding anything. If it is hidden in all frames, the model must work out what happens there.',
       ),
     ],
     [
@@ -51,7 +51,7 @@ Leaves in the wind need not be predicted, the path of the ball must be.`,
         'Which part sees the whole video?',
         'The target encoder',
         ['The context encoder', 'The predictor'],
-        'Its output for the hidden places is the target.',
+        'The target encoder sees everything, so it can make good vectors for the hidden places. These are the right answers for the task. The context encoder and the predictor must not see the hidden parts, or they could simply look up the answer.',
       ),
       flowFigure({
         label: 'One V-JEPA training step',
@@ -72,7 +72,7 @@ Surprise test: show a possible and an impossible video. If the prediction error 
         'How do you measure the surprise of the model?',
         'By its prediction error',
         ['By asking it in words', 'By the length of the video'],
-        'A large error means: I did not expect this.',
+        'The model predicts what it expects to see. If the real video is far from this, the error is large: it did not expect that. The model has no words, so you cannot ask it, and the length of the video says nothing about surprise.',
       ),
     ],
     [
@@ -84,7 +84,7 @@ Less than 62 hours of robot video were enough. Then the robot plans: imagine man
         'Which part is new in V-JEPA 2-AC?',
         'A predictor that uses actions',
         ['The video encoder', 'A text decoder'],
-        'The encoder stays frozen.',
+        'The encoder already understands video and stays frozen. What it does not know is how an action of the robot changes the scene. So a new predictor is trained that also gets the action and the robot state. No text is produced.',
       ),
     ],
     [
@@ -99,7 +99,7 @@ These gaps are possible PhD topics.`,
         'What is hard about long tasks?',
         'Prediction errors add up',
         ['Videos have no sound', 'There are too few pixels'],
-        'That is why robots look again after each action.',
+        'Each prediction starts from the one before, so a small mistake is passed on and grows from step to step. After many steps the imagined state can be far from the real one. That is why robots look again after each action.',
       ),
     ],
   ],
@@ -111,7 +111,7 @@ These gaps are possible PhD topics.`,
       return numberProblem(
         `${f} frames, tubes of ${t} frames, ${p} × ${p} patches. How many tokens?`,
         (f / t) * p * p,
-        `${f / t}·${p}·${p}.`,
+        `Each tube covers 2 frames, so there are ${f}/2 = ${f / t} steps in time. Each has ${p}·${p} = ${p * p} patches. Together ${f / t}·${p * p} = ${(f / t) * p * p} tokens. Counting every frame alone would give twice as many.`,
         [f * p * p, p * p, (f / t) * p],
       );
     },
@@ -121,7 +121,7 @@ These gaps are possible PhD topics.`,
       return numberProblem(
         `${n} tokens, ${h}% are hidden. How many does the context encoder see?`,
         (n * (100 - h)) / 100,
-        `${100 - h}% of ${n}.`,
+        `If ${h}% are hidden, 100 − ${h} = ${100 - h}% stay visible. That is ${n}·${100 - h}/100 = ${(n * (100 - h)) / 100} tokens for the context encoder. The other ${(n * h) / 100} are the ones whose vectors the predictor must guess.`,
         [(n * h) / 100, n],
       );
     },
@@ -132,7 +132,7 @@ These gaps are possible PhD topics.`,
       return numberProblem(
         `Slow copy with m = ${m}: target weight ${t}, encoder weight ${c}. New target weight?`,
         m * t + (1 - m) * c,
-        `${m}·${t} + ${fmt(1 - m)}·${c}.`,
+        `The slow copy keeps ${m} of its old weight and takes only ${fmt(1 - m)} of the encoder: ${m}·${t} + ${fmt(1 - m)}·${c} = ${fmt(m * t)} + ${fmt((1 - m) * c)} = ${fmt(m * t + (1 - m) * c, 3)}. It moves only a little, so the targets stay stable. The plain average would move it much too fast.`,
         [c, (t + c) / 2, (1 - m) * t + m * c],
         3,
       );
@@ -144,7 +144,7 @@ These gaps are possible PhD topics.`,
         `Prediction error ${fmt(a)} for video A and ${fmt(b)} for video B. Which one surprises the model?`,
         'Video B',
         ['Video A', 'Neither can be compared'],
-        'A larger error means more surprise.',
+        `A model is surprised when the real video is far from its prediction, and the prediction error measures exactly this. ${fmt(b)} is larger than ${fmt(a)}, so video B fits its expectation less well. Both errors come from the same model, so they can be compared.`,
       );
     },
   ],

@@ -20,7 +20,7 @@ const updateSoundButton = () => ($('#sound').textContent = progress.soundOn ? 'S
 const showPlayScreen = (index, view) => {
   switchScreen(index, view);
   const isLesson = view === 'lesson';
-  $('#play-title').textContent = `${LESSONS[index].code} ${LESSONS[index].title}`;
+  $('#play-title').textContent = `${LESSONS[index].number} ${LESSONS[index].title}`;
   $('#switch-view').textContent = isLesson ? 'Quiz' : 'Lesson';
   $('#switch-view').onclick = () => {
     playSound('tap');

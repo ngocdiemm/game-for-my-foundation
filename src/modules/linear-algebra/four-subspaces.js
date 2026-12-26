@@ -6,7 +6,7 @@ defineLesson({
   idea: 'Every matrix comes with <b>four subspaces</b>: row space and null space on the input side, column space and left null space on the output side. Each pair stands at right angles.',
   medical:
     'Residuals of a fitted model lie in the left null space of the data: they are the part no choice of weights can explain.',
-  formula: 'C(Aᵀ) ⟂ numberProblem(A)     C(A) ⟂ numberProblem(Aᵀ)',
+  formula: 'C(Aᵀ) ⟂ N(A)     C(A) ⟂ N(Aᵀ)',
   code: `import numpy as np
 from scipy.linalg import orth, null_space
 A = np.array([[1., 2., 3.], [2., 4., 6.]])
@@ -16,7 +16,7 @@ print(orth(A.T).shape[1], null_space(A).shape[1])  # 1 and 2`,
   quiz: {
     question: 'A is 3 × 5 with rank 3. Can A·x = b be solved for every b?',
     options: ['Yes, the column space is all of ℝ³', 'No, never', 'Only for b = 0'],
-    why: 'Rank 3 with outputs in ℝ³ means every output can be reached.',
+    why: 'The outputs have 3 numbers, so they live in ℝ³. Rank 3 means that the column space has 3 dimensions, which is all of ℝ³. So every b can be reached, and because 5 − 3 = 2 directions are free, even in many ways.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ The left null space holds all y with Aᵀ·y = 0.`,
         'A is 4 × 7. In which space does its null space live?',
         'ℝ⁷',
         ['ℝ⁴', 'ℝ¹¹'],
-        'The null space contains inputs, and they have 7 numbers.',
+        'The null space is a set of inputs x that A sends to zero. An input needs one number per column, so 7 numbers, and the null space lives in ℝ⁷. The outputs are the vectors with 4 numbers.',
       ),
     ],
     [
@@ -44,7 +44,7 @@ The left null space holds all y with Aᵀ·y = 0.`,
         'A is 6 × 4 with rank 3. What is the dimension of the left null space?',
         '3',
         ['1', '4'],
-        'm − r = 6 − 3.',
+        'The left null space lies on the output side, which has m = 6 dimensions. The column space uses r = 3 of them, so 6 − 3 = 3 are left. The value 4 − 3 = 1 belongs to the null space on the input side.',
       ),
     ],
     [
@@ -56,7 +56,7 @@ The left null space holds all y with Aᵀ·y = 0.`,
         'The row space is the line through (3, 1). What is the null space in the plane?',
         'The line through (1, −3)',
         ['The line through (3, 1)', 'The whole plane'],
-        'It must stand at a right angle: 3 − 3 = 0.',
+        'The null space stands at a right angle to the row space. Test it: (3, 1) · (1, −3) = 3 − 3 = 0. The line through (3, 1) is the row space itself, and the whole plane would mean that A is the zero matrix.',
       ),
       planeFigure({
         label: 'Row space and null space at a right angle',
@@ -78,7 +78,7 @@ The left null space holds all y with Aᵀ·y = 0.`,
         'x has row part (1, 2) and null part (4, −2). What decides A·x?',
         'Only the row part',
         ['Only the null part', 'Both in equal shares'],
-        'A sends the null part to zero.',
+        'A works on both parts alone and then adds the results. The null part (4, −2) is sent to zero by definition, so it leaves no trace. What comes out is A times the row part, so only (1, 2) matters.',
       ),
     ],
     [
@@ -90,7 +90,7 @@ Regression is exactly this picture: predictions in one space, residuals in the o
         'In which subspace do the residuals of a linear regression lie?',
         'The left null space of X',
         ['The row space of X', 'The column space of X'],
-        'They are orthogonal to every column of X.',
+        'The residuals stand at a right angle to every column of X, so Xᵀ·e = 0. That is exactly the rule for the left null space. The column space holds the predictions, which are the part the model can explain.',
       ),
     ],
   ],
@@ -102,7 +102,7 @@ Regression is exactly this picture: predictions in one space, residuals in the o
       return numberProblem(
         `A is ${m} × ${n} with rank ${r}. What is the dimension of the null space?`,
         n - r,
-        `n − r = ${n} − ${r}.`,
+        `The null space is on the input side, which has one dimension per column, so ${n}. The row space takes ${r} of them, and ${n} − ${r} = ${n - r} remain. Counting with the rows instead gives the left null space.`,
         [m - r, r, n],
       );
     },
@@ -113,7 +113,7 @@ Regression is exactly this picture: predictions in one space, residuals in the o
       return numberProblem(
         `A is ${m} × ${n} with rank ${r}. What is the dimension of the left null space?`,
         m - r,
-        `m − r = ${m} − ${r}.`,
+        `Outputs have one number per row, so there are ${m} dimensions on this side. The column space fills ${r} of them, and ${m} − ${r} = ${m - r} are left over for the left null space. The number of columns plays no part here.`,
         [n - r, r, m],
       );
     },
@@ -124,7 +124,7 @@ Regression is exactly this picture: predictions in one space, residuals in the o
         `The row space is the line through (${a}, ${b}). Which vector lies in the null space?`,
         vectorText([-b, a]),
         [vectorText([a, b]), vectorText([b, a]), vectorText([-a, -b])],
-        `The dot product with (${a}, ${b}) must be 0.`,
+        `The dot product with (${a}, ${b}) must be 0, because the two spaces stand at a right angle. Check: ${a}·(−${b}) + ${b}·${a} = −${a * b} + ${a * b} = 0. To find such a vector, swap the two numbers and change one sign.`,
       );
     },
     () => {
@@ -132,7 +132,7 @@ Regression is exactly this picture: predictions in one space, residuals in the o
       return numberProblem(
         `The row space of A has dimension ${r}. What is the dimension of its column space?`,
         r,
-        'Both are equal to the rank.',
+        `Both dimensions are equal to the rank, because a matrix always has as many independent rows as independent columns. So the column space has dimension ${r} too, whatever the shape of A is.`,
         [r + 1, r - 1, 2 * r],
       );
     },

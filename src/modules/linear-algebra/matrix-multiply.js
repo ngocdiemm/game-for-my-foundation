@@ -18,7 +18,7 @@ print(H.shape)`,
   quiz: {
     question: 'Two linear layers without activation: W₂·(W₁·x). What is this equal to?',
     options: ['One linear layer with the matrix W₂·W₁', 'A deeper and more powerful model', 'W₁·W₂·x'],
-    why: 'Matrix products group freely, so both layers collapse into one matrix.',
+    why: 'Matrix products can be grouped freely: W₂·(W₁·x) = (W₂·W₁)·x. And W₂·W₁ is just one matrix, so both layers act like a single one. The order must stay as it is, and only an activation in between adds new power.',
   },
   sections: [
     [
@@ -28,7 +28,7 @@ print(H.shape)`,
         'In A·B·x, which matrix acts on x first?',
         'B',
         ['A', 'Both at the same time'],
-        'Read from right to left: B stands next to x.',
+        'The vector x stands on the right, directly next to B. So B·x is computed first, and then A acts on that result. We read text from left to right, but matrices act from right to left.',
       ),
     ],
     [
@@ -44,7 +44,7 @@ print(H.shape)`,
         'Row 1 of A is (1, 2) and column 1 of B is (3, 4). What is the top left entry of A·B?',
         '11',
         ['10', '24'],
-        '1·3 + 2·4 = 11.',
+        'Multiply the first numbers, then the second numbers, and add: 1·3 + 2·4 = 3 + 8 = 11. The 10 comes from the wrong pairs 1·4 + 2·3, and 24 from multiplying all four numbers.',
       ),
     ],
     [
@@ -57,7 +57,7 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         'Which product is possible?',
         '(2 × 3) · (3 × 5)',
         ['(2 × 3) · (2 × 3)', '(3 × 5) · (2 × 3)'],
-        'The inner numbers must match.',
+        'A row of the first matrix must have as many numbers as a column of the second. In (2 × 3) · (3 × 5) the inner numbers are 3 and 3, so it works and gives 2 × 5. In the other products 3 meets 2, or 5 meets 2.',
       ),
     ],
     [
@@ -66,7 +66,12 @@ The inner numbers must match and then disappear. The outer numbers give the shap
 - A·(B·C) = (A·B)·C, so you may group as you like.
 - (A·B)ᵀ = Bᵀ·Aᵀ, the order flips.
 - A·I = I·A = A`,
-      checkQuestion('What is (A·B)ᵀ?', 'Bᵀ·Aᵀ', ['Aᵀ·Bᵀ', 'A·B'], 'The transpose flips the order.'),
+      checkQuestion(
+        'What is (A·B)ᵀ?',
+        'Bᵀ·Aᵀ',
+        ['Aᵀ·Bᵀ', 'A·B'],
+        'Shapes show why the order flips. Let A be 2 × 3 and B be 3 × 5, so (A·B)ᵀ is 5 × 2. Bᵀ·Aᵀ is (5 × 3) · (3 × 2), which gives 5 × 2 as needed. Aᵀ·Bᵀ would be (3 × 2) · (5 × 3), and that does not even fit.',
+      ),
     ],
     [
       'Elementwise product',
@@ -75,7 +80,7 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         'In NumPy, which line computes the matrix product?',
         'A @ B',
         ['A * B', 'A + B'],
-        'The star multiplies matching positions only.',
+        'The @ sign combines rows with columns, as the matrix rule asks. The star only multiplies numbers at the same position, and + only adds them. For square matrices the star gives no error, so this mistake is easy to miss.',
       ),
     ],
     [
@@ -85,7 +90,7 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         'You double n. How much more work is an n × n matrix product with the simple method?',
         'About 8 times',
         ['About 2 times', 'About 4 times'],
-        'The work grows like n³, and 2³ = 8.',
+        'The work grows like n³. With 2n you get (2n)³ = 2³·n³ = 8·n³, so 8 times as much. The result has only 4 times as many entries, but each entry also needs twice as many multiplications.',
       ),
     ],
   ],
@@ -95,8 +100,15 @@ The inner numbers must match and then disappear. The outer numbers give the shap
       return textProblem(
         `A is ${a} × ${b} and B is ${b} × ${d}. What is the shape of A·B?`,
         `${a} × ${d}`,
-        [`${b} × ${b}`, `${d} × ${a}`, `${a} × ${b}`, `${b} × ${d}`, 'It is not possible'],
-        `The inner ${b} matches and disappears. The outer numbers remain: ${a} × ${d}.`,
+        [
+          `${b} × ${b}`,
+          `${d} × ${a}`,
+          `${a} × ${b}`,
+          `${b} × ${d}`,
+          'It is not possible',
+          `${a + b} × ${b + d}`,
+        ],
+        `The inner numbers are both ${b}, so the product is possible, and they disappear. A gives the number of rows, ${a}, and B gives the number of columns, ${d}. So the result is ${a} × ${d}.`,
       );
     },
     () => {
@@ -111,10 +123,11 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         i = randInt(0, 1),
         j = randInt(0, 1),
         v = A[i][0] * B[0][j] + A[i][1] * B[1][j];
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `${matrixHtml(A, (r) => r === i)} · ${matrixHtml(B, (r, k) => k === j)}<br>What is the entry in row ${i + 1}, column ${j + 1}?`,
         v,
-        `Row ${i + 1} of A with column ${j + 1} of B: ${fmt(A[i][0])}·(${fmt(B[0][j])}) + ${fmt(A[i][1])}·(${fmt(B[1][j])}) = ${fmt(v)}.`,
+        `Take row ${i + 1} of A and column ${j + 1} of B, multiply in pairs and add: ${fmt(A[i][0])}·${br(B[0][j])} + ${fmt(A[i][1])}·${br(B[1][j])} = ${fmt(A[i][0] * B[0][j])} + ${fmt(A[i][1] * B[1][j])} = ${fmt(v)}. All other numbers in A and B do not matter for this entry.`,
         [A[i][j] * B[i][j], A[0][j] * B[i][0] + A[1][j] * B[i][1]],
       );
     },
@@ -126,7 +139,7 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         `X has shape ${b} × ${i} (a batch). You want ${o} outputs per example with X·W. Which shape must W have?`,
         `${i} × ${o}`,
         [`${o} × ${i}`, `${b} × ${o}`, `${i} × ${b}`],
-        `(${b} × ${i})·(${i} × ${o}) → (${b} × ${o}).`,
+        `The inner numbers must match: X has ${i} columns, so W needs ${i} rows. Each output is one column of W, so W has ${o} columns. Check: (${b} × ${i})·(${i} × ${o}) → (${b} × ${o}), one row per example.`,
       );
     },
     () =>
@@ -134,7 +147,7 @@ The inner numbers must match and then disappear. The outer numbers give the shap
         'In which case is A·B equal to B·A for every A?',
         'When B is the identity matrix',
         ['Always', 'When A and B have the same shape', 'When B is symmetric'],
-        'The identity changes nothing on either side. In general the order matters.',
+        'The identity changes nothing, so A·I and I·A are both simply A. For other matrices the order usually matters: stretching and then turning is not the same as turning and then stretching. An equal shape or symmetry does not change that.',
       ),
   ],
 });

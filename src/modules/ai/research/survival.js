@@ -26,7 +26,7 @@ print(km.median_survival_time_)`,
       'Classifiers cannot use time as an input',
       'Two years is too short for any study',
     ],
-    why: 'Censored outcomes are partly known. Survival methods use exactly that part.',
+    why: 'After 2 years of follow-up you know only that the patient was alive then. The 5-year result is missing, and writing down "alive" would be a guess that makes survival look too good. Survival methods use the 2 known years and leave the rest open.',
   },
   sections: [
     [
@@ -36,7 +36,7 @@ print(km.median_survival_time_)`,
         'Which two facts does survival data hold per patient?',
         'Time and whether the event happened',
         ['Age and sex', 'Mean and SD'],
-        'A time without an event is censored.',
+        'One number is the time. The other fact says whether the event really happened or the observation just ended. Without it, "14 months" could mean a death or a move to another city. Age and sex can be extra inputs, but they are not the outcome.',
       ),
     ],
     [
@@ -49,7 +49,7 @@ Both make survival look worse than it is. We assume that censoring has nothing t
         'A patient moves away after 14 months. What do you know?',
         'The patient lived at least 14 months',
         ['The patient died at 14 months', 'Nothing'],
-        'This is right censoring.',
+        'On the last day of contact the patient was alive, so the survival time is at least 14 months. What came later is unknown. This is right censoring. Writing down a death would be false, and "nothing" would waste 14 months of information.',
       ),
     ],
     [
@@ -59,7 +59,7 @@ Both make survival look worse than it is. We assume that censoring has nothing t
         'What can S(t) never do?',
         'Rise',
         ['Fall', 'Stay flat'],
-        'Nobody becomes event-free again.',
+        'S(t) is the share of patients who have not had the event up to time t. As time goes on, more of them can have it, but nobody can go back to "event-free". So the curve falls or stays flat.',
       ),
     ],
     [
@@ -76,7 +76,7 @@ dᵢ: events at this time, nᵢ: patients still <b>at risk</b> just before it. �
         'S was 0.8. At the next event time 1 of 4 patients at risk dies. What is S now?',
         '0.6',
         ['0.55', '0.25'],
-        '0.8·(1 − 1/4).',
+        'One of 4 patients dies, so the share 1 − 1/4 = 0.75 survives this moment. Multiply it by the survival so far: 0.8·0.75 = 0.6. Subtracting 0.25 from 0.8 gives 0.55, but the loss applies only to those who are still alive.',
       ),
     ],
     [
@@ -88,7 +88,7 @@ e^w is a <b>hazard ratio</b>. HR = 0.7 means a 30% lower hazard at any time. The
         'HR = 0.5 for a new drug. What does it mean?',
         'Half the hazard at any time',
         ['Half of the patients die', 'Patients live exactly twice as long'],
-        'The Cox model compares the risk right now.',
+        'The hazard is the risk of the event right now for someone who has not had it yet. A ratio of 0.5 cuts this risk in half at every moment. It does not say how many patients die in the end, or that they live twice as long.',
       ),
     ],
     [
@@ -98,7 +98,7 @@ e^w is a <b>hazard ratio</b>. HR = 0.7 means a 30% lower hazard at any time. The
         'What does a C-index of 0.5 mean?',
         'Ranking by chance',
         ['Perfect ranking', 'Half of the patients died'],
-        'It works like an AUROC for times.',
+        'The C-index looks at pairs of patients: did the one with the higher predicted risk have the event earlier? At 0.5 this is right in only half of the pairs, like tossing a coin. A perfect order gives 1. It does not count deaths.',
       ),
     ],
   ],
@@ -117,16 +117,18 @@ e^w is a <b>hazard ratio</b>. HR = 0.7 means a 30% lower hazard at any time. The
           `that patients live ${h} times as long`,
           'that the treatment has no effect',
         ],
-        'It compares the momentary risk, not the length of life.',
+        `The hazard ratio compares the risk of the event at each moment, treated against untreated. ${h} is ${fmt(Math.abs(1 - h))} ${h < 1 ? 'below' : 'above'} 1, so the hazard is ${Math.round(Math.abs(1 - h) * 100)}% ${h < 1 ? 'lower' : 'higher'}. Only a ratio of 1 would mean no effect. It does not say how long patients live.`,
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const n = randInt(4, 10),
         s = pick([1, 0.8, 0.75, 0.9]);
       return numberProblem(
         `S = ${s} so far, ${n} patients are at risk, and 1 has an event. What is the new S?`,
         s * (1 - 1 / n),
-        `${s}·(1 − 1/${n}) = ${s}·${fmt((n - 1) / n, 3)} = ${fmt(s * (1 - 1 / n))}.`,
+        `Of ${n} patients at risk, ${n - 1} survive this moment, a share of ${n - 1}/${n} ${eq((n - 1) / n, 3)}. Multiply it by the survival so far: ${s}·${n - 1}/${n} ${eq(s * (1 - 1 / n))}. ${s < 1 ? `Do not subtract 1/${n} from ${s}, because the loss applies only to those who are still alive.` : 'S was still 1, so this first event alone sets the new value.'}`,
         [s, s - 1 / n === s * (1 - 1 / n) ? s / 2 : s - 1 / n, s / n],
       );
     },
@@ -136,7 +138,7 @@ e^w is a <b>hazard ratio</b>. HR = 0.7 means a 30% lower hazard at any time. The
       return numberProblem(
         `S = ${s}, and ${n} patients are at risk. One patient is censored. What is S now?`,
         s,
-        `Censoring does not lower the curve. Only the number at risk falls to ${n - 1}.`,
+        `The censored patient left without an event, so nobody is lost to the event at this moment, and S stays at ${s}. Only the group at risk shrinks from ${n} to ${n - 1}. That makes the next event weigh more: 1/${n - 1} instead of 1/${n}.`,
         [s * (1 - 1 / n), s - 1 / n],
       );
     },
@@ -145,9 +147,9 @@ e^w is a <b>hazard ratio</b>. HR = 0.7 means a 30% lower hazard at any time. The
         e = randInt(1, 3),
         c = randInt(1, 2);
       return numberProblem(
-        `${n} patients start. ${e} have an event and ${c} ${c > 1 ? 'are' : 'is'} censored in the first month. How many are at risk in month 2?`,
+        `${n} patients start. ${e} ${e > 1 ? 'have' : 'has'} an event and ${c} ${c > 1 ? 'are' : 'is'} censored in the first month. How many are at risk in month 2?`,
         n - e - c,
-        `${n} − ${e} − ${c} = ${n - e - c}. Both groups leave the risk set.`,
+        `At risk are only patients who are still being watched and have had no event yet. So take away both groups: ${n} − ${e} − ${c} = ${n - e - c}. Censored patients may be alive and well, but nobody would see a later event.`,
         [n - e, n - c, n],
       );
     },

@@ -32,7 +32,7 @@ defineLesson({
       'Whether the images are large enough',
       'Nothing, a low loss is what you want',
     ],
-    why: 'A constant output makes the matching loss zero. Look at the standard deviation of each dimension over a batch.',
+    why: 'If the encoder gives every image the same vector, two views always match and the loss is almost zero, although the model knows nothing. So look at the standard deviation of each output dimension over a batch. Values near 0 mean collapse.',
   },
   sections: [
     [
@@ -44,7 +44,7 @@ An encoder that always answers (0, 0) has a loss of 0. It cannot tell a mushroom
         'An encoder always answers (0, 0). How large is the loss ‖z − z′‖²?',
         '0',
         ['1', 'Infinite'],
-        'Perfect score, useless model.',
+        'Both views get (0, 0), so the difference is (0, 0) and its squared length is 0. The loss cannot be better, yet the encoder cannot tell any two images apart. So a low loss alone proves nothing.',
       ),
     ],
     [
@@ -56,7 +56,7 @@ The second kind is harder to see, because the points are spread out.`,
         'All points lie on one line in 64 dimensions. What is it?',
         'Dimensional collapse',
         ['Complete collapse', 'No problem'],
-        '64 numbers that all say the same.',
+        'On a line one number is enough to say where a point is. So the 64 numbers carry only the information of one, and the rest is repetition. In a complete collapse all points would lie on one single spot.',
       ),
     ],
     [
@@ -69,7 +69,7 @@ The second kind is harder to see, because the points are spread out.`,
         'std = 0.6. What is the variance penalty max(0, 1 − std)?',
         '0.4',
         ['0.6', '0'],
-        'Only a spread below 1 is punished.',
+        '1 − 0.6 = 0.4 is larger than 0, so the penalty is 0.4. The spread is too small, and the term pushes it up towards 1. The penalty would be 0 only for a spread of 1 or more. The answer 0.6 is the spread itself.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ You know covariance from statistics. The covariance matrix should have zeros eve
         'What does the covariance term forbid?',
         'Dimensions that repeat each other',
         ['Large values', 'Negative values'],
-        'Each dimension should add something new.',
+        'If one dimension always moves together with another, their covariance is far from 0 and the second one adds nothing new. The term pushes these covariances towards 0, so each dimension describes something different. Large or negative values are allowed.',
       ),
     ],
     [
@@ -91,7 +91,7 @@ You know covariance from statistics. The covariance matrix should have zeros eve
         'Two views differ in brightness only. What should the encoder do?',
         'Give them the same vector',
         ['Give them opposite vectors', 'Reject one'],
-        'It learns that brightness does not matter.',
+        'The loss pulls the vectors of the two views together. Only the brightness differs, so the encoder learns to ignore it and keeps what both views share, such as the shape. Opposite vectors would make brightness the most important thing.',
       ),
     ],
     [
@@ -104,7 +104,7 @@ Always watch the spread, the correlation and a simple test task, not only the lo
         'What does SimCLR do against collapse?',
         'It pushes different images apart',
         ['It copies the encoder slowly', 'It lowers the learning rate'],
-        'The slow copy is the idea of BYOL and I-JEPA.',
+        'If different images must get different vectors, giving the same vector to everything becomes expensive. So collapse no longer pays off. The slow copy of the encoder is another way out, used by BYOL and I-JEPA.',
       ),
     ],
   ],
@@ -114,7 +114,7 @@ Always watch the spread, the correlation and a simple test task, not only the lo
         'Which term makes the encoder ignore changes in brightness between two views?',
         'Invariance',
         ['Variance', 'Covariance', 'None of them'],
-        'It asks both views to have the same vector. The other two only prevent collapse.',
+        'Invariance asks for the same vector for both views. They differ in brightness, so the encoder must learn to ignore it. Variance keeps the vectors spread out, and covariance stops dimensions from repeating each other. Neither of them compares the two views.',
       ),
     () => {
       const [description, name] = pick([
@@ -126,7 +126,14 @@ Always watch the spread, the correlation and a simple test task, not only the lo
         `${description}. What is this?`,
         name,
         ['Complete collapse', 'Dimensional collapse', 'No collapse'],
-        'One spot is complete collapse. A line is dimensional collapse.',
+        {
+          'Complete collapse':
+            'Every image gets the same vector, so all points lie on one spot and the spread is 0. That is complete collapse. In a dimensional collapse the points would still be spread out along a line.',
+          'Dimensional collapse':
+            'If you know the first number, you also know the second. So all points lie on one line, and the second dimension adds nothing. That is dimensional collapse. For a complete collapse all points would have to lie on one spot.',
+          'No collapse':
+            'Both dimensions are spread out, so the points do not lie on one spot. They are also uncorrelated, so neither simply repeats the other. That is the healthy case that VICReg aims for.',
+        }[name],
       );
     },
     () => {
@@ -136,7 +143,7 @@ Always watch the spread, the correlation and a simple test task, not only the lo
       return numberProblem(
         `Three dimensions have standard deviations ${spreads.join(', ')}. What is Σ max(0, 1 − std)?`,
         total,
-        `The penalties are ${penalties.map((p) => fmt(p)).join(', ')}. Their sum is ${fmt(total)}.`,
+        `Only a spread below 1 is punished, by the amount that is missing. For ${spreads.join(', ')} the penalties are ${penalties.map((p) => fmt(p)).join(', ')}. The sum is ${penalties.map((p) => fmt(p)).join(' + ')} = ${fmt(total)}. A spread above 1 costs nothing, but it gives no bonus either.`,
         [spreads.reduce((sum, s) => sum + 1 - s, 0), spreads.reduce((a, b) => a + b, 0), total + 0.3],
       );
     },
@@ -146,7 +153,7 @@ Always watch the spread, the correlation and a simple test task, not only the lo
       return numberProblem(
         `z has 2 dimensions with cov(z₁, z₂) = ${cov}. The term adds both off-diagonal entries squared, times ν = ${nu}. What is it?`,
         nu * 2 * cov ** 2,
-        `The matrix is symmetric, so ${cov} appears twice: ${nu}·2·${fmt(cov ** 2)} = ${fmt(nu * 2 * cov ** 2)}.`,
+        `The covariance matrix is symmetric, so ${cov} stands in it twice, above and below the diagonal. Its square is ${cov}·${cov} = ${fmt(cov ** 2)}. Twice that is ${fmt(2 * cov ** 2)}, and times ν it is ${nu}·${fmt(2 * cov ** 2)} = ${fmt(nu * 2 * cov ** 2)}.`,
         [nu * cov ** 2, nu * 2 * cov, 2 * cov],
       );
     },

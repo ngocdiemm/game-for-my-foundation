@@ -31,7 +31,7 @@ def dijkstra(graph, start):
       'When the graph has loops',
       'When two routes have equal cost',
     ],
-    why: 'The algorithm assumes that a longer path never gets cheaper. Negative edges violate this. Bellman-Ford handles them.',
+    why: 'Dijkstra calls a node final as soon as it is the cheapest open one. This is safe only if going further can never make a path cheaper. A negative edge can do that. Loops and equal costs are no problem.',
   },
   sections: [
     [
@@ -44,7 +44,7 @@ def dijkstra(graph, start):
         'How many edges touch a node with degree 3?',
         '3',
         ['6', '2'],
-        'The degree counts the edges at a node.',
+        'The degree is defined as the number of edges at a node, so degree 3 means three edges. The value 6 would come up only if you counted both ends of each edge.',
       ),
     ],
     [
@@ -54,7 +54,7 @@ def dijkstra(graph, start):
         'A road map has a million crossings with about 4 roads each. How do you store it?',
         'Adjacency list',
         ['Adjacency matrix', 'A sorted array'],
-        'A matrix would need 10¹² cells, almost all empty.',
+        'Each crossing has only about 4 neighbours, so a list stores about 4 million entries. A matrix needs a cell for every pair of crossings: 10⁶·10⁶ = 10¹² cells, almost all empty. A sorted array does not show the connections.',
       ),
     ],
     [
@@ -65,7 +65,7 @@ def dijkstra(graph, start):
         'Which search finds the path with the fewest edges?',
         'BFS',
         ['DFS', 'Both always'],
-        'BFS visits everything at distance 1, then 2, and so on.',
+        'BFS first visits all nodes that are 1 edge away, then all that are 2 edges away, and so on. So it reaches the target for the first time with the fewest edges. DFS may run along a long path first.',
       ),
     ],
     [
@@ -82,7 +82,7 @@ def dijkstra(graph, start):
         'Which node does Dijkstra finish next?',
         'The open node with the smallest distance',
         ['The nearest neighbour of the start', 'A random open node'],
-        'Its distance can no longer improve.',
+        'Every other open node already costs at least as much, and further edges cannot make a path cheaper. So this smallest distance is final. The nearest neighbour of the start is chosen only in the first round. Later choices may lie anywhere.',
       ),
     ],
     [
@@ -92,7 +92,7 @@ def dijkstra(graph, start):
         'Which weights break Dijkstra?',
         'Negative ones',
         ['Decimal ones', 'Very large ones'],
-        'A later detour could then still make a finished node cheaper.',
+        'A finished node is never opened again, because Dijkstra assumes that a longer path cannot be cheaper. A negative weight breaks this: a later detour could still lower the cost. Large or decimal weights only change the numbers.',
       ),
     ],
     [
@@ -102,7 +102,7 @@ def dijkstra(graph, start):
         'What does a heap return quickly?',
         'The smallest item',
         ['The middle item', 'The newest item'],
-        'Taking the minimum costs O(log n).',
+        'Dijkstra asks again and again for the open node with the smallest distance. A heap keeps the smallest item at the top, so reading it is immediate and removing it costs only O(log n). It does not keep track of the middle or the newest item.',
       ),
     ],
   ],
@@ -117,7 +117,11 @@ def dijkstra(graph, start):
         `Which algorithm gives you ${q[1] === 'DFS' ? 'an exploration: ' + q[0] : q[0]}?`,
         q[1],
         ['BFS', 'Dijkstra', 'DFS', 'Binary search'],
-        'BFS goes layer by layer, DFS goes deep, Dijkstra always takes the cheapest open node.',
+        q[1] === 'BFS'
+          ? 'BFS visits all nodes 1 edge away, then 2, and so on. So the first time it reaches the target, it has used the fewest edges. DFS could find a much longer path first.'
+          : q[1] === 'DFS'
+            ? 'DFS follows one path as far as it goes and only then turns back to try another. BFS does the opposite and explores layer by layer. Dijkstra always continues with the cheapest open node.'
+            : 'With weights, fewer edges are not always cheaper, so BFS is not enough. Dijkstra always takes the open node with the smallest total cost. This is safe because the weights are positive.',
       );
     },
     () =>
@@ -125,14 +129,14 @@ def dijkstra(graph, start):
         'Which condition does Dijkstra need to be correct?',
         'No edge has a negative weight',
         ['The graph has no cycles', 'All weights are equal', 'The graph is drawn on a grid'],
-        'With a negative edge, a detour could later become cheaper than a node that is already final.',
+        'When a node is final, Dijkstra never looks at it again. With a negative edge, a later detour could still make it cheaper, and the result would be wrong. Cycles and different weights are allowed, and the graph need not be a grid.',
       ),
     () => {
       const n = randInt(4, 9);
       return numberProblem(
         `An undirected graph has ${n} nodes, and every pair is connected. How many edges are there?`,
         (n * (n - 1)) / 2,
-        `Each of ${n} nodes has ${n - 1} neighbours. Every edge was counted twice: ${n}·${n - 1}/2 = ${(n * (n - 1)) / 2}.`,
+        `Each of the ${n} nodes is connected to the ${n - 1} others, which gives ${n}·${n - 1} = ${n * (n - 1)} edge ends. Every edge has two ends and was counted twice. So divide by 2: ${(n * (n - 1)) / 2} edges.`,
         [n * (n - 1), n * n, n],
       );
     },
@@ -145,7 +149,7 @@ def dijkstra(graph, start):
       return numberProblem(
         `Edges: S–A ${a}, S–B ${b}, B–A ${e}, A–T ${t}. What is the shortest distance from S to T?`,
         v,
-        `To A: min(${a}, ${b} + ${e}) = ${Math.min(a, b + e)}. Then + ${t} = ${v}.`,
+        `There are two ways to A: directly for ${a}, or through B for ${b} + ${e} = ${b + e}. ${a < b + e ? 'The direct way is cheaper.' : a > b + e ? 'The detour through B is cheaper.' : 'Both cost the same.'} From A it is ${t} more to T: ${Math.min(a, b + e)} + ${t} = ${v}.`,
         [Math.max(a, b + e) + t, a + b + e + t],
       );
     },

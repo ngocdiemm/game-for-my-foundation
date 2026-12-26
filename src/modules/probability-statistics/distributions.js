@@ -17,11 +17,11 @@ stats.poisson(4).pmf(0)          # 0.018`,
   quiz: {
     question: 'Why does cross-entropy fit a yes/no label better than squared error?',
     options: [
-      'It is the log-likelihood of a Bernoulli variable',
+      'It is the negative log-likelihood of a Bernoulli variable',
       'It is always smaller',
       'Labels follow a normal distribution',
     ],
-    why: 'The loss should match the distribution of the target.',
+    why: 'A yes/no label follows a Bernoulli distribution. The negative log of its probability is exactly the cross-entropy, so making it small makes the observed labels as likely as possible. Squared error belongs to normally distributed targets.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ The <b>CDF</b> F(x) = P(X ≤ x) adds up everything on the left of x.`,
         'X is continuous. What is P(X = 2 exactly)?',
         '0',
         ['p(2)', '0.5'],
-        'Only ranges have an area, and so a probability.',
+        'For a continuous variable, probability is an area under the curve. A single point has no width, so its area is 0. The height p(2) is a density, not a probability, and it can even be larger than 1.',
       ),
     ],
     [
@@ -45,7 +45,7 @@ The <b>CDF</b> F(x) = P(X ≤ x) adds up everything on the left of x.`,
         'You test 20 patients, each responds with p = 0.3. What is the mean number of responders?',
         '6',
         ['0.3', '14'],
-        'n·p = 20·0.3.',
+        'Each patient adds 0.3 responders on average, and there are 20 patients: 20·0.3 = 6. The value 14 is the mean number of patients who do not respond, 20·0.7.',
       ),
     ],
     [
@@ -57,7 +57,7 @@ The <b>CDF</b> F(x) = P(X ≤ x) adds up everything on the left of x.`,
         'A ward has 4 admissions per hour on average, Poisson. What is the variance?',
         '4',
         ['2', '16'],
-        'For the Poisson, mean and variance are equal.',
+        'A Poisson distribution has only one number, λ. It is both the mean and the variance, so the variance here is 4. The value 2 is the standard deviation, √4.',
       ),
     ],
     [
@@ -71,7 +71,7 @@ The bell curve. μ is the centre, σ the width. Learn these shares by heart:
         'About which share of a normal distribution lies within 2σ?',
         '95%',
         ['68%', '99.7%'],
-        'Learn 68, 95, 99.7 by heart.',
+        'For the bell curve, about 68% lies within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Two standard deviations therefore cover about 95%, and only about 5% lie further out on both sides together.',
       ),
     ],
     [
@@ -85,7 +85,7 @@ Machine learning uses the same formula to standardise features before training.`
         'μ = 70, σ = 5, x = 60. What is the z-score?',
         '−2',
         ['2', '−10'],
-        '(60 − 70)/5 = −2: two SDs below the mean.',
+        'Subtract the mean, then divide by the standard deviation: (60 − 70)/5 = −10/5 = −2. The minus sign says that 60 lies below the mean, by two SDs. Stopping at −10 forgets to divide.',
       ),
     ],
     [
@@ -95,7 +95,7 @@ Machine learning uses the same formula to standardise features before training.`
         'What is the output of a softmax over 4 classes?',
         'A categorical distribution',
         ['A normal distribution', 'A single number'],
-        'Four probabilities that add up to 1.',
+        'Softmax gives one probability for each of the 4 classes, and they add up to 1. That is just what a categorical distribution is. The class you finally pick is a single answer, but the output holds all 4 numbers.',
       ),
     ],
   ],
@@ -107,7 +107,7 @@ Machine learning uses the same formula to standardise features before training.`
       return numberProblem(
         `μ = ${m}, σ = ${s}. What is the z-score of x = ${m + z * s}?`,
         z,
-        `(${m + z * s} − ${m}) / ${s} = ${fmt(z)}.`,
+        `First take the distance from the mean: ${m + z * s} − ${m} = ${fmt(z * s)}. Then divide by the size of one SD: ${fmt(z * s)}/${s} = ${fmt(z)}. The sign says that the value lies ${z > 0 ? 'above' : 'below'} the mean.`,
         [-z, z * s],
       );
     },
@@ -119,7 +119,7 @@ Machine learning uses the same formula to standardise features before training.`
         `X ~ N(${m}, ${s}²). Between which values lie about ${[68, 95, 99.7][k - 1]}% of all values?`,
         `${m - k * s} and ${m + k * s}`,
         [1, 2, 3, 4].filter((j) => j !== k).map((j) => `${m - j * s} and ${m + j * s}`),
-        `That is μ ± ${k}σ = ${m} ± ${k * s}.`,
+        `For a normal distribution, about ${[68, 95, 99.7][k - 1]}% lies within ${k} SD${k === 1 ? '' : 's'} of the mean. Here ${k}σ = ${k}·${s} = ${k * s}, so go from ${m} − ${k * s} = ${m - k * s} to ${m} + ${k * s} = ${m + k * s}.`,
       );
     },
     () => {
@@ -128,7 +128,7 @@ Machine learning uses the same formula to standardise features before training.`
       return numberProblem(
         `X ~ Binomial(n = ${n}, p = ${p}). What is the variance?`,
         n * p * (1 - p),
-        `Mean n·p = ${fmt(n * p)}. Variance n·p·(1 − p) = ${fmt(n * p * (1 - p))}.`,
+        `The variance of a binomial is n·p·(1 − p). Step by step: ${n}·${p} = ${fmt(n * p)}, then ${fmt(n * p)}·${fmt(1 - p)} = ${fmt(n * p * (1 - p))}. The value ${fmt(n * p)} is the mean. Taking the root would give the standard deviation.`,
         [n * p, Math.sqrt(n * p * (1 - p)), p * (1 - p)],
       );
     },
@@ -140,7 +140,7 @@ Machine learning uses the same formula to standardise features before training.`
       return numberProblem(
         `X ~ Binomial(n = ${n}, p = ${p}). What is P(X = ${k})?`,
         v,
-        `C(${n}, ${k})·${p}<sup>${k}</sup>·${fmt(1 - p)}<sup>${n - k}</sup> = ${choose(n, k)}·${fmt(p ** k, 3)}·${fmt((1 - p) ** (n - k), 4)} = ${fmt(v, 3)}.`,
+        `One fixed order with ${k} success${k === 1 ? '' : 'es'} and ${n - k} failure${n - k === 1 ? '' : 's'} has the probability ${fmt(p ** k, 3)}·${fmt((1 - p) ** (n - k), 4)}. There are C(${n}, ${k}) = ${choose(n, k)} such orders, so multiply: ${choose(n, k)}·${fmt(p ** k, 3)}·${fmt((1 - p) ** (n - k), 4)} = ${fmt(v, 3)}. Leaving out the ${choose(n, k)} counts only one order.`,
         [p ** k * (1 - p) ** (n - k), p ** k, k / n],
         3,
       );

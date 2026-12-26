@@ -17,7 +17,7 @@ var = np.sum((x - mu)**2 * p)      # 0.84`,
   quiz: {
     question: 'A dataset has mean 50 and median 30. What does it look like?',
     options: ['It has a long tail of large values', 'It is symmetric', 'It has a long tail of small values'],
-    why: 'Large values pull the mean up but hardly move the median.',
+    why: 'A few very large values pull the mean up, but they hardly move the middle person, the median. So a mean far above the median points to a long tail on the high side. In a symmetric dataset both would be nearly equal.',
   },
   sections: [
     [
@@ -27,7 +27,7 @@ var = np.sum((x - mu)**2 * p)      # 0.84`,
         'Which one is a discrete random variable?',
         'The number of admissions today',
         ['Body temperature', 'Time until discharge'],
-        'You can count its values one by one.',
+        'Admissions are 0, 1, 2 and so on, with nothing in between. That makes the number discrete. Temperature and time can take any value in a range, like 37.24 °C, so they are continuous.',
       ),
     ],
     [
@@ -40,7 +40,7 @@ It need not be a possible value. Think of it as the balance point of the distrib
         'X is 0 or 10 with probability ½ each. What is E[X]?',
         '5',
         ['10', '0'],
-        'It need not be a value that X can take.',
+        'Weight each value by its probability and add: ½·0 + ½·10 = 5. X can never be 5, and that is fine, because E[X] is the average over many repetitions and not a prediction of a single result.',
       ),
     ],
     [
@@ -48,7 +48,12 @@ It need not be a possible value. Think of it as the balance point of the distrib
       `= E[a·X + b] = a·E[X] + b
 = E[X + Y] = E[X] + E[Y]
 The second rule holds always, even when X and Y depend on each other.`,
-      checkQuestion('E[X] = 4. What is E[3X + 1]?', '13', ['12', '15'], 'Scale first, then add: 3·4 + 1.'),
+      checkQuestion(
+        'E[X] = 4. What is E[3X + 1]?',
+        '13',
+        ['12', '15'],
+        'Scaling and shifting carry over to the mean: 3·4 = 12, and then 12 + 1 = 13. Stopping at 12 forgets the shift. To get 15 you would have to multiply the 1 by 3 as well.',
+      ),
     ],
     [
       'Variance and standard deviation',
@@ -64,7 +69,7 @@ Adding b moves everything together and changes no distance.`,
         'Var(X) = 4. What is the standard deviation of X?',
         '2',
         ['4', '16'],
-        'Take the square root.',
+        'The standard deviation is the square root of the variance: √4 = 2. The root brings you back to the unit of X, because variance is measured in squared units. 16 comes from squaring instead of taking the root.',
       ),
     ],
     [
@@ -77,7 +82,7 @@ The <b>median</b> is the middle value, here 4. Outliers hardly move it, but they
         'Why divide by n − 1 in s²?',
         'The sample mean lies too close to its own data',
         ['One patient is always wrong', 'To make s² smaller'],
-        'The correction makes the estimate a little larger.',
+        'x̄ is computed from the same data and is the point closest to them. So the squared distances to x̄ are a little too small compared with distances to the true mean. Dividing by n − 1 instead of n makes s² slightly larger and repairs this.',
       ),
     ],
     [
@@ -93,7 +98,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
         'The correlation is 0. What is certain?',
         'There is no linear relation',
         ['There is no relation at all', 'X causes Y'],
-        'A U shape can also give 0.',
+        'Correlation only measures how well a straight line fits. A U-shaped relation can be strong and still give 0, because its falling and rising halves cancel. And no value of the correlation can prove a cause.',
       ),
     ],
   ],
@@ -104,7 +109,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
       return numberProblem(
         `Data: ${x.join(', ')}. What is the sample mean?`,
         m,
-        `The sum is ${x.reduce((a, b) => a + b)}. Divide by 4: ${fmt(m)}.`,
+        `Add all values: ${x.join(' + ')} = ${x.reduce((a, b) => a + b)}. Then divide by how many there are: ${x.reduce((a, b) => a + b)}/4 = ${fmt(m)}. Dividing by n − 1 = 3 is only used for the sample variance, not for the mean.`,
         [x.reduce((a, b) => a + b) / 3, [...x].sort((a, b) => a - b)[1]],
       );
     },
@@ -119,7 +124,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
       return numberProblem(
         `X is ${v.join(', ')} with probabilities ${p.join(', ')}. What is E[X]?`,
         m,
-        `${v.map((x, i) => `${x}·${p[i]}`).join(' + ')} = ${fmt(m)}.`,
+        `Multiply each value by its probability and add: ${v.map((x, i) => `${x}·${p[i]}`).join(' + ')} = ${fmt(m)}. The plain average of the three values would treat them as equally likely, but they are not.`,
         [mean(v), v[1]],
       );
     },
@@ -138,7 +143,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
           'Almost no linear relation',
           'One value causes the other',
         ],
-        'The sign gives the direction, the size gives the strength. Causation is a separate question.',
+        `The sign gives the direction and the distance from 0 gives the strength. ${q[0] > 0.5 ? 'With 0.9, high values go with high values, close to a straight line.' : q[0] < 0 ? 'With −0.85, high values of one go with low values of the other.' : 'With 0.02, a straight line explains almost nothing.'} Whether one value causes the other cannot be read from this number.`,
       );
     },
     () => {
@@ -147,7 +152,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
       return numberProblem(
         `X is ${a} or ${a + 2 * d}, each with probability ½. What is Var(X)?`,
         d * d,
-        `The mean is ${a + d}. Both values are ${d} away, so the variance is ${d}² = ${d * d}.`,
+        `The mean lies in the middle: ${a + d}. Both values are ${d} away from it, so each squared distance is ${d}² = ${d * d}, and so is their average. The full gap of ${2 * d} between the values is not the distance to the mean.`,
         [d, 2 * d, 4 * d * d],
       );
     },
@@ -160,7 +165,7 @@ If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).`,
       return numberProblem(
         `E[X] = ${m} and Var(X) = ${s}. What is Var(${fmt(k)}X + ${b})?`,
         k * k * s,
-        `Var(aX + b) = a²·Var(X) = ${k * k}·${s} = ${k * k * s}. The shift ${b} has no effect.`,
+        `A factor in front of X counts squared, because variance measures squared distances: (${fmt(k)})²·${s} = ${k * k}·${s} = ${k * k * s}. The + ${b} moves all values together, so no distance changes and it has no effect.`,
         [k * s + b, k * k * s + b, Math.abs(k) * s],
       );
     },

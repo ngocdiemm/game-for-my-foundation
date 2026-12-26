@@ -20,7 +20,7 @@ print(np.linalg.lstsq(A, y, rcond=None)[0])   # intercept, slope`,
       'Squares are always smaller',
       'It removes outliers',
     ],
-    why: 'A bad line could have errors that add up to 0. Outliers get even more weight with squares.',
+    why: 'An error of +5 and one of −5 add up to 0, although both predictions are bad. Squares are never negative, so misses cannot cancel. Squaring does not remove outliers. It even gives them more weight: an error of 10 counts as 100.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ The matrix has a column of ones for the intercept and a column with the times.`,
         'You fit y = b + m·t to 50 points. What is the shape of A?',
         '50 × 2',
         ['2 × 50', '50 × 50'],
-        'One row per point, one column per unknown.',
+        'Each point gives one equation, so there are 50 rows. Each unknown gets one column: a column of ones for b and a column with the times for m. That makes 50 × 2. The shape 2 × 50 belongs to Aᵀ.',
       ),
       graphFigure({
         label: 'A line through three points that do not lie on one line',
@@ -59,7 +59,7 @@ The matrix has a column of ones for the intercept and a column with the times.`,
         'Which size has Aᵀ·A for 50 points and 2 unknowns?',
         '2 × 2',
         ['50 × 50', '2 × 50'],
-        '(2 × 50) · (50 × 2). The number of points disappears.',
+        'A is 50 × 2, so Aᵀ is 2 × 50. In (2 × 50) · (50 × 2) the inner 50 disappears and 2 × 2 remains. So you only solve 2 equations for 2 unknowns, however many points there are.',
       ),
     ],
     [
@@ -71,7 +71,7 @@ This fits a parabola and is still least squares, with the columns 1, t and t². 
         'Which model is not linear in its unknowns a and b?',
         'y = a·e^(b·t)',
         ['y = a + b·t²', 'y = a·sin t + b'],
-        'b sits inside the exponential.',
+        'In a linear model, each unknown is only multiplied by a known number, and the parts are added. Here b sits in the exponent, so this rule is broken. The terms t² and sin t look curved, but they are just known numbers in a column.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
         'Device A has an SD of 1, device B of 3. How do the weights compare?',
         'A gets 9 times the weight of B',
         ['A gets 3 times the weight', 'Both are equal'],
-        'Weights are 1/variance: 1 against 1/9.',
+        'The weight is 1/variance, and the variance is the SD squared. A has 1/1² = 1 and B has 1/3² = 1/9, so A counts 9 times as much. Comparing only the SDs gives 3, which forgets the square.',
       ),
     ],
     [
@@ -94,7 +94,7 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
         'One value was typed with the wrong decimal point. What is most affected?',
         'A least squares fit',
         ['The median', 'A fit with absolute errors'],
-        'Its large error is squared.',
+        'A wrong decimal point makes a very large error, and least squares squares it: an error of 100 counts as 10,000. So this one point pulls the line strongly. Absolute errors grow less, and the median hardly moves when one value is extreme.',
       ),
     ],
   ],
@@ -103,10 +103,12 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
       const a = randInt(1, 6),
         b = a + randInt(1, 4),
         c = b + randInt(1, 5);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `Fit the constant model y = c to the values ${a}, ${b}, ${c}. What is the best c?`,
         (a + b + c) / 3,
-        `The matrix is a column of ones. The normal equation is 3c = ${a + b + c}: the mean.`,
+        `With only a constant, least squares gives the mean. The normal equation is 3c = ${a} + ${b} + ${c} = ${a + b + c}, so c = ${a + b + c}/3 ${eq((a + b + c) / 3)}. The median is a different rule: it takes the middle value and makes the absolute errors small.`,
         [b, (a + c) / 2],
       );
     },
@@ -118,7 +120,7 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
       return numberProblem(
         `Model y = m·t. Data (1, ${y[0]}) and (2, ${y[1]}). What is the best m?`,
         v,
-        `m = (1·${y[0]} + 2·${y[1]}) / (1 + 4) = ${y[0] + 2 * y[1]}/5.`,
+        `The best slope is (t · y)/(t · t). On top: 1·${y[0]} + 2·${y[1]} = ${y[0] + 2 * y[1]}. Below: 1² + 2² = 5. So m = ${y[0] + 2 * y[1]}/5 = ${fmt(v)}. The second point counts more, because it lies further from 0.`,
         [(y[0] + y[1]) / 2, y[1] / 2, y[0]],
       );
     },
@@ -129,7 +131,7 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
         `${n} patients, ${k} features and an intercept. What is the shape of AᵀA?`,
         `${k + 1} × ${k + 1}`,
         [`${n} × ${n}`, `${k} × ${k}`, `${n} × ${k + 1}`],
-        `A is ${n} × ${k + 1}, so AᵀA is ${k + 1} × ${k + 1}.`,
+        `Each patient is a row. The columns are the ${k} features plus one column of ones for the intercept, so A is ${n} × ${k + 1}. In Aᵀ·A the number ${n} is on the inside and disappears, and ${k + 1} × ${k + 1} remains.`,
       );
     },
     () => {
@@ -137,7 +139,7 @@ The natural weight is 1/variance. A device with half the SD gets 4 times the wei
       return numberProblem(
         `The errors are ${e[0]}, −${e[1]}, ${e[2]}. What is the sum of squares?`,
         e[0] ** 2 + e[1] ** 2 + e[2] ** 2,
-        `${e.map((x) => x * x).join(' + ')}.`,
+        `Square each error first, then add: ${e.map((x) => x * x).join(' + ')} = ${e[0] ** 2 + e[1] ** 2 + e[2] ** 2}. The minus sign disappears, because (−${e[1]})·(−${e[1]}) = ${e[1] ** 2}. The order matters: do not add the errors before squaring.`,
         [e[0] - e[1] + e[2], (e[0] + e[1] + e[2]) ** 2],
       );
     },

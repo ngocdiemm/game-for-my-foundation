@@ -20,7 +20,7 @@ loss = F.cross_entropy(logits, torch.arange(len(z1)))`,
     question:
       'Two different patients with the same disease are pushed apart as "different". What is this problem called?',
     options: ['False negatives', 'Mode collapse', 'Overfitting'],
-    why: 'Contrastive learning does not know that both belong together.',
+    why: 'The method treats every other image in the batch as different. Two patients with the same disease should lie close together, but here they are pushed apart. A partner that is wrongly used as a negative is called a false negative. Without labels the method cannot notice it.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ To solve it, the network must understand what is in the image. The task itself i
         'What do you keep after pretraining?',
         'The encoder',
         ['The pretext task', 'The labels'],
-        'Its features help with other tasks.',
+        'The pretext task, such as finding out how an image was turned, is only an exercise. By solving it, the encoder learns to see shapes and structures. These features help with the real task, so the encoder is kept and the exercise is thrown away.',
       ),
     ],
     [
@@ -46,7 +46,7 @@ For skin lesions colour matters, so that would be a mistake.`,
         'You flip all images left-right as a view change. What does the encoder forget?',
         'The side of the body',
         ['The size of organs', 'The brightness'],
-        'For an organ on one side this can be harmful.',
+        'The normal and the flipped image must get the same vector. So the encoder learns that left and right do not matter. For the heart, or for a disease on one side, this information is needed. A flip does not change size or brightness.',
       ),
     ],
     [
@@ -60,7 +60,7 @@ More negatives make the task harder and the features better, so batches are larg
         'A batch has one positive and 255 negatives, all similarities are equal. What is the chance to pick the partner?',
         '1/256',
         ['1/2', '1/255'],
-        'The softmax is uniform.',
+        'There are 1 + 255 = 256 candidates. With equal similarities the softmax gives every one of them the same chance, so the partner gets 1/256. The answer 1/255 forgets to count the partner itself.',
       ),
     ],
     [
@@ -70,7 +70,7 @@ More negatives make the task harder and the features better, so batches are larg
         'What does a very small τ do?',
         'It focuses on the hardest negatives',
         ['It treats all negatives equally', 'It removes the positives'],
-        'Dividing by a small number makes differences large.',
+        'The similarities are divided by τ. A very small τ makes small differences large, so among the negatives the most similar ones get almost all the weight. A large τ would treat all negatives nearly equally.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
         'What is frozen in a linear probe?',
         'The encoder',
         ['The linear layer', 'The labels'],
-        'You test how good the features already are.',
+        'A linear probe asks how good the learned features already are. So the encoder stays fixed, and only one simple layer is trained on the labels. If the encoder were trained too, you could not tell where a good result comes from.',
       ),
     ],
     [
@@ -93,7 +93,7 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
         'How does CLIP classify an image without new training?',
         'It compares it with sentences for each class',
         ['It asks a doctor', 'It trains a new layer'],
-        'The class with the most similar text wins. This is called zero-shot.',
+        'You write one sentence for each class, such as "a scan with pneumonia", and the text encoder turns it into a vector. The class whose sentence is most similar to the image wins. No new training is needed, so this is called zero-shot.',
       ),
     ],
   ],
@@ -106,7 +106,7 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
       return numberProblem(
         `Similarity to the partner ${p}, to one negative ${n}, τ = ${t}. Which probability does the partner get?`,
         v,
-        `e^(${fmt(p / t)})/(e^(${fmt(p / t)}) + e^(${fmt(n / t)})).`,
+        `Divide both similarities by τ: ${p}/${t} = ${fmt(p / t)} and ${n}/${t} = ${fmt(n / t)}. The softmax gives e^(${fmt(p / t)})/(e^(${fmt(p / t)}) + e^(${fmt(n / t)})) ≈ ${fmt(v, 3)}. The partner is more similar than the negative, so it gets more than half.`,
         [p, p / (p + n) === v ? 0.4 : p / (p + n + 0.01), 1 - v],
         3,
       );
@@ -116,7 +116,7 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
       return numberProblem(
         `All ${n} similarities are equal. How large is the InfoNCE loss, ln(n)?`,
         Math.log(n),
-        `ln ${n}.`,
+        `With equal similarities every candidate has the same chance, 1/${n}. The loss is −ln(1/${n}) = ln ${n} ≈ ${fmt(Math.log(n))}. This is what a model gets that only guesses, so training should bring the loss below this value.`,
         [1 / n, Math.log2(n), n / 100],
       );
     },
@@ -125,7 +125,7 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
       return numberProblem(
         `A batch has ${n} image pairs. In CLIP, how many wrong captions does each image see?`,
         n - 1,
-        'All captions except its own.',
+        `The batch has ${n} captions, and exactly one of them belongs to the image. So ${n} − 1 = ${n - 1} captions are wrong. Larger batches give more wrong captions to compare with, which makes the task harder and usually the features better.`,
         [n, 2 * n, 1],
       );
     },
@@ -151,7 +151,14 @@ Compare with training from zero and with ImageNet weights. The gain is largest w
         `${q}: why can this be harmful?`,
         a,
         w,
-        'The encoder learns to ignore whatever differs between the views.',
+        {
+          'Colour is part of the diagnosis':
+            'Two views with different colours must get the same vector, so the encoder learns to ignore colour. But colour helps to tell a harmless spot from a dangerous one. This information would be lost.',
+          'The heart lies on one side':
+            'The normal and the flipped image must get the same vector, so the encoder stops noticing left and right. But the heart normally lies more to the left, and a changed side can be an important finding.',
+          'The nodule may be cut away':
+            'A nodule is tiny, so a small crop can easily miss it. Then one view shows the nodule and the other does not, but both must get the same vector. The encoder learns that nodules do not matter.',
+        }[a],
       );
     },
   ],

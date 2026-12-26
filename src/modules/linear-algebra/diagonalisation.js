@@ -16,7 +16,7 @@ print(w, P @ np.diag(w**50) @ np.linalg.inv(P))`,
   quiz: {
     question: 'All eigenvalues have an absolute value below 1. What happens to Aⁿ·x?',
     options: ['It goes to 0 for every x', 'It explodes', 'It turns forever'],
-    why: 'Each eigenvector part shrinks at every step.',
+    why: 'Split x into its eigenvector parts. Each step multiplies every part by its own λ, and a factor below 1 in size makes it smaller again and again. All parts shrink to 0, so their sum does too. It would explode only with some |λ| above 1.',
   },
   sections: [
     [
@@ -28,7 +28,7 @@ If the eigenvectors are independent, P has an inverse and A = P·D·P⁻¹.`,
         'What stands on the diagonal of D?',
         'The eigenvalues',
         ['The eigenvectors', 'The pivots'],
-        'In the same order as the columns of P.',
+        'D holds the stretch factors, one for each eigenvector, in the same order as the columns of P. The eigenvectors themselves are the columns of P. Pivots come from elimination and are usually other numbers.',
       ),
     ],
     [
@@ -41,7 +41,7 @@ And Dⁿ only needs powers of single numbers.`,
         'A has the eigenvalue 3. Which eigenvalue does A⁴ have?',
         '81',
         ['12', '3'],
-        '3⁴ = 81, with the same eigenvector.',
+        'For the eigenvector v, each step with A multiplies by 3. Four steps give 3·3·3·3 = 81, and the direction stays the same. The 12 comes from 3·4, which would mean adding instead of multiplying.',
       ),
     ],
     [
@@ -53,7 +53,7 @@ And Dⁿ only needs powers of single numbers.`,
         'The eigenvalues are 1 and 0.5. What remains after many steps?',
         'The part with λ = 1',
         ['The part with λ = 0.5', 'Nothing'],
-        '0.5 to a high power is almost 0.',
+        'The part with λ = 1 is multiplied by 1 each time, so it never changes. The other part is halved at every step: after 10 steps only about 0.001 of it is left. So the system settles into the first part.',
       ),
       barFigure({ label: 'Powers of 0.7', bars: [1, 2, 4, 8, 12].map((n) => ['n = ' + n, 0.7 ** n]) }),
     ],
@@ -66,7 +66,7 @@ And Dⁿ only needs powers of single numbers.`,
         'A 3 × 3 matrix has the eigenvalues 1, 2 and 5. Can it be diagonalised?',
         'Yes, they are all different',
         ['No', 'Only if it is symmetric'],
-        'Different eigenvalues always have independent eigenvectors.',
+        'Different eigenvalues always belong to independent eigenvectors. Here there are 3 of them, so P has 3 independent columns and an inverse. Symmetry would be enough too, but it is not needed. Only repeated eigenvalues can cause trouble.',
       ),
     ],
     [
@@ -76,7 +76,7 @@ And Dⁿ only needs powers of single numbers.`,
         'A system has eigenvalues with |λ| = 0.9 that are complex. What do you see?',
         'A fading oscillation',
         ['A growing oscillation', 'A straight line'],
-        'Complex means turning, below 1 means fading.',
+        'Complex eigenvalues mean that the system turns, so its values swing up and down. The size |λ| = 0.9 multiplies the swing at each step, and a factor below 1 makes it smaller. A growing swing would need |λ| above 1.',
       ),
     ],
   ],
@@ -87,16 +87,18 @@ And Dⁿ only needs powers of single numbers.`,
       return numberProblem(
         `A has the eigenvalue ${l}. Which eigenvalue does A<sup>${n}</sup> have?`,
         l ** n,
-        `${l} to the power ${n} is ${l ** n}.`,
+        `Each time A acts, its eigenvector is multiplied by ${l}. After ${n} times the factor is ${Array(n).fill(l).join('·')} = ${l ** n}, and the direction is still the same. This is a power: repeated multiplying, not repeated adding.`,
         [l * n, l + n, l],
       );
     },
     () => {
       const l = randInt(2, 8);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `A has the eigenvalue ${l}. Which eigenvalue does A⁻¹ have?`,
         1 / l,
-        'The inverse shrinks where A stretches.',
+        `A makes the eigenvector ${l} times longer, so A⁻¹ must make it ${l} times shorter to undo this. The factor is 1/${l} ${eq(1 / l)}. The factor −${l} would flip the vector and stretch it again, so nothing would be undone.`,
         [-l, l, 1 - l],
       );
     },
@@ -108,7 +110,7 @@ And Dⁿ only needs powers of single numbers.`,
         `A has the eigenvalues ${a} and ${b + 6}. What are the eigenvalues of A + ${k}·I?`,
         `${a + k} and ${b + 6 + k}`,
         [`${a * k} and ${(b + 6) * k}`, `${a} and ${b + 6}`, `${a + k} and ${b + 6}`],
-        `Adding ${k}·I adds ${k} to every eigenvalue.`,
+        `For an eigenvector v: (A + ${k}·I)·v = λ·v + ${k}·v = (λ + ${k})·v. So every eigenvalue grows by ${k}: ${a} + ${k} = ${a + k} and ${b + 6} + ${k} = ${b + 6 + k}. The ${k} is added, not multiplied, and it is added to both.`,
       );
     },
     () => {
@@ -117,7 +119,7 @@ And Dⁿ only needs powers of single numbers.`,
       return numberProblem(
         `x is an eigenvector with λ = ${l} and length ${x}. How long is A²·x?`,
         l * l * x,
-        `${l}² = ${fmt(l * l)}, times ${x}.`,
+        `A multiplies the length by ${l} each time it acts. First step: ${l}·${x} = ${fmt(l * x)}. Second step: ${l}·${fmt(l * x)} = ${fmt(l * l * x)}. So A² uses ${l}² = ${fmt(l * l)}, not 2·${l}.`,
         [2 * l * x, l * x, x],
       );
     },

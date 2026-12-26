@@ -22,7 +22,7 @@ for epoch in range(600):
   quiz: {
     question: 'You remove all activation functions and add 10 layers. What can the network draw?',
     options: ['Only one straight boundary', 'A sharper heart', 'Any shape'],
-    why: 'A product of matrices is just another matrix. Curves need nonlinearity.',
+    why: 'Without activation functions each layer only multiplies by a matrix and adds a bias. Many such steps in a row can be replaced by one single layer, so the border stays one straight line. Extra layers do not help: a curve needs a bend between them.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ for epoch in range(600):
         'Why can one neuron not solve XOR?',
         'It can only draw one straight line',
         ['It has no bias', 'It needs more data'],
-        'The two positive corners lie on opposite sides.',
+        'Draw the four cases as corners of a square. The two positive corners lie diagonally opposite, and so do the two negative ones. No single straight line can separate the two diagonals. A bias or more data does not change this.',
       ),
     ],
     [
@@ -45,7 +45,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'What does a hidden layer compute?',
         'New features',
         ['The labels', 'The learning rate'],
-        'The last layer is a linear model on these features.',
+        'Each hidden neuron combines the inputs in its own way. The result is a new number that describes the example, a feature. The last layer then uses these features. The labels come from the data, and you choose the learning rate yourself.',
       ),
     ],
     [
@@ -54,7 +54,12 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
 - <b>ReLU</b>: max(0, z), fast and the usual default
 - <b>GELU</b>: a smooth version, common in transformers
 - <b>tanh</b> and <b>sigmoid</b>: flat at the ends, so gradients become small`,
-      checkQuestion('What does ReLU(−3) give?', '0', ['−3', '3'], 'max(0, −3) = 0.'),
+      checkQuestion(
+        'What does ReLU(−3) give?',
+        '0',
+        ['−3', '3'],
+        'ReLU takes the larger one of 0 and the input. −3 is smaller than 0, so max(0, −3) = 0. The answer 3 would be the absolute value, and −3 would mean that ReLU does nothing.',
+      ),
     ],
     [
       'Count the parameters',
@@ -65,7 +70,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'A layer has 4 inputs and 3 neurons. How many parameters, with biases?',
         '15',
         ['12', '7'],
-        '4·3 weights + 3 biases.',
+        'Each of the 3 neurons has one weight for each of the 4 inputs: 4·3 = 12 weights. Each neuron also has one bias, so 12 + 3 = 15. The answer 12 forgets the biases, and 7 adds 4 + 3 instead of multiplying.',
       ),
     ],
     [
@@ -75,7 +80,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'What does the universal approximation theorem not promise?',
         'That training finds the solution',
         ['That a solution exists', 'That one hidden layer can be enough'],
-        'It is about what a network can represent.',
+        'The theorem says that good weights exist if the hidden layer is wide enough. It does not say how to find them. Training walks downhill from a random start and may end at a poor solution.',
       ),
     ],
     [
@@ -90,7 +95,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'Your new network cannot overfit 10 examples. What do you suspect?',
         'A bug',
         ['Too little data', 'Too many epochs'],
-        'Memorising 10 examples should always be easy.',
+        'Ten examples are so few that a network can learn them by heart. If the loss does not fall to almost 0, something is probably broken, such as mixed-up labels or a missing update. Little data makes memorising easier, not harder.',
       ),
     ],
   ],
@@ -100,9 +105,11 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'What happens if you remove all activation functions from a 10-layer network?',
         'It becomes one linear layer',
         ['It becomes more powerful', 'It trains 10 times better', 'It can still learn XOR'],
-        'A product of matrices is one matrix.',
+        'A layer without an activation only multiplies by a matrix and adds a bias. Ten of these in a row can be written as one matrix and one bias. So the network can only draw a straight border, and XOR stays impossible.',
       ),
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const z = [randNonZero(-4, 5), randNonZero(-4, 5)],
         v = [randNonZero(-3, 3), randNonZero(-3, 3)],
         b = randInt(-2, 2),
@@ -110,7 +117,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
       return numberProblem(
         `Hidden values before ReLU: ${fmt(z[0])} and ${fmt(z[1])}. Output weights ${fmt(v[0])} and ${fmt(v[1])}, bias ${fmt(b)}. What is the output before the sigmoid?`,
         r,
-        `ReLU gives ${Math.max(0, z[0])} and ${Math.max(0, z[1])}. Then ${Math.max(0, z[0])}·(${fmt(v[0])}) + ${Math.max(0, z[1])}·(${fmt(v[1])}) + ${fmt(b)} = ${fmt(r)}.`,
+        `ReLU turns negative numbers into 0 and keeps the others, so the hidden values become ${Math.max(0, z[0])} and ${Math.max(0, z[1])}. Multiply by the output weights and add the bias: ${Math.max(0, z[0])}·${br(v[0])} + ${Math.max(0, z[1])}·${br(v[1])} + ${fmt(b)} = ${fmt(r)}. ${Math.min(...z) < 0 ? 'A typical mistake is to go on with the negative value.' : 'Both values are positive here, so ReLU changes nothing.'}`,
         [z[0] * v[0] + z[1] * v[1] + b, r - b],
       );
     },
@@ -121,7 +128,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
       return numberProblem(
         `${i} inputs, ${h} hidden neurons, ${o} output${o > 1 ? 's' : ''}, with biases. How many parameters?`,
         i * h + h + h * o + o,
-        `${i}·${h} + ${h} = ${i * h + h}, and ${h}·${o} + ${o} = ${h * o + o}. Together ${i * h + h + h * o + o}.`,
+        `Each hidden neuron has one weight per input and one bias: ${i}·${h} + ${h} = ${i * h + h}. The output layer works in the same way: ${h}·${o} + ${o} = ${h * o + o}. Together ${i * h + h} + ${h * o + o} = ${i * h + h + h * o + o}. Without the biases you would count only ${i * h + h * o}.`,
         [i * h + h * o, i * h * o, i + h + o],
       );
     },
@@ -130,7 +137,7 @@ Each hidden neuron draws one line. Together they can enclose a region, even one 
         'Training loss falls, but validation loss has been rising for 10 epochs. What should you do?',
         'Stop and keep the weights from the best validation epoch',
         ['Train much longer', 'Double the network size', 'Remove the validation set'],
-        'The network has started to memorise. This is early stopping.',
+        'A rising validation loss means that the network now learns details of the training examples that do not help with new ones. It was best where the validation loss was lowest, so go back to those weights. Longer training or a larger network would usually make the overfitting worse.',
       ),
   ],
 });

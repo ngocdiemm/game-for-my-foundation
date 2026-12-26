@@ -24,7 +24,7 @@ print(fmap.shape)    # (1, 1, H - 2, W - 2)`,
       'Large images are always shrunk first',
       'It only looks at the centre',
     ],
-    why: 'This is weight sharing: 9 weights and 1 bias per channel pair, regardless of image size.',
+    why: 'One small kernel slides over the image and uses the same numbers at every position. So it needs 9 weights and 1 bias per channel pair for any image size. A larger image only means more positions to visit, not more weights.',
   },
   sections: [
     [
@@ -35,7 +35,7 @@ A fully connected layer on a 224 × 224 colour image needs 150,528 weights for a
         'How many numbers has a 10 × 10 colour image?',
         '300',
         ['100', '30'],
-        'Three channels with 100 values each.',
+        'A colour image stores three values for each pixel: red, green and blue. There are 10·10 = 100 pixels, so 3·100 = 300 numbers. The answer 100 would be right for a greyscale image.',
       ),
     ],
     [
@@ -49,7 +49,7 @@ The same kernel is used everywhere (<b>weight sharing</b>), so a tumour is recog
         'What does weight sharing mean in a CNN?',
         'The same kernel is used at every position',
         ['All layers have equal weights', 'Two networks share a file'],
-        'So a pattern is found wherever it lies.',
+        'One small set of weights slides over the whole image. A pattern learned in one corner is therefore found in every other place too, and far fewer weights are needed. Different layers still have their own kernels with different numbers.',
       ),
     ],
     [
@@ -62,7 +62,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
         'n = 28, kernel 5, no padding, stride 1. What is the output size?',
         '24',
         ['28', '23'],
-        '28 − 5 + 1 = 24.',
+        'Without padding and with stride 1 the size is n − k + 1 = 28 − 5 + 1 = 24. The kernel must lie fully inside the image, which leaves 24 starting positions. 23 forgets the + 1, and 28 would need padding.',
       ),
     ],
     [
@@ -73,7 +73,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
         '1 input channel, 8 kernels of 3 × 3. How many parameters, with biases?',
         '80',
         ['72', '9'],
-        '8·(9 + 1).',
+        'One kernel has 3·3 = 9 weights for the single input channel and 1 bias, together 10. With 8 kernels: 8·10 = 80. The answer 72 forgets the biases, and 9 counts only the weights of one kernel.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
         'What do deeper layers of a CNN see?',
         'A larger part of the image',
         ['Only single pixels', 'Only edges'],
-        'The receptive field grows layer by layer.',
+        'A neuron in the second layer looks at several neurons of the first layer, and each of those has already seen a small patch. So the visible region grows with every layer. Early layers find edges, deep layers can recognise whole organs.',
       ),
     ],
     [
@@ -96,7 +96,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
         'You have 300 scans. What is a good start?',
         'Fine-tune a pretrained network',
         ['Train a huge network from zero', 'Mirror every chest X-ray'],
-        'Early layers have already learned edges and textures.',
+        'A few hundred scans are not enough to train a huge network from zero. A pretrained network already knows edges and textures, so it only has to learn what is special about your scans. Mirroring chest X-rays would put the heart on the wrong side.',
       ),
     ],
   ],
@@ -106,7 +106,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
         'Why does a CNN need fewer weights than a fully connected network?',
         'The same small kernel is reused at every position',
         ['It ignores most pixels', 'It uses no activation functions', 'Images contain no information'],
-        'This is weight sharing with local connections.',
+        'In a fully connected layer every neuron has its own weight for each pixel. A CNN slides one small kernel, for example 3 × 3, over all positions. It still looks at every pixel, only with the same few weights each time.',
       ),
     () => {
       const a = [randInt(0, 5), randInt(0, 5), randInt(0, 5)],
@@ -115,7 +115,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
       return numberProblem(
         `A patch has the left column (${a}), any middle column and the right column (${b}). The kernel is −1 on the left, 0 in the middle, 1 on the right. What is the output?`,
         v,
-        `Right minus left: ${b.reduce((s, x) => s + x, 0)} − ${a.reduce((s, x) => s + x, 0)} = ${fmt(v)}.`,
+        `The kernel multiplies the left column by −1, the middle by 0 and the right by 1. The right column sums to ${b.reduce((s, x) => s + x, 0)}, the left to ${a.reduce((s, x) => s + x, 0)}, so the output is ${b.reduce((s, x) => s + x, 0)} − ${a.reduce((s, x) => s + x, 0)} = ${fmt(v)}. ${v ? `The ${v > 0 ? 'right' : 'left'} side is brighter, which hints at an edge.` : 'Both sides are equally bright, so there is no edge.'}`,
         [b.reduce((s, x) => s + x, 0) + a.reduce((s, x) => s + x, 0), -v],
       );
     },
@@ -128,7 +128,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
       return numberProblem(
         `Input ${n} × ${n}, kernel ${k}, padding ${p}, stride ${s}. What is the output width?`,
         v,
-        `⌊(${n} + ${2 * p} − ${k})/${s}⌋ + 1 = ${v}.`,
+        `Padding adds ${p} on both sides: ${n} + 2·${p} = ${n + 2 * p}. Subtract the kernel: ${n + 2 * p} − ${k} = ${n + 2 * p - k}. Divide by the stride ${s} and round down: ${Math.floor((n + 2 * p - k) / s)}. Add 1 for the first position: ${v}. Forgetting this 1 is a typical mistake.`,
         [v - 1, n - k, Math.floor(n / s)],
       );
     },
@@ -139,7 +139,7 @@ n is the input size, k the kernel, p the padding (zeros around the border), s th
       return numberProblem(
         `${c} input channel${c > 1 ? 's' : ''}, ${d} kernels of ${k} × ${k}, with biases. How many parameters?`,
         d * (c * k * k + 1),
-        `${d}·(${c}·${k * k} + 1) = ${d * (c * k * k + 1)}.`,
+        `Each kernel has ${k}·${k} = ${k * k} weights per input channel and one bias: ${c}·${k * k} + 1 = ${c * k * k + 1}. With ${d} kernels: ${d}·${c * k * k + 1} = ${d * (c * k * k + 1)}. Without the biases you would count only ${d * c * k * k}.`,
         [d * c * k * k, d * k * k, c * k * k + 1],
       );
     },

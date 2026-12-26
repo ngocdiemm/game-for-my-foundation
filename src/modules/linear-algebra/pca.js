@@ -18,7 +18,7 @@ print(pca.explained_variance_ratio_)`,
     question:
       'You run PCA on height in mm and temperature in °C without scaling. What does the first component show?',
     options: ['Almost only height', 'Almost only temperature', 'Both equally'],
-    why: 'Height in mm has by far the largest variance, only because of its unit.',
+    why: 'PCA looks for the largest variance, and variance depends on the unit. Heights in mm differ by about 100, temperatures only by about 1 °C. So height wins just because of its large numbers. Dividing each feature by its SD first makes the comparison fair.',
   },
   sections: [
     [
@@ -28,7 +28,7 @@ print(pca.explained_variance_ratio_)`,
         'What does the first component maximise?',
         'The variance along it',
         ['The number of features', 'The accuracy of a classifier'],
-        'It is the direction in which the data are widest.',
+        'The first component is the direction in which the patients differ most, so the spread along it is as large as possible. PCA does not know any diagnosis, so it cannot aim for the accuracy of a classifier.',
       ),
     ],
     [
@@ -43,7 +43,7 @@ print(pca.explained_variance_ratio_)`,
         'Centred patient (3, 4), v = (0.6, 0.8). What is the score?',
         '5',
         ['7', '1'],
-        '1.8 + 3.2 = 5.',
+        'The score is the dot product of patient and component: 3·0.6 + 4·0.8 = 1.8 + 3.2 = 5. The patient is already centred, so no mean is subtracted. Adding 3 + 4 = 7 would ignore the weights in v.',
       ),
     ],
     [
@@ -56,7 +56,7 @@ Plot the shares and look for a bend, or keep enough for 90%.`,
         'Eigenvalues 6, 2, 1, 1. How much do the first two explain?',
         '80%',
         ['60%', '20%'],
-        '8 of 10.',
+        'Each eigenvalue is the variance of one component. The total is 6 + 2 + 1 + 1 = 10, and the first two hold 6 + 2 = 8. So the share is 8/10 = 80%. The first alone explains 60%, the second alone 20%.',
       ),
       barFigure({
         label: 'Explained variance per component',
@@ -78,7 +78,7 @@ The sign is arbitrary: v and −v are the same axis.`,
         'Your colleague gets the same component with all signs flipped. Who is wrong?',
         'Nobody',
         ['You', 'Your colleague'],
-        'An axis has no preferred direction.',
+        'v and −v describe the same line, only seen from the other end. Both have the same variance, so a program may return either one. If you also flip the signs of the scores, the two results are identical.',
       ),
     ],
     [
@@ -92,7 +92,7 @@ For pictures of curved data people use t-SNE or UMAP. There, distances between f
         'PC1 separates two laboratories, not the diseases. What is this called?',
         'A batch effect',
         ['Overfitting', 'A saddle'],
-        'It is a technical difference, not a biological one.',
+        'The samples differ because of where they were measured, for example by device or staff, not because of biology. Such technical groups are called batch effects. Overfitting is something else: a model that learns the noise of its training data.',
       ),
     ],
   ],
@@ -109,7 +109,7 @@ For pictures of curved data people use t-SNE or UMAP. There, distances between f
       return numberProblem(
         `Eigenvalues ${e.join(', ')}. How much ${k === 1 ? 'does the first component' : 'do the first two components'} explain?`,
         s * 10,
-        `${s} of ${e[0] + e[1] + e[2]}.`,
+        `Each eigenvalue is the variance along its component. All together they give ${e.join(' + ')} = ${e[0] + e[1] + e[2]}, and the first ${k === 1 ? `one is ${s}` : `two hold ${e[0]} + ${e[1]} = ${s}`}. So the share is ${s}/${e[0] + e[1] + e[2]} = ${s * 10}%.`,
         [e[0] * 10 === s * 10 ? e[1] * 10 : e[0] * 10, 33, 100 - s * 10],
         0,
         '%',
@@ -118,10 +118,11 @@ For pictures of curved data people use t-SNE or UMAP. There, distances between f
     () => {
       const a = randInt(-3, 3) * 5,
         b = randInt(1, 4) * 5;
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `Centred patient ${vectorText([a, b])}, component v = (0.6, 0.8). What is the score?`,
         0.6 * a + 0.8 * b,
-        `0.6·${fmt(a)} + 0.8·${b} = ${fmt(0.6 * a + 0.8 * b)}.`,
+        `The score is a dot product: 0.6·${br(a)} + 0.8·${b} = ${fmt(0.6 * a)} + ${fmt(0.8 * b)} = ${fmt(0.6 * a + 0.8 * b)}. The mean is already subtracted, so nothing else is needed. Keep the order: the first weight belongs to the first value.`,
         [0.8 * a + 0.6 * b, a + b],
       );
     },
@@ -131,7 +132,7 @@ For pictures of curved data people use t-SNE or UMAP. There, distances between f
       return numberProblem(
         `Mean blood pressure ${m}, this patient has ${x}. Which value goes into PCA after centring?`,
         x - m,
-        `${x} − ${m}.`,
+        `Centring means subtracting the mean: ${x} − ${m} = ${fmt(x - m)}. ${x > m ? 'This patient lies above the mean, so the value is positive.' : 'This patient lies below the mean, so the value is negative.'} PCA then compares differences between patients, not the general level.`,
         [x, m, x + m],
       );
     },
@@ -142,7 +143,7 @@ For pictures of curved data people use t-SNE or UMAP. There, distances between f
         `${n} patients, ${p} features. What is the shape of the covariance matrix?`,
         `${p} × ${p}`,
         [`${n} × ${n}`, `${n} × ${p}`, `${p} × ${n}`],
-        'One row and one column per feature.',
+        `The covariance matrix compares every feature with every feature, so it has one row and one column for each of the ${p} features. The ${n} patients are summed up inside each entry and do not appear in the shape.`,
       );
     },
   ],

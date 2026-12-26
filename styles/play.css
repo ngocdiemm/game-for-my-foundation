@@ -25,7 +25,7 @@
 .card-body.with-figure { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px; align-items: center; }
 .card-text { display: grid; gap: 12px; }
 .figure { width: 100%; }
-.figure text { font: 700 14px var(--font-body); fill: var(--ink); }
+.figure text { font: 700 14px var(--font); fill: var(--ink); }
 .figure .tick { font-size: 11px; fill: var(--ink-soft); }
 .doodle { flex: none; width: 46px; height: 46px; display: grid; place-items: center; }
 .doodle svg { width: 100%; height: 100%; }
@@ -39,7 +39,7 @@
 
 /* questions */
 .check { background: var(--blue-pale); border-radius: 22px; padding: 14px 18px 18px; }
-.check-title { font: 800 19px var(--font-display); color: var(--ink); }
+.check-title { font: 800 19px var(--font); color: var(--ink); }
 .ops .chosen { background: var(--blue-soft); box-shadow: inset 0 0 0 3px var(--blue); }
 .numbers { display: flex; flex-wrap: wrap; gap: 6px; }
 .numbers button { min-width: 44px; min-height: 44px; padding: 6px 8px; border-radius: 15px; background: #fff; box-shadow: inset 0 0 0 2px var(--line); }

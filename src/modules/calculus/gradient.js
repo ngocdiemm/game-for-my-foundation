@@ -23,7 +23,7 @@ with torch.no_grad():
       'It is the global minimum',
       'The learning rate is 0',
     ],
-    why: 'A zero gradient only says "flat here". You need the curvature to know more.',
+    why: 'A zero gradient only says that the ground is flat at this point. The bottom of a valley, the top of a hill and a saddle are all flat. To tell them apart you need the curvature. The learning rate plays no part in the gradient.',
   },
   sections: [
     [
@@ -33,7 +33,7 @@ with torch.no_grad():
         'f(x, y) is a loss. What is the height in the landscape?',
         'The value of f',
         ['x', 'The gradient'],
-        'x and y are the place on the map.',
+        'x and y say where you stand on the map, and f(x, y) is the height there. For a loss, low ground means small errors. The gradient is not a height: it is an arrow that points uphill.',
       ),
     ],
     [
@@ -43,7 +43,7 @@ with torch.no_grad():
         'The contour lines lie very close together. What does it mean?',
         'The ground is steep',
         ['The ground is flat', 'You are at the minimum'],
-        'The height changes a lot over a short distance.',
+        'Each line joins points of equal height. If the next line comes after a short walk, the height changes a lot over a short distance, so the ground is steep. At a minimum the ground is flat, and the lines are far apart.',
       ),
     ],
     [
@@ -52,7 +52,12 @@ with torch.no_grad():
 > f(x, y) = x² + 3xy + y²
 > ∂f/∂x = 2x + 3y (y is treated as a constant)
 > ∂f/∂y = 3x + 2y (x is treated as a constant)`,
-      checkQuestion('f = x²y. What is ∂f/∂x?', '2xy', ['x²', '2x'], 'y is treated as a constant factor.'),
+      checkQuestion(
+        'f = x²y. What is ∂f/∂x?',
+        '2xy',
+        ['x²', '2x'],
+        'Only x moves, so y is treated like a plain number. The derivative of x² is 2x, and the factor y just stays: 2x·y. The answer 2x forgets the y, and x² is the derivative with respect to y.',
+      ),
     ],
     [
       'The gradient',
@@ -67,7 +72,7 @@ Three facts to remember:
         '∇f = (3, −1). In which direction does f fall fastest?',
         '(−3, 1)',
         ['(3, −1)', '(1, 3)'],
-        'Go exactly against the gradient.',
+        'The gradient (3, −1) points uphill, where the rise is steepest. To go down fastest, turn around completely and change both signs: (−3, 1). The direction (1, 3) is at a right angle to it, and there the height hardly changes.',
       ),
     ],
     [
@@ -78,7 +83,12 @@ Three facts to remember:
 > w = (2, 1), ∇L = (4, −2), η = 0.1
 > New w = (2 − 0.4, 1 + 0.2) = (1.6, 1.2)
 A model with a million weights does the same thing with a gradient of a million numbers.`,
-      checkQuestion('w = 5, gradient 10, η = 0.1. What is the new w?', '4', ['6', '−5'], '5 − 0.1·10 = 4.'),
+      checkQuestion(
+        'w = 5, gradient 10, η = 0.1. What is the new w?',
+        '4',
+        ['6', '−5'],
+        'The rule is w − η·gradient = 5 − 0.1·10 = 5 − 1 = 4. The gradient points uphill, so you subtract. Adding gives 6, and leaving out the learning rate gives 5 − 10 = −5.',
+      ),
     ],
     [
       'Saddle points, Jacobian, Hessian',
@@ -90,7 +100,7 @@ You need only the names for now. Backprop multiplies Jacobians for you.`,
         'What is a saddle?',
         'A flat point that rises one way and falls another',
         ['The lowest point', 'A point without a gradient'],
-        'The gradient is zero, but it is neither top nor bottom.',
+        'At a saddle the gradient is zero, like at a minimum. But one direction goes up and another goes down, like the seat on a horse. So it is not the lowest point. The gradient does exist there, it is just 0.',
       ),
     ],
   ],
@@ -102,7 +112,7 @@ You need only the names for now. Backprop multiplies Jacobians for you.`,
         `f(x, y) = x<sup>${n}</sup>·y + ${a}y. What is ∂f/∂y?`,
         `x<sup>${n}</sup> + ${a}`,
         [`${n}x${n > 2 ? '²' : ''}·y`, `x<sup>${n}</sup>`, `${n}x${n > 2 ? '²' : ''} + ${a}`],
-        `x is a constant here, so x${n === 2 ? '²' : '³'}·y gives x${n === 2 ? '²' : '³'}, and ${a}y gives ${a}.`,
+        `Only y moves, so treat x as a plain number. Then x<sup>${n}</sup>·y gives x<sup>${n}</sup>, just as 7y gives 7, and ${a}y gives ${a}. Add both parts. The power of x does not change, because x stands still.`,
       );
     },
     () => {
@@ -111,10 +121,11 @@ You need only the names for now. Backprop multiplies Jacobians for you.`,
         c = randInt(1, 4),
         x = randInt(-2, 3),
         y = randInt(-2, 3);
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `f(x, y) = ${a === 1 ? '' : a}x² ${b < 0 ? '−' : '+'} ${Math.abs(b)}xy + ${c === 1 ? '' : c}y². What is ∂f/∂x at (${fmt(x)}, ${fmt(y)})?`,
         2 * a * x + b * y,
-        `Treat y as a constant: ∂f/∂x = ${2 * a}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}y = ${fmt(2 * a * x + b * y)}.`,
+        `Treat y as a plain number. The x² term gives ${2 * a}x, the mixed term gives ${fmt(b)}y, and the y² term gives 0. Put in the point: ${2 * a}·${br(x)} + ${br(b)}·${br(y)} = ${fmt(2 * a * x)} + ${br(b * y)} = ${fmt(2 * a * x + b * y)}.`,
         [2 * c * y + b * x, 2 * a * x, a * x * x + b * x * y + c * y * y],
       );
     },
@@ -125,17 +136,18 @@ You need only the names for now. Backprop multiplies Jacobians for you.`,
         `∇f = ${f(g)} at some point. In which direction does f fall fastest?`,
         f([-g[0], -g[1]]),
         [f(g), f([-g[0], g[1]]), f([g[0], -g[1]])],
-        'The gradient points uphill. Flip both signs to go downhill.',
+        'The gradient points where the rise is steepest. The steepest way down is exactly the opposite direction, so change the sign of both numbers. If you change only one of them, you walk in another direction that is less steep.',
       );
     },
     () => {
       const w = randInt(-3, 5),
         g = randNonZero(-6, 6),
         e = pick([0.1, 0.5, 0.01]);
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `Gradient descent: w = ${fmt(w)}, dL/dw = ${fmt(g)}, learning rate ${e}. What is the new w?`,
         w - e * g,
-        `w − η·gradient = ${fmt(w)} − ${e}·(${fmt(g)}) = ${fmt(w - e * g)}.`,
+        `The rule is w − η·gradient = ${fmt(w)} − ${e}·${br(g)} = ${fmt(w)} − ${br(e * g)} = ${fmt(w - e * g)}. ${g > 0 ? 'The gradient is positive, so the loss falls when w goes down.' : 'The gradient is negative, so the loss falls when w goes up.'} The learning rate keeps the step small.`,
         [w + e * g, w - g, -e * g],
       );
     },

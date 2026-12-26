@@ -27,7 +27,7 @@ print(w.grad, b.grad)    # tensor(12.) tensor(4.)`,
       'They remove the need for a loss',
       'They halve the number of weights',
     ],
-    why: "The derivative of x + f(x) is 1 + f'(x). The 1 keeps the signal alive through many layers.",
+    why: "The slope of x + f(x) is 1 + f'(x). Even if f'(x) is close to 0, the 1 stays, so the gradient survives many layers. The network still needs a loss, and it does not have fewer weights.",
   },
   sections: [
     [
@@ -37,7 +37,7 @@ print(w.grad, b.grad)    # tensor(12.) tensor(4.)`,
         'What does backpropagation compute?',
         'The derivative of the loss for every weight',
         ['The best weights directly', 'The prediction'],
-        'The update itself is made by gradient descent.',
+        'For each weight, backpropagation says how the loss would change if that weight moved a little. It does not choose new weights. Gradient descent does that afterwards, with small steps against these slopes. The prediction is made earlier, in the forward pass.',
       ),
     ],
     [
@@ -51,7 +51,7 @@ print(w.grad, b.grad)    # tensor(12.) tensor(4.)`,
         'What does an add node do to the incoming gradient?',
         'It passes it on unchanged',
         ['It doubles it', 'It sets it to 0'],
-        'The derivative of a + b is 1 for both inputs.',
+        'If a grows a little, a + b grows by exactly the same amount. So the local derivative is 1 for both inputs, and multiplying the gradient by 1 changes nothing. Doubling would need a local derivative of 2.',
       ),
     ],
     [
@@ -60,7 +60,12 @@ print(w.grad, b.grad)    # tensor(12.) tensor(4.)`,
 > Forward: x·w = 6, + b = 7, − y = 2, squared = 4
 > Backward: start with 1. Square: 2·2 = 4. Subtract and add: still 4
 > ∂f/∂b = 4. Multiply: ∂f/∂w = 4·x = 8 and ∂f/∂x = 4·w = 12`,
-      checkQuestion('f = (x·w)², x = 1, w = 3. What is ∂f/∂w?', '6', ['9', '3'], '2·(x·w)·x = 2·3·1.'),
+      checkQuestion(
+        'f = (x·w)², x = 1, w = 3. What is ∂f/∂w?',
+        '6',
+        ['9', '3'],
+        'Work from the outside in. The square gives 2·(x·w) = 2·3 = 6. The inner part x·w has the slope x = 1, so 6·1 = 6. The 9 is the value of f, not its slope, and 3 forgets the factor 2.',
+      ),
     ],
     [
       'When paths join',
@@ -69,7 +74,7 @@ print(w.grad, b.grad)    # tensor(12.) tensor(4.)`,
         'A value is used in two places. What happens to the two gradients?',
         'They are added',
         ['They are multiplied', 'The larger one wins'],
-        'Both paths change the loss.',
+        'The value changes the loss along both paths, so its total effect is the sum of the two. Multiplying is right for steps that follow each other on one path. Keeping only the larger gradient would lose a part of the effect.',
       ),
     ],
     [
@@ -81,7 +86,7 @@ Check the shapes: ∂L/∂W always has the shape of W.`,
         'W has shape 100 × 784. What is the shape of ∂L/∂W?',
         '100 × 784',
         ['784 × 100', '100 × 1'],
-        'Every weight has exactly one derivative.',
+        'Every weight has its own derivative, so the gradient needs one number for each place in W. That gives the same rows and columns. Only then can the update subtract the gradient from W place by place.',
       ),
     ],
     [
@@ -95,7 +100,7 @@ Test your own gradients with (L(w + ε) − L(w − ε)) / 2ε.`,
         'What helps against vanishing gradients?',
         'Residual connections',
         ['More sigmoid layers', 'A smaller dataset'],
-        'The gradient gets a direct road back.',
+        'With h = x + f(x) the gradient can flow back through the plain x with factor 1, so it is not shrunk in every layer. Sigmoid layers do the opposite: their slope is at most 0.25, so more of them make the gradient fade faster.',
       ),
     ],
   ],
@@ -107,34 +112,40 @@ Test your own gradients with (L(w + ε) − L(w − ε)) / 2ε.`,
         `h = ReLU(z), z = ${fmt(z)}, ∂L/∂h = ${fmt(g)}. What is ∂L/∂z?`,
         z > 0 ? g : 0,
         z > 0
-          ? 'z is positive, so the gradient passes unchanged.'
-          : 'z is negative, so ReLU is flat here and nothing passes.',
+          ? `ReLU leaves positive numbers as they are, so its slope at z = ${fmt(z)} is 1. The arriving gradient is multiplied by it: ${fmt(g)}·1 = ${fmt(g)}. The size of z does not matter, only that it is positive.`
+          : `ReLU gives 0 for every negative input. A small change of z = ${fmt(z)} changes nothing, so the slope is 0. The arriving gradient is multiplied by it: ${fmt(g)}·0 = 0. The weights before this point learn nothing from this example.`,
         [z > 0 ? 0 : g, g * z],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const a = randNonZero(-5, 5),
         b = randNonZero(-5, 5),
         g = randNonZero(-4, 4);
       return numberProblem(
         `u = a·b with a = ${fmt(a)}, b = ${fmt(b)}. The gradient ∂L/∂u is ${fmt(g)}. What is ∂L/∂a?`,
         g * b,
-        `Multiplication hands over the other factor: ${fmt(g)}·(${fmt(b)}) = ${fmt(g * b)}.`,
+        `If a grows by 1, a·b grows by b. So the local derivative for a is the other factor, b = ${fmt(b)}. Multiply it by the arriving gradient: ${fmt(g)}·${br(b)} = ${fmt(g * b)}. Taking a itself as the factor would give the gradient for b.`,
         [g * a, g, a * b],
       );
     },
     () => {
+      const eq = (v, digits = 2) => `${Math.abs(v - v.toFixed(digits)) < 1e-9 ? '=' : '≈'} ${fmt(v, digits)}`;
+
       const p = pick([0.5, 0.25, 0.9]),
         n = pick([5, 10]);
       return numberProblem(
         `Each layer multiplies the gradient by ${p}. What is left after ${n} layers?`,
         p ** n,
-        `${p}<sup>${n}</sup> = ${fmt(p ** n, 6)}. ${p < 0.9 ? 'This is the vanishing gradient problem.' : 'Even 0.9 costs a lot over many layers.'}`,
+        `Each layer multiplies what is left, so the factor ${p} appears ${n} times: ${p}<sup>${n}</sup> ${eq(p ** n, 6)}. Multiplying ${p}·${n} would be wrong, because the losses build on each other. ${p < 0.9 ? 'Very little reaches the early layers: the gradient vanishes.' : 'Even a factor close to 1 takes away a lot over many layers.'}`,
         [p * n, p / n, 1 - p ** n],
         6,
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const x = randNonZero(-3, 4),
         w = randNonZero(-3, 4),
         b = randInt(-3, 3),
@@ -143,7 +154,7 @@ Test your own gradients with (L(w + ε) − L(w − ε)) / 2ε.`,
       return numberProblem(
         `f = (x·w + b − y)² with x = ${fmt(x)}, w = ${fmt(w)}, b = ${fmt(b)}, y = ${fmt(y)}. What is ∂f/∂w?`,
         2 * e * x,
-        `The bracket is ${fmt(e)}. 2·(${fmt(e)}) = ${fmt(2 * e)}. Times x: ${fmt(2 * e * x)}.`,
+        `First the bracket: ${fmt(x)}·${br(w)} + ${fmt(b)} − ${br(y)} = ${fmt(e)}. The square gives 2·${br(e)} = ${fmt(2 * e)}. When w grows by 1, the bracket grows by x = ${fmt(x)}, so multiply by it: ${fmt(2 * e)}·${br(x)} = ${fmt(2 * e * x)}.`,
         [2 * e, e * x, 2 * e * w],
       );
     },

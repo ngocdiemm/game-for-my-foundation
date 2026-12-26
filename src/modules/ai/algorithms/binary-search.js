@@ -25,7 +25,7 @@ defineLesson({
     question:
       'The archive grows from 600 to 1,200 records. How many more steps does binary search need in the worst case?',
     options: ['One', 'Ten', 'Six hundred'],
-    why: 'Doubling n adds 1 to log₂ n. This is why logarithmic algorithms scale so well.',
+    why: 'The first check halves the 1,200 records to about 600, and from there it needs the same steps as before. So doubling the data costs just one more step. In numbers: 10 steps for 600 records, 11 for 1,200.',
   },
   sections: [
     [
@@ -35,14 +35,19 @@ defineLesson({
         'What must an algorithm be?',
         'A finite list of clear steps',
         ['A computer program in Python', 'A formula'],
-        'You could follow it by hand too.',
+        'An algorithm must end, and each step must be so clear that nobody has to guess. The language does not matter: a cooking recipe or a dosing rule on paper can be an algorithm too. Python is just one way to write it down.',
       ),
     ],
     [
       'Arrays and indexes',
       `An <b>array</b> (a list in Python) stores items side by side. Every place has a number, its <b>index</b>, starting at 0. Jumping to index 500 takes the same time as jumping to index 0.
 > a = [3, 8, 15, 21]: a[0] is 3, a[3] is 21, and the length is 4`,
-      checkQuestion('a = [4, 9, 2, 7]. What is a[2]?', '2', ['9', '7'], 'Indexes start at 0.'),
+      checkQuestion(
+        'a = [4, 9, 2, 7]. What is a[2]?',
+        '2',
+        ['9', '7'],
+        'Counting starts at 0, so the places are a[0] = 4, a[1] = 9, a[2] = 2 and a[3] = 7. The answer 9 comes from starting to count at 1.',
+      ),
     ],
     [
       'Linear search',
@@ -51,7 +56,7 @@ defineLesson({
         'A list has 5,000 unsorted items. What is the worst case for linear search?',
         '5,000 checks',
         ['12 checks', '2,500 checks'],
-        'The item may be last, or missing.',
+        'In an unsorted list you have no hint where to look, so you check one item after the other. In the worst case the item is last or missing, and you need all 5,000 checks. 2,500 is the average if it is in the list.',
       ),
     ],
     [
@@ -65,7 +70,7 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         'What does binary search need?',
         'A sorted list',
         ['A list of numbers only', 'A list with a power of 2 items'],
-        'Without order, the middle tells you nothing about the halves.',
+        'You compare with the middle and throw away one half. This is only safe if all smaller values are on one side and all larger ones on the other. Words can be sorted too, and any length of list works.',
       ),
     ],
     [
@@ -81,7 +86,7 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         'What is O(5n² + 100n)?',
         'O(n²)',
         ['O(n)', 'O(5n²)'],
-        'Keep the fastest growing term and drop the constant.',
+        'For large n, n² grows much faster than n, so the term 100n soon hardly matters. The constant 5 is dropped as well, because Big-O describes only how the work grows. So O(5n² + 100n) is written as O(n²).',
       ),
     ],
     [
@@ -94,7 +99,7 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         'A loop over n patients runs inside a loop over n patients. What is the Big-O?',
         'O(n²)',
         ['O(2n)', 'O(n)'],
-        'n rounds with n steps each.',
+        'For each of the n patients in the outer loop, the inner loop does n steps. That makes n·n = n² steps. O(2n) would be two loops one after the other, not one inside the other.',
       ),
     ],
   ],
@@ -104,14 +109,14 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         'When does binary search fail?',
         'When the list is not sorted',
         ['When the list is very long', 'When the target is the first item', 'When all numbers are even'],
-        'Throwing away half is only safe if the order tells you which half.',
+        'Binary search looks at the middle and throws away half of the list. If the list is not sorted, the target may be in the half you threw away. A long list or a target at the start is no problem.',
       ),
     () => {
       const n = pick([100, 500, 1000, 5000, 100000]);
       return numberProblem(
         `At most how many checks does binary search need for ${n.toLocaleString('en')} sorted records?`,
         searchSteps(n),
-        `2<sup>${searchSteps(n)}</sup> = ${(2 ** searchSteps(n)).toLocaleString('en')} is the first power of two above ${n.toLocaleString('en')}.`,
+        `Each check halves the rest, so ask how often 2 must be multiplied by itself to pass the number of records. 2<sup>${searchSteps(n)}</sup> = ${(2 ** searchSteps(n)).toLocaleString('en')} is the first power of two above ${n.toLocaleString('en')}, so at most ${searchSteps(n)} checks are needed.`,
         [n / 2, Math.round(Math.sqrt(n)), searchSteps(n) + 5],
       );
     },
@@ -127,7 +132,15 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
         `What is the running time? ${q[0][0].toUpperCase() + q[0].slice(1)}.`,
         q[1],
         ['O(n)', 'O(n²)', 'O(log n)', 'O(1)'],
-        'Nested loops multiply, loops in sequence add, halving gives a logarithm, and constants are dropped.',
+        q[1] === 'O(n²)'
+          ? 'For each of the n rounds of the outer loop, the inner loop runs n times. So there are n·n = n² steps. Loops inside each other multiply, while loops one after the other only add.'
+          : q[1] === 'O(log n)'
+            ? 'Halving n again and again reaches 1 after about log₂ n steps. For n = 1,024 that is only 10 steps. O(n) would mean that you visit each item.'
+            : q[1] === 'O(1)'
+              ? 'The computer calculates the address from the index and jumps there directly. This takes the same time for 10 items as for a million, so the work does not grow with n.'
+              : q[0].startsWith('two')
+                ? 'The first loop takes n steps and the second another n, so 2n in total. Big-O drops the constant 2, which leaves O(n). It would be O(n²) only with one loop inside the other.'
+                : 'The loop runs n times, and the work in each round is always the same. So twice as many items take twice as long. A square appears only if a second loop runs inside.',
       );
     },
     () => {
@@ -135,7 +148,7 @@ n can be halved about log₂(n) times. log₂(1,000,000) ≈ 20, so 20 checks ar
       return numberProblem(
         `An O(n²) program takes 1 second. How many seconds will it take for ${k} times more data?`,
         k * k,
-        `(${k}n)² = ${k * k}·n², so about ${k * k} seconds.`,
+        `The work grows with the square of n. With ${k}n items it is (${k}n)² = ${k * k}·n², so ${k * k} times as much, and 1 second becomes ${k * k} seconds. Only an O(n) program would take ${k} seconds.`,
         [k, 2 * k, k ** 3],
       );
     },

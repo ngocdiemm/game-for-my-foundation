@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>Mochi's PhD</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="assets/fonts/fonts.css?v=2">
-<link rel="stylesheet" href="styles/theme.css?v=2">
-<link rel="stylesheet" href="styles/base.css?v=2">
-<link rel="stylesheet" href="styles/home.css?v=2">
-<link rel="stylesheet" href="styles/play.css?v=2">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=3">
+<link rel="stylesheet" href="styles/theme.css?v=3">
+<link rel="stylesheet" href="styles/base.css?v=3">
+<link rel="stylesheet" href="styles/home.css?v=3">
+<link rel="stylesheet" href="styles/play.css?v=3">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
 
   <div class="book" id="book" role="tabpanel" aria-labelledby="tab-module-notebook" hidden><div class="in">
     <div class="book-head"><div id="study-guide"></div><div><h2>How to study</h2>
-      <p>Treat it like a university course. Follow the numbers: module 1, then 2, 3 and 4. In every lesson: check what you need to know before, read one card at a time, copy the worked example by hand, answer the check question, solve the problem set in order, then take the quiz. Every chapter ends with a test and every module with an exam. If you do not pass, go back to the lessons it names. You can jump ahead at any time.</p></div></div>
+      <p>Treat it like a university course. Follow the letters: module A, then B, C and D. In every lesson: check what you need to know before, read one card at a time, copy the worked example by hand, answer the check question, solve the problem set in order, then take the quiz. Every chapter ends with a test and every module with an exam. If you do not pass, go back to the lessons it names. You can jump ahead at any time.</p></div></div>
     <details class="sym"><summary>Symbols you will meet</summary><div id="symbols"></div></details>
 
     <div class="book-head"><div id="notebook-guide"></div><div><h2>Lab notebook</h2>
@@ -65,198 +65,226 @@
 
 <!-- Classic scripts, not ES modules, so that the game also opens from disk. The order matters. -->
 <!-- Helpers -->
-<script src="src/core/random.js?v=2"></script>
-<script src="src/core/math.js?v=2"></script>
-<script src="src/core/dom.js?v=2"></script>
-<script src="src/core/format.js?v=2"></script>
-<script src="src/core/progress.js?v=2"></script>
-<script src="src/core/audio.js?v=2"></script>
-<script src="src/core/registry.js?v=2"></script>
+<script src="src/core/random.js?v=3"></script>
+<script src="src/core/math.js?v=3"></script>
+<script src="src/core/dom.js?v=3"></script>
+<script src="src/core/format.js?v=3"></script>
+<script src="src/core/progress.js?v=3"></script>
+<script src="src/core/audio.js?v=3"></script>
+<script src="src/core/registry.js?v=3"></script>
 
 <!-- Pictures -->
-<script src="src/art/symbols.js?v=2"></script>
-<script src="src/art/villagers.js?v=2"></script>
-<script src="src/art/scenery.js?v=2"></script>
-<script src="src/art/scenes.js?v=2"></script>
+<script src="src/art/symbols.js?v=3"></script>
+<script src="src/art/villagers.js?v=3"></script>
+<script src="src/art/scenery.js?v=3"></script>
+<script src="src/art/scenes.js?v=3"></script>
 
 <!-- Lesson kit -->
-<script src="src/kit/markup.js?v=2"></script>
-<script src="src/kit/problems.js?v=2"></script>
-<script src="src/kit/figures.js?v=2"></script>
+<script src="src/kit/markup.js?v=3"></script>
+<script src="src/kit/problems.js?v=3"></script>
+<script src="src/kit/figures.js?v=3"></script>
 
 <!-- Lessons -->
-<script src="src/modules/reading-list.js?v=2"></script>
+<script src="src/modules/reading-list.js?v=3"></script>
 
 <!-- Linear Algebra: Vectors and Matrices -->
-<script src="src/modules/linear-algebra/vectors.js?v=2"></script>
-<script src="src/modules/linear-algebra/dot-product.js?v=2"></script>
-<script src="src/modules/linear-algebra/matrices.js?v=2"></script>
-<script src="src/modules/linear-algebra/matrix-multiply.js?v=2"></script>
-<script src="src/modules/linear-algebra/special-matrices.js?v=2"></script>
+<script src="src/modules/linear-algebra/vectors.js?v=3"></script>
+<script src="src/modules/linear-algebra/dot-product.js?v=3"></script>
+<script src="src/modules/linear-algebra/matrices.js?v=3"></script>
+<script src="src/modules/linear-algebra/matrix-multiply.js?v=3"></script>
+<script src="src/modules/linear-algebra/special-matrices.js?v=3"></script>
 
 <!-- Linear Algebra: Linear Systems -->
-<script src="src/modules/linear-algebra/systems.js?v=2"></script>
-<script src="src/modules/linear-algebra/inverse.js?v=2"></script>
-<script src="src/modules/linear-algebra/lu.js?v=2"></script>
+<script src="src/modules/linear-algebra/systems.js?v=3"></script>
+<script src="src/modules/linear-algebra/inverse.js?v=3"></script>
+<script src="src/modules/linear-algebra/lu.js?v=3"></script>
 
 <!-- Linear Algebra: Vector Spaces -->
-<script src="src/modules/linear-algebra/subspaces.js?v=2"></script>
-<script src="src/modules/linear-algebra/independence.js?v=2"></script>
-<script src="src/modules/linear-algebra/four-subspaces.js?v=2"></script>
-<script src="src/modules/linear-algebra/change-of-basis.js?v=2"></script>
+<script src="src/modules/linear-algebra/subspaces.js?v=3"></script>
+<script src="src/modules/linear-algebra/independence.js?v=3"></script>
+<script src="src/modules/linear-algebra/four-subspaces.js?v=3"></script>
+<script src="src/modules/linear-algebra/change-of-basis.js?v=3"></script>
 
 <!-- Linear Algebra: Orthogonality -->
-<script src="src/modules/linear-algebra/projection.js?v=2"></script>
-<script src="src/modules/linear-algebra/least-squares.js?v=2"></script>
-<script src="src/modules/linear-algebra/gram-schmidt.js?v=2"></script>
+<script src="src/modules/linear-algebra/projection.js?v=3"></script>
+<script src="src/modules/linear-algebra/least-squares.js?v=3"></script>
+<script src="src/modules/linear-algebra/gram-schmidt.js?v=3"></script>
 
 <!-- Linear Algebra: Eigenvalues and SVD -->
-<script src="src/modules/linear-algebra/determinant.js?v=2"></script>
-<script src="src/modules/linear-algebra/eigenvectors.js?v=2"></script>
-<script src="src/modules/linear-algebra/diagonalisation.js?v=2"></script>
-<script src="src/modules/linear-algebra/positive-definite.js?v=2"></script>
-<script src="src/modules/linear-algebra/svd.js?v=2"></script>
-<script src="src/modules/linear-algebra/pca.js?v=2"></script>
+<script src="src/modules/linear-algebra/determinant.js?v=3"></script>
+<script src="src/modules/linear-algebra/eigenvectors.js?v=3"></script>
+<script src="src/modules/linear-algebra/diagonalisation.js?v=3"></script>
+<script src="src/modules/linear-algebra/positive-definite.js?v=3"></script>
+<script src="src/modules/linear-algebra/svd.js?v=3"></script>
+<script src="src/modules/linear-algebra/pca.js?v=3"></script>
 
 <!-- Calculus: Functions and Limits -->
-<script src="src/modules/calculus/functions.js?v=2"></script>
-<script src="src/modules/calculus/trigonometry.js?v=2"></script>
-<script src="src/modules/calculus/exp-log.js?v=2"></script>
-<script src="src/modules/calculus/limits.js?v=2"></script>
+<script src="src/modules/calculus/functions.js?v=3"></script>
+<script src="src/modules/calculus/trigonometry.js?v=3"></script>
+<script src="src/modules/calculus/exp-log.js?v=3"></script>
+<script src="src/modules/calculus/limits.js?v=3"></script>
 
 <!-- Calculus: Derivatives -->
-<script src="src/modules/calculus/derivative.js?v=2"></script>
-<script src="src/modules/calculus/rules.js?v=2"></script>
-<script src="src/modules/calculus/chain-rule.js?v=2"></script>
-<script src="src/modules/calculus/implicit.js?v=2"></script>
+<script src="src/modules/calculus/derivative.js?v=3"></script>
+<script src="src/modules/calculus/rules.js?v=3"></script>
+<script src="src/modules/calculus/chain-rule.js?v=3"></script>
+<script src="src/modules/calculus/implicit.js?v=3"></script>
 
 <!-- Calculus: Using Derivatives -->
-<script src="src/modules/calculus/optimise.js?v=2"></script>
-<script src="src/modules/calculus/curve-sketching.js?v=2"></script>
-<script src="src/modules/calculus/taylor.js?v=2"></script>
+<script src="src/modules/calculus/optimise.js?v=3"></script>
+<script src="src/modules/calculus/curve-sketching.js?v=3"></script>
+<script src="src/modules/calculus/taylor.js?v=3"></script>
 
 <!-- Calculus: Integrals and Series -->
-<script src="src/modules/calculus/integral.js?v=2"></script>
-<script src="src/modules/calculus/substitution.js?v=2"></script>
-<script src="src/modules/calculus/improper.js?v=2"></script>
-<script src="src/modules/calculus/series.js?v=2"></script>
-<script src="src/modules/calculus/differential-equations.js?v=2"></script>
+<script src="src/modules/calculus/integral.js?v=3"></script>
+<script src="src/modules/calculus/substitution.js?v=3"></script>
+<script src="src/modules/calculus/improper.js?v=3"></script>
+<script src="src/modules/calculus/series.js?v=3"></script>
+<script src="src/modules/calculus/differential-equations.js?v=3"></script>
 
 <!-- Calculus: Several Variables -->
-<script src="src/modules/calculus/gradient.js?v=2"></script>
-<script src="src/modules/calculus/jacobian-hessian.js?v=2"></script>
-<script src="src/modules/calculus/lagrange.js?v=2"></script>
-<script src="src/modules/calculus/double-integrals.js?v=2"></script>
+<script src="src/modules/calculus/gradient.js?v=3"></script>
+<script src="src/modules/calculus/jacobian-hessian.js?v=3"></script>
+<script src="src/modules/calculus/lagrange.js?v=3"></script>
+<script src="src/modules/calculus/double-integrals.js?v=3"></script>
 
 <!-- Probability and Statistics: Probability -->
-<script src="src/modules/probability-statistics/probability.js?v=2"></script>
-<script src="src/modules/probability-statistics/counting.js?v=2"></script>
-<script src="src/modules/probability-statistics/conditional.js?v=2"></script>
+<script src="src/modules/probability-statistics/probability.js?v=3"></script>
+<script src="src/modules/probability-statistics/counting.js?v=3"></script>
+<script src="src/modules/probability-statistics/conditional.js?v=3"></script>
 
 <!-- Probability and Statistics: Random Variables -->
-<script src="src/modules/probability-statistics/random-variables.js?v=2"></script>
-<script src="src/modules/probability-statistics/expectation.js?v=2"></script>
-<script src="src/modules/probability-statistics/covariance.js?v=2"></script>
-<script src="src/modules/probability-statistics/distributions.js?v=2"></script>
-<script src="src/modules/probability-statistics/joint-distributions.js?v=2"></script>
-<script src="src/modules/probability-statistics/conditional-expectation.js?v=2"></script>
+<script src="src/modules/probability-statistics/random-variables.js?v=3"></script>
+<script src="src/modules/probability-statistics/expectation.js?v=3"></script>
+<script src="src/modules/probability-statistics/covariance.js?v=3"></script>
+<script src="src/modules/probability-statistics/distributions.js?v=3"></script>
+<script src="src/modules/probability-statistics/joint-distributions.js?v=3"></script>
+<script src="src/modules/probability-statistics/conditional-expectation.js?v=3"></script>
 
 <!-- Probability and Statistics: Random Processes -->
-<script src="src/modules/probability-statistics/poisson-process.js?v=2"></script>
-<script src="src/modules/probability-statistics/markov-chains.js?v=2"></script>
+<script src="src/modules/probability-statistics/poisson-process.js?v=3"></script>
+<script src="src/modules/probability-statistics/markov-chains.js?v=3"></script>
 
 <!-- Probability and Statistics: Estimation -->
-<script src="src/modules/probability-statistics/inequalities.js?v=2"></script>
-<script src="src/modules/probability-statistics/central-limit.js?v=2"></script>
-<script src="src/modules/probability-statistics/estimators.js?v=2"></script>
-<script src="src/modules/probability-statistics/likelihood.js?v=2"></script>
-<script src="src/modules/probability-statistics/confidence.js?v=2"></script>
-<script src="src/modules/probability-statistics/bayesian-inference.js?v=2"></script>
+<script src="src/modules/probability-statistics/inequalities.js?v=3"></script>
+<script src="src/modules/probability-statistics/central-limit.js?v=3"></script>
+<script src="src/modules/probability-statistics/estimators.js?v=3"></script>
+<script src="src/modules/probability-statistics/likelihood.js?v=3"></script>
+<script src="src/modules/probability-statistics/confidence.js?v=3"></script>
+<script src="src/modules/probability-statistics/bayesian-inference.js?v=3"></script>
 
 <!-- Probability and Statistics: Testing -->
-<script src="src/modules/probability-statistics/hypothesis-test.js?v=2"></script>
-<script src="src/modules/probability-statistics/t-tests.js?v=2"></script>
-<script src="src/modules/probability-statistics/chi-square.js?v=2"></script>
-<script src="src/modules/probability-statistics/power.js?v=2"></script>
+<script src="src/modules/probability-statistics/hypothesis-test.js?v=3"></script>
+<script src="src/modules/probability-statistics/t-tests.js?v=3"></script>
+<script src="src/modules/probability-statistics/chi-square.js?v=3"></script>
+<script src="src/modules/probability-statistics/power.js?v=3"></script>
+
+<!-- Probability and Statistics: Information Theory -->
+<script src="src/modules/probability-statistics/entropy.js?v=3"></script>
+<script src="src/modules/probability-statistics/cross-entropy.js?v=3"></script>
 
 <!-- AI, ML, DL: Algorithms -->
-<script src="src/modules/ai/algorithms/binary-search.js?v=2"></script>
-<script src="src/modules/ai/algorithms/sorting.js?v=2"></script>
-<script src="src/modules/ai/algorithms/hashing.js?v=2"></script>
-<script src="src/modules/ai/algorithms/dijkstra.js?v=2"></script>
-<script src="src/modules/ai/algorithms/alignment.js?v=2"></script>
-<script src="src/modules/ai/algorithms/triage.js?v=2"></script>
+<script src="src/modules/ai/algorithms/binary-search.js?v=3"></script>
+<script src="src/modules/ai/algorithms/sorting.js?v=3"></script>
+<script src="src/modules/ai/algorithms/hashing.js?v=3"></script>
+<script src="src/modules/ai/algorithms/dijkstra.js?v=3"></script>
+<script src="src/modules/ai/algorithms/alignment.js?v=3"></script>
+<script src="src/modules/ai/algorithms/triage.js?v=3"></script>
 
 <!-- AI, ML, DL: Machine Learning -->
-<script src="src/modules/ai/machine-learning/regression.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/descent.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/regularisation.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/knn.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/k-means.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/naive-bayes.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/trees.js?v=2"></script>
-<script src="src/modules/ai/machine-learning/svm.js?v=2"></script>
+<script src="src/modules/ai/machine-learning/learning-workflow.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/regression.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/descent.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/regularisation.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/logistic-regression.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/softmax.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/knn.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/k-means.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/naive-bayes.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/model-selection.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/trees.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/svm.js?v=3"></script>
+<script src="src/modules/ai/machine-learning/gaussian-mixture.js?v=3"></script>
 
 <!-- AI, ML, DL: Clinical Evaluation -->
-<script src="src/modules/ai/evaluation/bayes.js?v=2"></script>
-<script src="src/modules/ai/evaluation/roc.js?v=2"></script>
-<script src="src/modules/ai/evaluation/calibration.js?v=2"></script>
-<script src="src/modules/ai/evaluation/bias.js?v=2"></script>
-<script src="src/modules/ai/evaluation/leakage.js?v=2"></script>
+<script src="src/modules/ai/evaluation/bayes.js?v=3"></script>
+<script src="src/modules/ai/evaluation/roc.js?v=3"></script>
+<script src="src/modules/ai/evaluation/calibration.js?v=3"></script>
+<script src="src/modules/ai/evaluation/bias.js?v=3"></script>
+<script src="src/modules/ai/evaluation/leakage.js?v=3"></script>
 
 <!-- AI, ML, DL: Deep Learning -->
-<script src="src/modules/ai/deep-learning/neuron.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/backprop.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/network.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/optimisers.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/normalisation.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/cnn.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/rnn.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/attention.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/transformer.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/sampling.js?v=2"></script>
-<script src="src/modules/ai/deep-learning/pretraining.js?v=2"></script>
+<script src="src/modules/ai/deep-learning/neuron.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/backprop.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/network.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/initialisation.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/optimisers.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/normalisation.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/cnn.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/resnet.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/rnn.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/embeddings.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/attention.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/transformer.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/sampling.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/pretraining.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/vision-transformer.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/graph-networks.js?v=3"></script>
+<script src="src/modules/ai/deep-learning/explainability.js?v=3"></script>
 
 <!-- AI, ML, DL: PhD Research -->
-<script src="src/modules/ai/research/segmentation.js?v=2"></script>
-<script src="src/modules/ai/research/survival.js?v=2"></script>
-<script src="src/modules/ai/research/confounding.js?v=2"></script>
-<script src="src/modules/ai/research/review.js?v=2"></script>
+<script src="src/modules/ai/research/segmentation.js?v=3"></script>
+<script src="src/modules/ai/research/survival.js?v=3"></script>
+<script src="src/modules/ai/research/confounding.js?v=3"></script>
+<script src="src/modules/ai/research/review.js?v=3"></script>
 
 <!-- AI, ML, DL: Diffusion Models -->
-<script src="src/modules/ai/diffusion-models/vae.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/gan.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/diffusion.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/score.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/ddim.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/guidance.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/flow-matching.js?v=2"></script>
-<script src="src/modules/ai/diffusion-models/latent-diffusion.js?v=2"></script>
+<script src="src/modules/ai/diffusion-models/autoencoder.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/gaussian-tools.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/elbo.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/vae.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/gan.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/diffusion.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/forward-process.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/reverse-process.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/denoising-loss.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/denoising-unet.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/score.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/diffusion-sde.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/ddim.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/guidance.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/flow-matching.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/latent-diffusion.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/inverse-problems.js?v=3"></script>
+<script src="src/modules/ai/diffusion-models/generative-evaluation.js?v=3"></script>
 
 <!-- AI, ML, DL: World Models (JEPA) -->
-<script src="src/modules/ai/world-models/mdp.js?v=2"></script>
-<script src="src/modules/ai/world-models/world-model.js?v=2"></script>
-<script src="src/modules/ai/world-models/self-supervised.js?v=2"></script>
-<script src="src/modules/ai/world-models/jepa.js?v=2"></script>
-<script src="src/modules/ai/world-models/collapse.js?v=2"></script>
-<script src="src/modules/ai/world-models/energy-based.js?v=2"></script>
-<script src="src/modules/ai/world-models/video-jepa.js?v=2"></script>
-<script src="src/modules/ai/world-models/latent-planning.js?v=2"></script>
+<script src="src/modules/ai/world-models/mdp.js?v=3"></script>
+<script src="src/modules/ai/world-models/q-learning.js?v=3"></script>
+<script src="src/modules/ai/world-models/policy-gradient.js?v=3"></script>
+<script src="src/modules/ai/world-models/world-model.js?v=3"></script>
+<script src="src/modules/ai/world-models/latent-dynamics.js?v=3"></script>
+<script src="src/modules/ai/world-models/self-supervised.js?v=3"></script>
+<script src="src/modules/ai/world-models/jepa.js?v=3"></script>
+<script src="src/modules/ai/world-models/collapse.js?v=3"></script>
+<script src="src/modules/ai/world-models/energy-based.js?v=3"></script>
+<script src="src/modules/ai/world-models/video-jepa.js?v=3"></script>
+<script src="src/modules/ai/world-models/latent-planning.js?v=3"></script>
 
 <!-- Lesson order -->
-<script src="src/modules/prerequisites.js?v=2"></script>
-<script src="src/modules/curriculum.js?v=2"></script>
+<script src="src/modules/prerequisites.js?v=3"></script>
+<script src="src/modules/curriculum.js?v=3"></script>
 
 <!-- App -->
-<script src="src/app/content.js?v=2"></script>
-<script src="src/app/home-tabs.js?v=2"></script>
-<script src="src/app/home.js?v=2"></script>
-<script src="src/app/backup.js?v=2"></script>
-<script src="src/app/lesson-view.js?v=2"></script>
-<script src="src/app/exam-view.js?v=2"></script>
-<script src="src/app/quiz-view.js?v=2"></script>
-<script src="src/app/results-dialog.js?v=2"></script>
-<script src="src/app/router.js?v=2"></script>
-<script src="src/app/main.js?v=2"></script>
+<script src="src/app/content.js?v=3"></script>
+<script src="src/app/home-tabs.js?v=3"></script>
+<script src="src/app/home.js?v=3"></script>
+<script src="src/app/backup.js?v=3"></script>
+<script src="src/app/lesson-view.js?v=3"></script>
+<script src="src/app/exam-view.js?v=3"></script>
+<script src="src/app/quiz-view.js?v=3"></script>
+<script src="src/app/results-dialog.js?v=3"></script>
+<script src="src/app/router.js?v=3"></script>
+<script src="src/app/main.js?v=3"></script>
 </body>
 </html>

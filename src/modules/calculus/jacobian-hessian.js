@@ -16,7 +16,7 @@ print(torch.autograd.functional.jacobian(f, x))`,
   quiz: {
     question: 'A layer maps 100 numbers to 50. What is the shape of its Jacobian?',
     options: ['50 × 100', '100 × 50', '100 × 100'],
-    why: 'One row per output, one column per input.',
+    why: 'The Jacobian has one row for each output and one column for each input. There are 50 outputs and 100 inputs, so it is 50 × 100. The weight matrix of such a layer has the same shape. Turning it around would mix up outputs and inputs.',
   },
   sections: [
     [
@@ -29,14 +29,19 @@ print(torch.autograd.functional.jacobian(f, x))`,
         'f(x, y) = (x + y, x·y). What is the second row of J?',
         '(y, x)',
         ['(1, 1)', '(x, y)'],
-        '∂(xy)/∂x = y and ∂(xy)/∂y = x.',
+        'The second row belongs to the second output, x·y. Its derivative with respect to x is y, and with respect to y it is x. In this order the row is (y, x). The row (1, 1) belongs to the first output, x + y.',
       ),
     ],
     [
       'The best linear copy',
       `= f(x + h) ≈ f(x) + J·h
 Zoom in far enough and every smooth map looks like a matrix. For a linear map f(x) = A·x the Jacobian is A itself.`,
-      checkQuestion('What is the Jacobian of f(x) = A·x + b?', 'A', ['b', 'A·x'], 'The constant b vanishes.'),
+      checkQuestion(
+        'What is the Jacobian of f(x) = A·x + b?',
+        'A',
+        ['b', 'A·x'],
+        'The Jacobian shows how the output reacts to a small change of x. A step h changes A·x by A·h, so the answer is A. The vector b is the same for every x, so it has no influence on the change.',
+      ),
     ],
     [
       'Chain rule with matrices',
@@ -47,7 +52,7 @@ Backprop multiplies from the left, starting with the loss, because the loss has 
         'Why does backprop start at the loss?',
         'It then only multiplies vectors with matrices',
         ['The loss is the first layer', 'To save the labels'],
-        'A row vector times matrix is much cheaper than matrix times matrix.',
+        'The loss is one number, so its derivative is a single row. Row times matrix gives a row again, and that is cheap. From the other end you would have to multiply whole matrices. The loss is the last step, not the first layer.',
       ),
     ],
     [
@@ -60,7 +65,7 @@ Normalizing flows use it to keep the total probability at 1.`,
         'det J = 0.8 in a brain region between two scans. What happened?',
         'The tissue shrank by 20%',
         ['It grew by 80%', 'It moved by 0.8 mm'],
-        'Volumes are multiplied by the determinant.',
+        'The determinant is the factor for small volumes. The new volume is 0.8 times the old one, so 80% is left and 20% is gone. A value above 1 would mean growth. It is a factor, not a distance in mm.',
       ),
     ],
     [
@@ -69,7 +74,12 @@ Normalizing flows use it to keep the total probability at 1.`,
 > f = x² + 3xy + 2y³
 > H = ( 2 3 ; 3 12y )
 It is symmetric for smooth functions: the order of differentiation does not matter.`,
-      checkQuestion('f = x²·y. What is ∂²f/∂x∂y?', '2x', ['2y', 'x²'], 'First ∂/∂y: x². Then ∂/∂x: 2x.'),
+      checkQuestion(
+        'f = x²·y. What is ∂²f/∂x∂y?',
+        '2x',
+        ['2y', 'x²'],
+        'Differentiate twice, one after the other. With respect to y first: x²·y gives x². Then with respect to x: x² gives 2x. The other order gives the same: first 2x·y, then 2x. Stopping at x² leaves out the second step.',
+      ),
     ],
     [
       'Minimum, maximum or saddle',
@@ -83,7 +93,7 @@ The ratio of the largest to the smallest eigenvalue is the condition number. A l
         'H = ( 2 0 ; 0 −3 ) and the gradient is 0. What is it?',
         'A saddle',
         ['A minimum', 'A maximum'],
-        'Up along x, down along y.',
+        'The eigenvalues are the diagonal numbers 2 and −3. Along x the surface bends upwards, along y it bends downwards. Mixed signs mean a saddle. A minimum needs both numbers to be positive, a maximum both negative.',
       ),
     ],
   ],
@@ -96,17 +106,18 @@ The ratio of the largest to the smallest eigenvalue is the condition number. A l
         `f(x, y) = (${a}xy, x + y). What is the first row of J at (${x}, ${y})?`,
         `(${a * y}, ${a * x})`,
         [`(${a * x + (x === y ? 1 : 0)}, ${a * y})`, `(${a}, ${a})`, '(1, 1)'],
-        `∂/∂x gives ${a}y, ∂/∂y gives ${a}x.`,
+        `The first row belongs to the first output, ${a}xy. Its derivative with respect to x is ${a}y = ${a}·${y} = ${a * y}. With respect to y it is ${a}x = ${a}·${x} = ${a * x}. The columns come in the order x, then y.`,
       );
     },
     () => {
       const a = randNonZero(-4, 4),
         b = randNonZero(-4, 4);
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return textProblem(
         `f = ${fmt(a)}x<sup>2</sup> + ${fmt(b)}y<sup>2</sup>. What is the origin?`,
         a > 0 && b > 0 ? 'A minimum' : a < 0 && b < 0 ? 'A maximum' : 'A saddle',
         ['A minimum', 'A maximum', 'A saddle'],
-        `The Hessian has ${fmt(2 * a)} and ${fmt(2 * b)} on its diagonal.`,
+        `The second derivatives are 2·${br(a)} = ${fmt(2 * a)} along x and 2·${br(b)} = ${fmt(2 * b)} along y. ${a > 0 && b > 0 ? 'Both are positive, so the surface goes up in every direction, and the origin is the lowest point.' : a < 0 && b < 0 ? 'Both are negative, so the surface goes down in every direction, and the origin is the highest point.' : 'The signs differ, so the surface goes up one way and down the other. That is a saddle.'}`,
       );
     },
     () => {
@@ -115,7 +126,7 @@ The ratio of the largest to the smallest eigenvalue is the condition number. A l
       return numberProblem(
         `f = ${b}x<sup>2</sup> + ${a}xy + y<sup>2</sup>. What is det H?`,
         4 * b - a * a,
-        `H has ${2 * b} and 2 on the diagonal and ${a} beside it: ${4 * b} − ${a * a}.`,
+        `The second derivatives are ${2 * b} for x and 2 for y. The mixed one is ${a}, and it stands twice beside the diagonal. So det H = ${2 * b}·2 − ${a}·${a} = ${4 * b} − ${a * a} = ${fmt(4 * b - a * a)}. Do not forget to subtract the mixed part.`,
         [4 * b, 4 * b + a * a, 2 * b - a],
       );
     },
@@ -126,7 +137,7 @@ The ratio of the largest to the smallest eigenvalue is the condition number. A l
         `A function maps ${n} numbers to ${m}. What is the shape of the Jacobian?`,
         `${m} × ${n}`,
         [`${n} × ${m}`, `${n} × ${n}`, `${m} × ${m}`],
-        'Outputs are rows, inputs are columns.',
+        `Each output has its own row, and each row has one entry per input. With ${m} outputs and ${n} inputs the shape is ${m} × ${n}. This fits the product J·h, where h is a small change with ${n} numbers.`,
       );
     },
   ],

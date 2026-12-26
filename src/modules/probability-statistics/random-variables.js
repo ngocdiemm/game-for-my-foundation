@@ -19,7 +19,7 @@ print(X.pmf(3), X.cdf(3), 1 - X.cdf(3))`,
       'No, probabilities are at most 1',
       'Only for discrete variables',
     ],
-    why: 'A density is not a probability. A narrow curve must be high.',
+    why: 'A density is a height, and probability is the area below the curve. If all values lie in a narrow range, for example 0.4 wide, the curve must be 2.5 high to get the area 1. Only the area is limited to 1, not the height.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ print(X.pmf(3), X.cdf(3), 1 - X.cdf(3))`,
         'Two coins, X = number of heads. What is P(X = 1)?',
         '1/2',
         ['1/3', '1/4'],
-        'HT and TH: 2 of 4 outcomes.',
+        'There are four equally likely outcomes: HH, HT, TH and TT. Exactly one head appears in two of them, HT and TH, so P = 2/4 = 1/2. The answer 1/3 wrongly treats the values 0, 1 and 2 as equally likely.',
       ),
     ],
     [
@@ -41,7 +41,7 @@ print(X.pmf(3), X.cdf(3), 1 - X.cdf(3))`,
         'A PMF gives 0.2, 0.5 and an unknown third value. What is it?',
         '0.3',
         ['0.7', '0.2'],
-        'Together they must be 1.',
+        'X must take one of its values, so all probabilities add up to 1. The missing one is 1 − 0.2 − 0.5 = 0.3. The 0.7 is what the two known values already use.',
       ),
       barFigure({
         label: 'PMF of the number of heads in two tosses',
@@ -62,7 +62,7 @@ print(X.pmf(3), X.cdf(3), 1 - X.cdf(3))`,
         'X is uniform between 0 and 4. What is P(X < 1)?',
         '0.25',
         ['1', '0.1'],
-        'Width 1 times height 1/4.',
+        'Uniform means that the curve is flat. Its width is 4, so its height must be 1/4 to get the area 1. The part from 0 to 1 has the area 1·1/4 = 0.25.',
       ),
     ],
     [
@@ -71,7 +71,12 @@ print(X.pmf(3), X.cdf(3), 1 - X.cdf(3))`,
 > P(3 < X ≤ 7) = F(7) − F(3)
 For continuous variables the density is its derivative: p = F′.
 The survival function is S(t) = 1 − F(t).`,
-      checkQuestion('F(10) = 0.8. What is P(X > 10)?', '0.2', ['0.8', '0.1'], 'The rest: 1 − 0.8.'),
+      checkQuestion(
+        'F(10) = 0.8. What is P(X > 10)?',
+        '0.2',
+        ['0.8', '0.1'],
+        'F(10) = P(X ≤ 10) covers everything up to 10. What lies above 10 is the rest: 1 − 0.8 = 0.2. Together both parts cover all possible values.',
+      ),
     ],
     [
       'Quantiles',
@@ -80,7 +85,7 @@ The survival function is S(t) = 1 − F(t).`,
         'Your sample is on the 25th percentile. What does it mean?',
         '25% of the values are lower',
         ['25% of the values are higher', 'It is 25% of the mean'],
-        'Quantiles count from the left.',
+        'A percentile counts from the smallest value upwards. On the 25th percentile, 25% of the values lie below yours and about 75% above. It is a position in the ranking and not a percentage of the mean.',
       ),
     ],
     [
@@ -93,7 +98,7 @@ Useful trick: if U is uniform on (0, 1), then F⁻¹(U) has the CDF F. So comput
         'X = −2 or 2 with ½ each. What is X²?',
         'Always 4',
         ['0 on average', '−4 or 4'],
-        'Both values have the same square.',
+        'Squaring removes the sign: (−2)² = 4 and 2² = 4. Both possible values of X lead to the same result, so X² is 4 every time. The average of X is 0, but that does not make X² zero.',
       ),
     ],
   ],
@@ -104,7 +109,7 @@ Useful trick: if U is uniform on (0, 1), then F⁻¹(U) has the CDF F. So comput
       return numberProblem(
         `X takes the values 1, 2, 3 with P(1) = ${a} and P(2) = ${b}. What is P(3)?`,
         1 - a - b,
-        `1 − ${a} − ${b}.`,
+        `X takes one of the three values for sure, so the probabilities add up to 1. Subtract the two known ones: 1 − ${a} − ${b} = ${fmt(1 - a - b)}. The sum ${fmt(a + b)} is the part that is already used.`,
         [a + b, a * b],
       );
     },
@@ -115,7 +120,7 @@ Useful trick: if U is uniform on (0, 1), then F⁻¹(U) has the CDF F. So comput
       return numberProblem(
         `X is uniform between 0 and ${n}. What is P(${a} &lt; X &lt; ${b})?`,
         (b - a) / n,
-        `Width ${b - a} times height 1/${n}.`,
+        `The density is flat with the height 1/${n}, so that the whole area is 1. The part from ${a} to ${b} is ${b - a} wide, and its area is ${b - a}·1/${n} = ${fmt((b - a) / n)}. Only the width counts, not where it lies.`,
         [b / n, 1 / n === (b - a) / n ? 0.5 : 1 / n, (b - a) / 10],
       );
     },
@@ -125,7 +130,7 @@ Useful trick: if U is uniform on (0, 1), then F⁻¹(U) has the CDF F. So comput
       return numberProblem(
         `F(4) = ${fmt(a)} and F(9) = ${fmt(b)}. What is P(4 &lt; X ≤ 9)?`,
         b - a,
-        `F(9) − F(4) = ${fmt(b - a)}.`,
+        `F(9) covers everything up to 9, and F(4) the part up to 4. Take that part away to keep only what lies between: ${fmt(b)} − ${fmt(a)} = ${fmt(b - a)}. Using F(9) alone would include the values up to 4.`,
         [b, 1 - b, a + b],
       );
     },
@@ -136,7 +141,7 @@ Useful trick: if U is uniform on (0, 1), then F⁻¹(U) has the CDF F. So comput
         `Two dice. What is P(sum = ${s})?`,
         `${w}/36`,
         [`${w + 1}/36`, `1/11`, `${s}/12`],
-        `${w} of 36 outcomes give the sum ${s}.`,
+        `Two dice have 6·6 = 36 equally likely outcomes. The first die can show 1 to ${w}, and the second must then fill up to ${s}. That makes ${w} outcomes, so P = ${w}/36. The 11 possible sums are not equally likely.`,
       );
     },
   ],

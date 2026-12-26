@@ -19,7 +19,7 @@ means.std()                   # close to 12 / 6 = 2`,
     question:
       'A dataset has 5,000 scans from 50 patients. What is the effective sample size for a claim about patients?',
     options: ['Close to 50', '5,000', '2,500'],
-    why: 'Scans of one patient are strongly dependent. They add little information about other patients.',
+    why: 'Scans of one patient look alike, so the second scan tells you little that is new about other patients. For a claim about patients, the 50 patients are what counts. Using 5,000 would make the result look far more certain than it is.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ means.std()                   # close to 12 / 6 = 2`,
         'Two teams measure different samples. Why do their means differ?',
         'The sample mean is itself random',
         ['One team must be wrong', 'The population mean changes'],
-        'Each sample catches other people.',
+        'Each team happens to catch other people, so each gets a slightly different mean. That is normal chance variation, not an error. The population mean itself is one fixed number and does not move.',
       ),
     ],
     [
@@ -39,7 +39,7 @@ means.std()                   # close to 12 / 6 = 2`,
         'Which is narrower?',
         'The histogram of sample means',
         ['The histogram of single people', 'Both are equal'],
-        'High and low values cancel within a sample.',
+        'Inside one sample, high and low values partly cancel, so its mean lands near the centre. Single people have nothing to cancel with and spread much more. That is why the histogram of means is narrower.',
       ),
     ],
     [
@@ -49,7 +49,12 @@ This is the standard deviation of the sample mean.
 > σ = 12, n = 36: SE = 12/6 = 2
 > To halve the error you need 4 times as many patients: n = 144 gives SE = 1
 Do not confuse SD and SE. SD describes how much <b>patients</b> differ. SE describes how uncertain the <b>mean</b> is.`,
-      checkQuestion('σ = 20 and n = 100. What is the standard error?', '2', ['0.2', '20'], '20/√100 = 2.'),
+      checkQuestion(
+        'σ = 20 and n = 100. What is the standard error?',
+        '2',
+        ['0.2', '20'],
+        'The standard error is σ divided by the square root of n. Here √100 = 10, so SE = 20/10 = 2. Dividing by 100 instead of 10 gives 0.2 and forgets the root. 20 is the spread of single patients.',
+      ),
     ],
     [
       'The central limit theorem',
@@ -60,7 +65,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
         'Which data can the central limit theorem handle?',
         'Skewed data too, if n is large',
         ['Only normal data', 'Only yes/no data'],
-        'That is the surprise: the shape of the means becomes normal anyway.',
+        'The theorem is about the mean, not about the single values. When many independent values are averaged, the mean becomes nearly normal even if the data have a long tail. The variance must be finite, and n must be large enough.',
       ),
     ],
     [
@@ -70,7 +75,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
         'What happens to x̄ when n grows?',
         'It gets closer to μ',
         ['It gets larger', 'It becomes exactly normal at n = 10'],
-        'That is the law of large numbers.',
+        'This is the law of large numbers: with more data, chance errors cancel better, so the average settles near μ. It does not drift upwards. There is also no fixed sample size at which the mean becomes exactly normal.',
       ),
     ],
     [
@@ -81,7 +86,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
         'A survey in a gym has a million answers. What does the size repair?',
         'Not the bias',
         ['The bias', 'Everything'],
-        'A large biased sample is precisely wrong.',
+        'More answers only reduce chance variation. People in a gym are fitter than the average person, and a million of them share this same shift. The result is very exact, but it describes gym members, not the country.',
       ),
     ],
   ],
@@ -92,7 +97,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
       return numberProblem(
         `σ = ${s}, n = ${r * r}. What is the standard error of the mean?`,
         s / r,
-        `σ/√n = ${s}/${r} = ${fmt(s / r)}.`,
+        `Divide the spread of single patients by √n. The root of ${r * r} is ${r}, so SE = ${s}/${r} = ${fmt(s / r)}. Dividing by n = ${r * r} itself is a common mistake, because it forgets the square root.`,
         [s / (r * r), s * r, s],
       );
     },
@@ -101,7 +106,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
       return numberProblem(
         `You want the standard error to be ${k} times smaller. How many times more patients do you need?`,
         k * k,
-        `SE falls with √n, so n must grow by ${k}² = ${k * k}.`,
+        `The standard error is σ/√n, so it falls only with the square root of n. To make √n ${k} times larger, n must become ${k}² = ${k * k} times larger. With just ${k} times more patients, the error gets smaller only by a factor of √${k} ≈ ${fmt(Math.sqrt(k))}.`,
         [k, 2 * k, k ** 3],
       );
     },
@@ -111,7 +116,7 @@ Even waiting times with a long tail give bell-shaped means when n is large. This
       return numberProblem(
         `σ = ${s}. How many patients do you need for a standard error of ${t}?`,
         (s / t) ** 2,
-        `√n = σ/SE = ${fmt(s / t)}, so n = ${fmt((s / t) ** 2)}.`,
+        `Turn SE = σ/√n around: √n = σ/SE = ${s}/${t} = ${fmt(s / t)}. Then square to get n itself: ${fmt(s / t)}² = ${fmt((s / t) ** 2)} patients. Stopping at ${fmt(s / t)} is a typical mistake, because that is √n.`,
         [s / t, s * t, s * s],
         2,
       );

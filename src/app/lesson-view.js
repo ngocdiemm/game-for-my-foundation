@@ -4,7 +4,7 @@ const prerequisitesHtml = ({ needs }) => {
   if (!needs.length) return '<p class="needs"><b>Before this lesson:</b> nothing. You can start here.</p>';
   const links = needs.map((lesson) => {
     const isDone = progress.stars(lesson.id) > 0;
-    return `<button class="${isDone ? 'done' : ''}" data-needs="${lesson.index}">${isDone ? '✓ ' : ''}${lesson.code} ${lesson.label}</button>`;
+    return `<button class="${isDone ? 'done' : ''}" data-needs="${lesson.index}">${isDone ? '✓ ' : ''}${lesson.number} ${lesson.label}</button>`;
   });
   return `<div class="needs"><b>Before this lesson:</b>${links.join('')}</div>`;
 };
@@ -28,7 +28,7 @@ const overviewHtml = (lesson, cards) => {
     return `<li><button data-step="${step}">${heading}</button></li>`;
   });
   return `<div class="banner">${lessonScene(lesson.chapter.featured || lesson.module.guide, lesson.index, lesson.icon)}</div>
-    <p class="kick">Lesson ${lesson.code}, ${lesson.chapter.title}</p>
+    <p class="kick">Lesson ${lesson.number}, ${lesson.chapter.title}</p>
     ${prerequisitesHtml(lesson)}
     <h2 tabindex="-1">In this lesson</h2><ol class="topics">${topics.join('')}</ol>`;
 };
@@ -45,8 +45,8 @@ const renderCard = (container, lesson, card) => {
 
 /** Problems keep their number and place; only the values change when you try again. */
 const renderProblemSet = (container, lesson) => {
-  const { id, code, problems } = lesson;
-  container.innerHTML = `<h2 tabindex="-1">Problem set ${code}</h2>
+  const { id, number, problems } = lesson;
+  container.innerHTML = `<h2 tabindex="-1">Problem set ${number}</h2>
     <p class="cap">From easy to hard. Solve them in order, with pencil and paper.</p>
     <div class="numbers" id="problem-numbers"></div><div class="check" id="practice"></div>`;
   const firstOpen = problems.findIndex((_, i) => !progress.isSolved(id, i + 1));
@@ -56,7 +56,7 @@ const renderProblemSet = (container, lesson) => {
     $('#problem-numbers').innerHTML = problems
       .map((_, i) => {
         const isSolved = progress.isSolved(id, i + 1);
-        return `<button class="${isSolved ? 'done' : ''}" data-problem="${i}" aria-current="${i === current}" aria-label="Problem ${code}.${i + 1}${isSolved ? ', solved' : ''}">${i + 1}${isSolved ? ' ✓' : ''}</button>`;
+        return `<button class="${isSolved ? 'done' : ''}" data-problem="${i}" aria-current="${i === current}" aria-label="Problem ${number}.${i + 1}${isSolved ? ', solved' : ''}">${i + 1}${isSolved ? ' ✓' : ''}</button>`;
       })
       .join('');
   };
@@ -64,7 +64,7 @@ const renderProblemSet = (container, lesson) => {
   const show = (index) => {
     current = index;
     renderNumbers();
-    $('#practice').innerHTML = `<p class="check-title">Problem ${code}.${index + 1}</p><div></div>`;
+    $('#practice').innerHTML = `<p class="check-title">Problem ${number}.${index + 1}</p><div></div>`;
     askProblem($('#practice').lastChild, problems[index](), (isRight, solution) => {
       playSound(isRight ? 'good' : 'bad');
       if (isRight) progress.markSolved(id, index + 1);
@@ -74,7 +74,7 @@ const renderProblemSet = (container, lesson) => {
       again.onclick = () => show(index);
       row.append(again);
       if (index === problems.length - 1) return;
-      const next = createEl('button', isRight ? 'b go' : 'b', `Problem ${code}.${index + 2}`);
+      const next = createEl('button', isRight ? 'b go' : 'b', `Problem ${number}.${index + 2}`);
       next.onclick = () => show(index + 1);
       row.append(next);
     });

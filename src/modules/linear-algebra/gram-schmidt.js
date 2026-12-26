@@ -16,7 +16,7 @@ print(np.round(Q.T @ Q, 6))    # the identity`,
   quiz: {
     question: 'During Gram-Schmidt one vector becomes exactly zero. What does that tell you?',
     options: ['It was a mix of the earlier ones', 'The method failed', 'It was already orthogonal'],
-    why: 'Nothing new was left after subtracting the known directions.',
+    why: 'In each step you subtract everything that the earlier directions already cover. If nothing is left, the vector brought no new direction and was a mix of the earlier ones. An orthogonal vector is the opposite case: nothing is subtracted, and all of it remains.',
   },
   sections: [
     [
@@ -26,7 +26,7 @@ print(np.round(Q.T @ Q, 6))    # the identity`,
         'What does "orthonormal" ask for?',
         'Right angles and length 1',
         ['Only right angles', 'Only length 1'],
-        '"Ortho" is the angle, "normal" the length.',
+        'The word has two parts. "Ortho" stands for right angles between the vectors, and "normal" for length 1. You need both: then each coordinate is a plain dot product, without dividing by any length.',
       ),
     ],
     [
@@ -38,7 +38,7 @@ print(np.round(Q.T @ Q, 6))    # the identity`,
         'What is the unit vector in the direction of (0, −7)?',
         '(0, −1)',
         ['(0, 7)', '(0, 1)'],
-        'Divide by the length 7. The direction stays.',
+        'The length of (0, −7) is 7, so divide both numbers by 7. That gives (0, −1). A length is never negative, so the minus sign stays and the arrow still points down. The vector (0, 1) would point up.',
       ),
     ],
     [
@@ -53,7 +53,7 @@ Then scale w to length 1.`,
         'b = (5, 2), q = (1, 0). What is left after removing the shadow?',
         '(0, 2)',
         ['(5, 0)', '(4, 2)'],
-        'b · q = 5, so subtract (5, 0).',
+        'The dot product b · q = 5·1 + 2·0 = 5 is the length of the shadow. The shadow itself is 5·(1, 0) = (5, 0). Subtract it: (5, 2) − (5, 0) = (0, 2), which stands at a right angle to q.',
       ),
       planeFigure({
         label: 'Removing the shadow of b on q',
@@ -73,7 +73,7 @@ Then scale w to length 1.`,
         'How many shadows do you subtract from the 5th vector?',
         '4',
         ['5', '1'],
-        'One for each earlier direction.',
+        'The 5th vector comes after 4 others, and each of them has given one direction q. You remove one shadow per direction, so 4. Its own direction is not ready yet, because it is what remains at the end.',
       ),
     ],
     [
@@ -87,7 +87,7 @@ Software uses this instead of the normal equations, since it loses fewer digits.
         'Why is R·x = Qᵀ·b quick to solve?',
         'R is triangular',
         ['R is the identity', 'Q is sparse'],
-        'Solve from the last line upwards.',
+        'R has zeros below its diagonal, so the last line has only one unknown. Solve it, put the value into the line above, and go on up to the top. No elimination is needed. R is usually not the identity.',
       ),
     ],
   ],
@@ -103,7 +103,7 @@ Software uses this instead of the normal equations, since it loses fewer digits.
         `What is the unit vector in the direction of (${t[0]}, ${t[1]})?`,
         `(${t[0] / t[2]}, ${t[1] / t[2]})`,
         [`(${t[1] / t[2]}, ${t[0] / t[2]})`, `(${t[0] / 2}, ${t[1] / 2})`, '(1, 1)'],
-        `The length is ${t[2]}. Divide both numbers by it.`,
+        `The length is √(${t[0] ** 2} + ${t[1] ** 2}) = ${t[2]}. Divide both numbers by it: ${t[0]}/${t[2]} = ${t[0] / t[2]} and ${t[1]}/${t[2]} = ${t[1] / t[2]}. The direction stays and the new length is 1. Swapping the two numbers would point in another direction.`,
       );
     },
     () => {
@@ -114,7 +114,7 @@ Software uses this instead of the normal equations, since it loses fewer digits.
         `Remove from ${vectorText([a, b, c])} its shadow on q = (0, 1, 0). What is left?`,
         vectorText([a, 0, c]),
         [vectorText([0, b, 0]), vectorText([a, b, 0]), vectorText([a, b - 1, c])],
-        `The dot product with q is ${fmt(b)}. Subtract ${vectorText([0, b, 0])}.`,
+        `The dot product with q = (0, 1, 0) picks out the middle number, ${fmt(b)}. So the shadow is ${vectorText([0, b, 0])}. Subtract it: the middle number becomes 0, and the other two stay as they are.`,
       );
     },
     () => {
@@ -123,7 +123,7 @@ Software uses this instead of the normal equations, since it loses fewer digits.
       return numberProblem(
         `q = (0.8, 0.6), b = (${x}, ${y}). What is the length of the shadow of b on q?`,
         0.8 * x + 0.6 * y,
-        `b · q = 0.8·${x} + 0.6·${y} = ${fmt(0.8 * x + 0.6 * y)}.`,
+        `q has length 1, because 0.64 + 0.36 = 1. So the dot product is already the length of the shadow: 0.8·${x} + 0.6·${y} = ${fmt(0.8 * x)} + ${fmt(0.6 * y)} = ${fmt(0.8 * x + 0.6 * y)}. Always pair the first numbers and the second numbers.`,
         [0.6 * x + 0.8 * y, x + y],
       );
     },
@@ -132,7 +132,7 @@ Software uses this instead of the normal equations, since it loses fewer digits.
       return numberProblem(
         `Gram-Schmidt on ${n} vectors: how many shadows do you subtract in total?`,
         (n * (n - 1)) / 2,
-        `0 + 1 + ... + ${n - 1} = ${(n * (n - 1)) / 2}.`,
+        `The first vector needs no subtraction, and each further vector needs one more than the one before. Add them: ${Array.from({ length: n }, (_, i) => i).join(' + ')} = ${(n * (n - 1)) / 2}. Each vector only loses the shadows of the earlier ones.`,
         [n, n * n, n - 1],
       );
     },

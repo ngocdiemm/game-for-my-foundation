@@ -34,7 +34,7 @@ act(mu[0])                                     # one real step, then replan`,
       'Carry out all 20 steps as fast as possible',
       'Plan 200 steps ahead',
     ],
-    why: 'New observations reset the error before it can grow. A longer plan with the same model only adds more error.',
+    why: 'Small errors of the model grow with every imagined step. If the robot looks again after the first action, the next plan starts from the true position, and the error cannot build up. Carrying out 20 steps blindly or planning 200 steps lets it grow.',
   },
   sections: [
     [
@@ -46,7 +46,7 @@ H is the <b>horizon</b>, the number of imagined steps.`,
         'What does H stand for in planning?',
         'The number of imagined steps',
         ['The height of the goal', 'The number of robots'],
-        'It is called the horizon.',
+        'H stands for horizon: how many steps ahead the model imagines before a plan is judged. H = 5 means that five actions in a row are tried in imagination. A larger H sees farther but costs more computing time.',
       ),
     ],
     [
@@ -56,7 +56,7 @@ H is the <b>horizon</b>, the number of imagined steps.`,
         'Why compare latent vectors and not photos?',
         'Shadows and noise should not count',
         ['Photos cannot be stored', 'Vectors are always right'],
-        'The encoder keeps what matters, if it was trained well.',
+        'A shadow can change thousands of pixels although the cup stands in the right place. A well-trained encoder leaves such things out, so the distance between vectors says more about the goal. But vectors are not always right: what the encoder forgot is missing.',
       ),
     ],
     [
@@ -67,7 +67,12 @@ H is the <b>horizon</b>, the number of imagined steps.`,
 - Move the mean to the elite and draw again.
 = imagined steps = horizon · candidates · rounds
 > H = 5, K = 100, 4 rounds: 2,000 calls of the predictor`,
-      checkQuestion('H = 4, K = 50, 5 rounds. How many predictor calls?', '1,000', ['59', '200'], '4·50·5.'),
+      checkQuestion(
+        'H = 4, K = 50, 5 rounds. How many predictor calls?',
+        '1,000',
+        ['59', '200'],
+        'One plan needs one call for each imagined step: 4·50 = 200 calls for all plans in one round. With 5 rounds: 200·5 = 1,000. The answer 200 counts only one round, and 59 adds the numbers instead of multiplying.',
+      ),
     ],
     [
       'Horizon',
@@ -78,7 +83,7 @@ H is the <b>horizon</b>, the number of imagined steps.`,
         'A wall needs a detour of 6 steps, H = 3. What happens?',
         'The planner gets stuck',
         ['It finds the detour', 'It plans too slowly'],
-        'The gain of the detour lies beyond its horizon.',
+        'With H = 3 the planner sees only half of the detour. These steps lead away from the goal, so they look worse than waiting at the wall. The gain comes only after step 6, and that is beyond its horizon.',
       ),
     ],
     [
@@ -90,7 +95,7 @@ H is the <b>horizon</b>, the number of imagined steps.`,
         'How much of its plan does MPC carry out before it looks again?',
         'Only the first action',
         ['All of it', 'None'],
-        'Then it plans again from the true state.',
+        'After one action the planner looks at the real world and makes a new plan. The rest of the old plan is thrown away, because reality may differ a little from the prediction. Without any action the robot would never move.',
       ),
     ],
     [
@@ -101,7 +106,7 @@ Open questions: long tasks with many stages, uncertainty (several futures are po
         'What did V-JEPA 2 use for robots?',
         'Video first, then a little robot data',
         ['Only robot data', 'Only text'],
-        'Watching is cheap, robot data is expensive.',
+        'Videos are easy to collect, and from them the model learned how things move. Only the effect of the actions of the robot had to be learned from robot data, and less than 62 hours were enough. Robot data alone would be slow and expensive to collect.',
       ),
     ],
   ],
@@ -111,7 +116,7 @@ Open questions: long tasks with many stages, uncertainty (several futures are po
         'What does model predictive control do after the first action?',
         'It observes the new state and plans again',
         ['It carries out the rest of the plan', 'It trains a new model', 'It stops'],
-        'That is why it copes with a model that is slightly wrong.',
+        'The model is never perfect, so after one action the real state differs a little from the imagined one. Looking again corrects this, and the new plan starts from the truth. Carrying out the rest of the old plan would let the errors grow.',
       ),
     () => {
       const ends = shuffle([
@@ -126,7 +131,7 @@ Open questions: long tasks with many stages, uncertainty (several futures are po
         `The goal is (0, 0). Three plans end at A ${vectorText(ends[0])}, B ${vectorText(ends[1])}, C ${vectorText(ends[2])}. Cost = |x| + |y|. Which plan wins?`,
         best,
         names,
-        `The costs are ${costs.join(', ')}. The smallest wins.`,
+        `Add the two distances for each plan: ${ends.map(([x, y], i) => `${names[i]} costs ${x} + ${y} = ${costs[i]}`).join(', ')}. The smallest cost means that the end lies nearest to the goal, so ${best} wins.`,
       );
     },
     () => {
@@ -137,7 +142,7 @@ Open questions: long tasks with many stages, uncertainty (several futures are po
       return numberProblem(
         `Horizon ${horizon}, ${candidates} candidates, ${rounds} rounds. How many imagined steps does one decision need?`,
         total,
-        `${horizon}·${candidates}·${rounds} = ${total}.`,
+        `One plan needs ${horizon} imagined steps. One round tries ${candidates} plans: ${horizon}·${candidates} = ${horizon * candidates} steps. With ${rounds} rounds: ${horizon * candidates}·${rounds} = ${total}. Do not add the three numbers, because every plan in every round needs all its steps.`,
         [horizon * candidates, candidates * rounds, horizon + candidates + rounds],
       );
     },
@@ -147,7 +152,7 @@ Open questions: long tasks with many stages, uncertainty (several futures are po
       return numberProblem(
         `The current pushes you ${drift} m per step, and the model does not know it. You follow a ${steps}-step plan without looking. How far off are you?`,
         drift * steps,
-        `${steps}·${drift} = ${fmt(drift * steps)} m. With replanning after each step it stays near ${drift} m.`,
+        `Every step adds the same push, and nobody corrects it: ${steps}·${drift} = ${fmt(drift * steps)} m. If you looked and replanned after each step, the error would stay near ${drift} m, because each new plan starts from the true position.`,
         [drift, steps, drift * (steps - 1)],
         2,
         ' m',

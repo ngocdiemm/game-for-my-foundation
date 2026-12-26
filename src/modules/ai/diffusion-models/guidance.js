@@ -22,7 +22,7 @@ eps = eps_free + w * (eps_text - eps_free)`,
       'The scans no longer look like pneumonia',
       'Sampling needs a different network',
     ],
-    why: 'High guidance keeps the most typical examples. Check the variety, and always test on real patients.',
+    why: 'Strong guidance keeps the most typical pneumonia images and pushes the unusual ones away. The classifier then never sees unusual cases in training and may miss them in real patients. The scans still look like pneumonia, even very clearly. So check the variety and test on real patients.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ In practice such a model often follows the prompt only loosely.`,
         'What does a conditional model get as extra input?',
         'The prompt',
         ['The answer', 'The loss'],
-        'For example "chest X-ray with pneumonia".',
+        'The prompt is your wish in words, for example "chest X-ray with pneumonia". The network reads it together with the noisy image and the time, so its noise prediction can follow the wish. The loss is used only in training, it is never an input.',
       ),
     ],
     [
@@ -47,7 +47,7 @@ The difference (text − free) is the direction that the prompt asks for.`,
         'Why hide the prompt for 10% of the training images?',
         'The network also learns to work without it',
         ['To save time', 'To hide patient names'],
-        'Then one network gives both predictions.',
+        'Guidance compares two predictions, one with the prompt and one without. If the prompt is sometimes missing in training, one network learns both jobs. Otherwise you would need a second network. Training does not become faster by this.',
       ),
     ],
     [
@@ -59,7 +59,12 @@ The difference (text − free) is the direction that the prompt asks for.`,
 - w = 1: the plain conditional model
 - w > 1: more than the model really believes
 Papers and tools do not agree on the notation. Some write (1 + w) instead of w, so check before you compare numbers.`,
-      checkQuestion('free = 1, text = 2, w = 3. What is ε̂?', '4', ['6', '2'], '1 + 3·(2 − 1).'),
+      checkQuestion(
+        'free = 1, text = 2, w = 3. What is ε̂?',
+        '4',
+        ['6', '2'],
+        'First the difference: text − free = 2 − 1 = 1. Multiply it by w: 3·1 = 3. Add it to the free prediction: 1 + 3 = 4. The answer 6 multiplies the text prediction by 3, and 2 is the result without extra guidance.',
+      ),
     ],
     [
       'The Bayes view',
@@ -70,7 +75,7 @@ Guidance multiplies the last part by w. An invisible classifier becomes louder: 
         'In the Bayes view, what does w make louder?',
         'An invisible classifier',
         ['The noise', 'The decoder'],
-        'It multiplies ∇ log p(prompt | x).',
+        'The part ∇ log p(prompt | x) asks how well an image fits the prompt. That is the job of a classifier, but nobody trains one here, so it is invisible. A larger w lets this part count more.',
       ),
     ],
     [
@@ -83,7 +88,7 @@ There is no best w. It depends on what the images are for.`,
         'You need varied training images. Which w do you try?',
         'A low one',
         ['A very high one', 'A negative one'],
-        'High guidance makes images look alike.',
+        'A low w also lets through unusual but possible images, and a classifier needs to see those. A very high w keeps only the most typical ones, so they look alike. A negative w would even push the images away from the prompt.',
       ),
     ],
     [
@@ -96,7 +101,7 @@ Guidance doubles the number of network calls, unless the model is distilled.`,
         'Which tool adds an outline as extra input?',
         'ControlNet',
         ['Negative prompt', 'DDIM'],
-        'For example the shape of an organ.',
+        'ControlNet takes an extra picture, such as the outline of an organ, and the new image follows its shape. A negative prompt only says what you do not want. DDIM is a way to sample in fewer steps.',
       ),
     ],
   ],
@@ -115,10 +120,16 @@ Guidance doubles the number of network calls, unless the model is distilled.`,
           'You get the plain conditional model',
           'Images fit the prompt very closely, with little variety',
         ],
-        'Put w into the formula: 0 leaves "free", 1 leaves "text", large values go far beyond "text".',
+        {
+          0: 'Put w = 0 into the formula: free + 0·(text − free) = free. Only the prediction without the prompt is left, so your text has no effect on the image.',
+          1: 'Put w = 1 into the formula: free + 1·(text − free) = text. The free part cancels, and what is left is the prediction with the prompt. That is the plain conditional model, without any extra push.',
+          10: 'With w = 10 the step is ten times the difference between text and free, far beyond the plain text prediction. The images follow the prompt very closely, but unusual ones disappear, so they look alike.',
+        }[w],
       );
     },
     () => {
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+
       const free = randInt(-4, 4) / 10;
       const text = free + randNonZero(-4, 4) / 10;
       const w = randInt(2, 6);
@@ -126,7 +137,7 @@ Guidance doubles the number of network calls, unless the model is distilled.`,
       return numberProblem(
         `free = ${fmt(free)}, text = ${fmt(text)}, w = ${w}. What is the guided prediction?`,
         guided,
-        `${fmt(free)} + ${w}·(${fmt(text - free)}) = ${fmt(guided)}.`,
+        `First the difference: text − free = ${fmt(text)} − ${br(free)} = ${fmt(text - free)}. Multiply it by w: ${w}·${br(text - free)} = ${fmt(w * (text - free))}. Then add it to the free prediction: ${fmt(free)} + ${fmt(w * (text - free))} = ${fmt(guided)}. The start is always free, not text.`,
         [w * (text - free), w * text, text + w * (text - free)],
       );
     },
@@ -135,7 +146,7 @@ Guidance doubles the number of network calls, unless the model is distilled.`,
       return numberProblem(
         `You sample with ${steps} steps and classifier-free guidance. How many network predictions does one image need?`,
         2 * steps,
-        `Each step needs one prediction with and one without the prompt: 2·${steps} = ${2 * steps}.`,
+        `Guidance needs the difference between the prediction with the prompt and the one without it. So the network runs twice in every step: 2·${steps} = ${2 * steps}. Counting one run per step would give only ${steps}.`,
         [steps, steps + 1, steps ** 2],
       );
     },
@@ -144,7 +155,7 @@ Guidance doubles the number of network calls, unless the model is distilled.`,
         'Why is the prompt hidden for some training images?',
         'So that the same network also learns to predict without a prompt',
         ['To save memory', 'To make training faster', 'To protect patient names'],
-        'Guidance needs both predictions. Hiding the prompt at random gives both with one network.',
+        'During sampling, guidance compares the prediction with the prompt to the one without it. Hiding the prompt at random, for about 10% of the images, teaches both to the same network. It is not done for speed, memory or privacy.',
       ),
   ],
 });

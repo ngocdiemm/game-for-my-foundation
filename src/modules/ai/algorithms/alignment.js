@@ -27,7 +27,7 @@ def score(a, b, match=1, mismatch=-1, gap=-1):
       'It skips letters that do not match',
       'It only finds an approximate answer',
     ],
-    why: 'Many alignments share the same prefixes. Storing the prefix scores removes the repeated work and stays exact.',
+    why: 'Many alignments begin in the same way. The table stores the best score for each beginning once, and all longer alignments use it again. Nothing is left out or guessed, so the result is still the exact best score.',
   },
   sections: [
     [
@@ -39,7 +39,7 @@ def score(a, b, match=1, mismatch=-1, gap=-1):
         'What does every recursion need?',
         'A base case',
         ['A loop', 'A sorted list'],
-        'Without it the function calls itself forever.',
+        'A function that calls itself needs a point where it stops, like factorial(0) = 1. Without this base case it would call itself for ever, until the memory is full. A loop is not needed, because the calls do the repeating.',
       ),
     ],
     [
@@ -49,7 +49,7 @@ def score(a, b, match=1, mismatch=-1, gap=-1):
         'Why is the direct Fibonacci recursion slow?',
         'It computes the same values again and again',
         ['Additions are slow', 'It uses too much text'],
-        'Storing each value once makes it O(n).',
+        'To get F(5) it computes F(4) and F(3), but F(4) computes F(3) again, and so on. The number of calls grows exponentially. If you store each result, every number is computed only once and the work is O(n).',
       ),
     ],
     [
@@ -62,7 +62,7 @@ def score(a, b, match=1, mismatch=-1, gap=-1):
         'What is a "state" in dynamic programming?',
         'What one cell of the table means',
         ['The final answer', 'The size of the input'],
-        'First define the state, then the transition.',
+        'The state says what one cell stands for, for example "best score for the first i and j letters". Only with this meaning can you say how a cell follows from earlier ones. The final answer is just one of the cells.',
       ),
     ],
     [
@@ -75,7 +75,7 @@ Score each column. Here we use match +1, mismatch −1, gap −1. This gives 1 �
         'Match +1, mismatch −1, gap −1. Three matches and one gap give...',
         '2',
         ['3', '4'],
-        '3 − 1 = 2.',
+        'Each match adds 1 and each gap takes 1 away: 3·1 − 1 = 2. The value 3 forgets the gap, and 4 counts the gap as a gain.',
       ),
     ],
     [
@@ -92,7 +92,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
         'Diagonal 4, up 5, left 2, and the letters do not match. What goes in the cell?',
         '4',
         ['3', '5'],
-        'Options: 4 − 1 = 3, 5 − 1 = 4, 2 − 1 = 1.',
+        'Check the three ways into the cell. Diagonal with a mismatch: 4 − 1 = 3. From above with a gap: 5 − 1 = 4. From the left with a gap: 2 − 1 = 1. The largest is 4. Taking 5 forgets the cost of the gap.',
       ),
     ],
     [
@@ -102,7 +102,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
         'Which task uses the same table?',
         'Word error rate in speech recognition',
         ['Sorting a list', 'Computing a mean'],
-        'It counts the fewest insertions, deletions and changes.',
+        'To count the errors, you align the recognised words with the correct ones and look for the fewest insertions, deletions and changes. That is the same table as for DNA, with words in place of letters. Sorting and means need no alignment.',
       ),
     ],
   ],
@@ -114,7 +114,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
       return numberProblem(
         `An alignment has ${m} matches, ${x} mismatches and ${g} gaps. What is its score (+1, −1, −1)?`,
         m - x - g,
-        `${m} − ${x} − ${g} = ${fmt(m - x - g)}.`,
+        `Matches add 1, mismatches and gaps each take 1 away: ${m} − ${x} − ${g} = ${fmt(m - x - g)}. Both kinds of errors must be counted, even if one of them is 0.`,
         [m - x, m - g, m],
       );
     },
@@ -127,7 +127,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
       return numberProblem(
         `Diagonal = ${fmt(d)}, up = ${fmt(u)}, left = ${fmt(l)}. The two letters ${m ? 'match' : 'do not match'}. Scores: match +1, mismatch −1, gap −1. What is the new cell?`,
         v,
-        `Diagonal: ${fmt(d + (m ? 1 : -1))}. Up: ${fmt(u - 1)}. Left: ${fmt(l - 1)}. The maximum is ${fmt(v)}.`,
+        `Work out all three ways. Diagonal: ${fmt(d)} ${m ? '+ 1' : '− 1'} = ${fmt(d + (m ? 1 : -1))}. Up: ${fmt(u)} − 1 = ${fmt(u - 1)}. Left: ${fmt(l)} − 1 = ${fmt(l - 1)}. The cell takes the best score, so the maximum: ${fmt(v)}. Compare only after adding the step, not before.`,
         [Math.max(d, u, l) + 1, Math.min(d + (m ? 1 : -1), u - 1, l - 1)],
       );
     },
@@ -137,7 +137,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
       return numberProblem(
         `How many cells must be filled for sequences of length ${m} and ${n} (without the first row and column)?`,
         m * n,
-        `${m}·${n} = ${(m * n).toLocaleString('en')}. Each cell needs only three comparisons.`,
+        `The table has one row for each letter of the first sequence and one column for each letter of the second: ${m}·${n} = ${(m * n).toLocaleString('en')} cells. Adding the lengths would only count the edges of the table. Each cell looks at just three neighbours.`,
         [m + n, Math.max(m, n) ** 2 + 1, (m * n) / 2],
       );
     },
@@ -146,7 +146,7 @@ The table has m·n cells, so the time is O(m·n). Walk back from the last cell t
         'When does dynamic programming help?',
         'When the same sub-problems appear many times',
         ['When sub-problems never repeat', 'When the input is random', 'Only for DNA'],
-        'Storing results only saves work if you need them again.',
+        'Dynamic programming stores each result so that it can be used again. This saves work only if the same small problem comes back. If all sub-problems are different, the table helps nothing. DNA is just one of many uses.',
       ),
   ],
 });

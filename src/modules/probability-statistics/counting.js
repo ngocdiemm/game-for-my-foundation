@@ -14,7 +14,7 @@ print(factorial(5), perm(12, 2), comb(12, 2))   # 120 132 66`,
   quiz: {
     question: '23 people are in a room. How likely do two share a birthday?',
     options: ['About 51%', 'About 6%', 'About 23%'],
-    why: 'There are 253 pairs, and each has a chance to match.',
+    why: 'What counts is pairs, not people. 23 people form 23·22/2 = 253 pairs, and each pair has a chance of 1/365 to match. The estimate 23/365 ≈ 6% only asks whether somebody shares one fixed birthday.',
   },
   sections: [
     [
@@ -26,7 +26,7 @@ print(factorial(5), perm(12, 2), comb(12, 2))   # 120 132 66`,
         'How many DNA words with 3 letters exist?',
         '64',
         ['12', '81'],
-        '4·4·4: four options at each place.',
+        'DNA has 4 letters (A, C, G, T), and each of the 3 places can take any of them. Multiply the options: 4·4·4 = 64. Adding 4 + 4 + 4 = 12 is wrong, because each choice can be combined with every other.',
       ),
     ],
     [
@@ -35,7 +35,12 @@ print(factorial(5), perm(12, 2), comb(12, 2))   # 120 132 66`,
 > 5 patients in a queue: 5·4·3·2·1 = 120
 If only k of the n places are filled: n!/(n − k)!.
 > First, second and third prize among 10: 10·9·8 = 720`,
-      checkQuestion('In how many orders can 4 patients be called?', '24', ['16', '10'], '4·3·2·1.'),
+      checkQuestion(
+        'In how many orders can 4 patients be called?',
+        '24',
+        ['16', '10'],
+        'There are 4 options for the first patient, then 3, then 2, then 1, because nobody is called twice. So 4·3·2·1 = 24. The result 16 = 4·4 does not follow this shrinking choice.',
+      ),
     ],
     [
       'Choose without order',
@@ -47,7 +52,7 @@ Choosing 3 to take is the same as choosing 7 to leave: C(10, 3) = C(10, 7).`,
         'How many pairs can be formed from 6 drugs?',
         '15',
         ['30', '12'],
-        '6·5/2, because the order in a pair does not matter.',
+        'The first drug can be any of 6, the second any of the other 5, which gives 30 ordered picks. But A with B is the same pair as B with A, so divide by 2: 30/2 = 15.',
       ),
     ],
     [
@@ -58,7 +63,7 @@ Choosing 3 to take is the same as choosing 7 to leave: C(10, 3) = C(10, 7).`,
         'How many different words can be made from AAB?',
         '3',
         ['6', '2'],
-        '3!/2! = 3: AAB, ABA, BAA.',
+        "Three different letters would have 3! = 6 orders. The two A's look the same, so swapping them gives no new word: 6/2 = 3. The words are AAB, ABA and BAA.",
       ),
     ],
     [
@@ -70,7 +75,7 @@ Choosing 3 to take is the same as choosing 7 to leave: C(10, 3) = C(10, 7).`,
         '5 balls, 2 are pink. You draw 2. P(both pink)?',
         '1/10',
         ['2/5', '4/25'],
-        'C(2, 2)/C(5, 2) = 1/10.',
+        'There is C(2, 2) = 1 way to take both pink balls and C(5, 2) = 10 ways to take any two, so 1/10. The answer 4/25 = 2/5·2/5 would be right only if you put the first ball back.',
       ),
     ],
     [
@@ -83,7 +88,7 @@ The reason is the number of pairs: 23·22/2 = 253. The same maths tells how soon
         'Why is a match so likely?',
         'There are many pairs',
         ['Birthdays are not random', '23 is close to 365'],
-        'Pairs grow like n²/2.',
+        'Each person can match with every other person, and 23 people already form 253 pairs. The number of pairs grows roughly like n²/2, much faster than the number of people. Birthdays can be completely random for this.',
       ),
     ],
   ],
@@ -95,7 +100,7 @@ The reason is the number of pairs: 23·22/2 = 253. The same maths tells how soon
       return numberProblem(
         `${a} drugs, ${b} doses, ${c} schedules. How many treatment plans?`,
         a * b * c,
-        `${a}·${b}·${c}.`,
+        `Every drug can be combined with every dose, and each of these with every schedule. So multiply the options: ${a}·${b}·${c} = ${a * b * c} plans. Adding them would only count the items on the list.`,
         [a + b + c, a * b],
       );
     },
@@ -105,7 +110,7 @@ The reason is the number of pairs: 23·22/2 = 253. The same maths tells how soon
       return numberProblem(
         `How many ways to choose ${k} of ${n} patients, without order?`,
         choose(n, k),
-        `C(${n}, ${k}) = ${choose(n, k)}.`,
+        `Picking in order gives ${k === 2 ? `${n}·${n - 1}` : `${n}·${n - 1}·${n - 2}`} = ${choose(n, k) * factorial(k)} ways. Each group of ${k} appears ${k}! = ${factorial(k)} times among them, once per order. So divide: ${choose(n, k) * factorial(k)}/${factorial(k)} = ${choose(n, k)}.`,
         [choose(n, k) * factorial(k), n * k],
       );
     },
@@ -114,7 +119,7 @@ The reason is the number of pairs: 23·22/2 = 253. The same maths tells how soon
       return numberProblem(
         `Rank the best 2 of ${n} models (first and second place). How many results are possible?`,
         n * (n - 1),
-        `${n}·${n - 1}: here the order matters.`,
+        `Any of the ${n} models can be first, and then ${n - 1} are left for second place: ${n}·${n - 1} = ${n * (n - 1)}. Do not divide by 2 here, because "A before B" and "B before A" are different results.`,
         [(n * (n - 1)) / 2, n * n],
       );
     },
@@ -124,7 +129,7 @@ The reason is the number of pairs: 23·22/2 = 253. The same maths tells how soon
       return numberProblem(
         `${n} balls, ${r} are pink. You draw 2 at once. What is P(both pink)?`,
         choose(r, 2) / choose(n, 2),
-        `C(${r}, 2)/C(${n}, 2) = ${choose(r, 2)}/${choose(n, 2)}.`,
+        `Count the pairs. There ${r === 2 ? 'is 1 pink pair' : `are ${choose(r, 2)} pink pairs`} and C(${n}, 2) = ${choose(n, 2)} pairs in total, all equally likely. So P = ${choose(r, 2)}/${choose(n, 2)} = ${fmt(choose(r, 2) / choose(n, 2), 3)}. Using ${r}/${n} twice would assume that the first ball goes back.`,
         [(r * r) / n / n, r / n],
         3,
       );

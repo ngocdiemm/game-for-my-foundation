@@ -16,7 +16,7 @@ print(np.linalg.cholesky(A))      # works only if A is positive definite`,
   quiz: {
     question: 'The Hessian of a loss has the eigenvalues 5 and −2. What is this point, if the gradient is 0?',
     options: ['A saddle', 'A minimum', 'A maximum'],
-    why: 'It goes up in one direction and down in another.',
+    why: 'The gradient is 0, so the ground is flat at this point. The eigenvalue 5 means that the loss bends upwards in one direction, and −2 that it bends downwards in another. Up one way and down the other is a saddle. A minimum cannot have a negative eigenvalue.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ The diagonal holds the numbers of the squares. The product xy gets both off-diag
         'Which matrix belongs to x² + 6xy + 5y²?',
         '( 1 3 ; 3 5 )',
         ['( 1 6 ; 6 5 )', '( 1 0 ; 0 5 )'],
-        'The 6 is split into two halves.',
+        'The squares take the diagonal: 1 for x² and 5 for y². The product xy appears twice in xᵀ·A·x, once from each side of the diagonal. So the 6 is split into 3 + 3. Writing 6 in both places would give 12xy.',
       ),
     ],
     [
@@ -39,7 +39,12 @@ The diagonal holds the numbers of the squares. The product xy gets both off-diag
 - Negative definite: a dome
 - Indefinite: a saddle, up one way and down another
 - Semidefinite: a valley with a flat direction`,
-      checkQuestion('x² − y² is...', 'a saddle', ['a bowl', 'a dome'], 'It rises along x and falls along y.'),
+      checkQuestion(
+        'x² − y² is...',
+        'a saddle',
+        ['a bowl', 'a dome'],
+        'Walk along x: x² grows, so it goes up. Walk along y: −y² falls, so it goes down. A surface that rises one way and falls another is a saddle. A bowl would need a plus in front of both squares.',
+      ),
     ],
     [
       'Four tests',
@@ -53,7 +58,7 @@ The diagonal holds the numbers of the squares. The product xy gets both off-diag
         'Is ( 1 3 ; 3 5 ) positive definite?',
         'No, its determinant is −4',
         ['Yes, all entries are positive', 'Yes, the diagonal is positive'],
-        '5 − 9 = −4, so one eigenvalue is negative.',
+        'The determinant is 1·5 − 3·3 = 5 − 9 = −4. It is the product of the two eigenvalues, so one of them is negative. Positive entries are not enough: for the vector (1, −0.5) the form gives 1 − 3 + 1.25 = −0.75.',
       ),
     ],
     [
@@ -65,7 +70,7 @@ If the columns of X are independent, it is even positive definite. So least squa
         'Why can vᵀ·XᵀX·v never be negative?',
         'It is a squared length',
         ['X has only positive entries', 'v is a unit vector'],
-        'It equals ‖X·v‖².',
+        'Group the product as (X·v)ᵀ·(X·v). That is the vector X·v times itself, so a sum of squares, and squares are never below 0. The entries of X may well be negative, and v can have any length.',
       ),
     ],
     [
@@ -77,7 +82,7 @@ This is used to draw correlated random numbers: if z has independent standard no
         'You need random numbers with covariance A. What do you multiply with standard normal draws?',
         'The Cholesky factor L of A',
         ['A itself', 'The inverse of A'],
-        'The covariance of L·z is L·Lᵀ = A.',
+        'The draws z have covariance I. After multiplying by L, the covariance is L·I·Lᵀ = L·Lᵀ, which is exactly A. With A itself you would get A·Aᵀ, and that is usually not A. L works like a square root of A.',
       ),
     ],
   ],
@@ -89,10 +94,11 @@ This is used to draw correlated random numbers: if z has independent standard no
         x = randInt(1, 3),
         y = randNonZero(-2, 2);
       const v = a * x * x + 2 * b * x * y + d * y * y;
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `A has the rows (${a}, ${b}) and (${b}, ${d}). What is xᵀAx for x = ${vectorText([x, y])}?`,
         v,
-        `${a}·${x * x} + 2·${b}·${x}·${fmt(y)} + ${d}·${y * y} = ${fmt(v)}.`,
+        `The form is ${a}·x₁² + 2·${b}·x₁·x₂ + ${d}·x₂². Put in ${x} and ${fmt(y)}: ${a}·${x * x} + 2·${b}·${x}·${br(y)} + ${d}·${y * y} = ${a * x * x} + ${fmt(2 * b * x * y)} + ${d * y * y} = ${fmt(v)}. The mixed product counts twice, once for each ${b} in the matrix.`,
         [a * x * x + b * x * y + d * y * y, a * x * x + d * y * y],
       );
     },
@@ -105,7 +111,7 @@ This is used to draw correlated random numbers: if z has independent standard no
         `Is the matrix with rows (${a}, ${b}) and (${b}, ${d}) positive definite?`,
         D > 0 ? 'Yes' : 'No',
         [D > 0 ? 'No' : 'Yes', 'The entries are not enough to decide'],
-        `${a} > 0 and the determinant is ${a * d} − ${b * b} = ${fmt(D)}${D > 0 ? ', which is positive' : ', which is not positive'}.`,
+        `Check the upper left determinants. The first is ${a}, above 0. The second is ${a}·${d} − ${b}·${b} = ${fmt(D)}. ${D > 0 ? 'It is positive too, so the test is passed and all eigenvalues are positive.' : D === 0 ? 'So one eigenvalue is 0. Positive definite needs every eigenvalue above 0.' : 'It is negative, so one eigenvalue is negative, although all entries are positive.'}`,
       );
     },
     () => {
@@ -115,7 +121,7 @@ This is used to draw correlated random numbers: if z has independent standard no
       return numberProblem(
         `${a > 1 ? a : ''}x² + ${b}xy + ${d > 1 ? d : ''}y²: what is the entry off the diagonal of its symmetric matrix?`,
         b / 2,
-        `Half of ${b}, because xy appears twice.`,
+        `A symmetric matrix has the same number in both places beside the diagonal, and both add to the xy term. So the ${b} is split in half: ${b}/2 = ${b / 2}. Writing ${b} in both places would give ${2 * b}xy.`,
         [b, 2 * b],
       );
     },

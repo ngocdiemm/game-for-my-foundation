@@ -25,7 +25,7 @@ for _ in range(20):
       'That the disease has 4 subtypes',
       'That 4 is the best number of groups',
     ],
-    why: 'k-means always returns k groups. You still need stability tests, external data and clinical differences.',
+    why: 'You asked for 4 groups, so the method returned 4. It would do the same with pure noise. To claim real subtypes, you must find them again in other data, and they should differ in something that matters, like survival.',
   },
   sections: [
     [
@@ -35,7 +35,7 @@ for _ in range(20):
         'What is missing in unsupervised learning?',
         'The labels',
         ['The features', 'The patients'],
-        'The algorithm must find structure by itself.',
+        'In supervised learning somebody provides the right answers, the labels. Here they are missing, and the algorithm gets only the patients and their features. It looks for patients who are similar to each other.',
       ),
     ],
     [
@@ -52,7 +52,7 @@ for _ in range(20):
         'What is the update step of k-means?',
         'Move each centre to the mean of its points',
         ['Move each point to its centre', 'Add one more centre'],
-        'Then the points are assigned again.',
+        'After each point has chosen its nearest centre, the centre moves to the mean of its points, because the mean has the smallest sum of squared distances. The points themselves never move, and the number of centres stays the same.',
       ),
     ],
     [
@@ -63,7 +63,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         'Can one step of k-means raise the inertia J?',
         'No, never',
         ['Yes, at the start', 'Yes, if k is large'],
-        'Both steps can only lower J or keep it.',
+        'Assigning a point to its nearest centre cannot make its distance larger. Moving a centre to the mean gives the smallest squared distances for its points. So both steps lower J or keep it, whatever k is.',
       ),
     ],
     [
@@ -76,7 +76,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         'Why not choose the k with the lowest J?',
         'J always falls when k grows',
         ['J cannot be computed', 'A low J is bad'],
-        'With one cluster per point J would be 0.',
+        'More centres always bring the points nearer to some centre, so J falls with k. With one centre for each point, J is 0, but you have learned nothing. Look for the bend in the curve, or use the silhouette.',
       ),
     ],
     [
@@ -89,7 +89,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         'Your clusters are long and curved. Which method fits better?',
         'DBSCAN',
         ['k-means', 'Linear regression'],
-        'It follows dense regions of any shape.',
+        'DBSCAN connects points that lie close together, so a cluster can follow any shape. k-means gives each point to the nearest centre and therefore cuts long, curved groups into pieces. Linear regression does not look for groups at all.',
       ),
     ],
     [
@@ -99,7 +99,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         'You find 3 clusters in one hospital. What comes next?',
         'Check them in independent data',
         ['Name them as new diseases', 'Raise k'],
-        'Clustering returns clusters even in pure noise.',
+        'Clustering returns groups even when the data are pure noise. If similar groups appear again in another hospital, they are more likely to be real. Giving them names or raising k does not test anything.',
       ),
     ],
   ],
@@ -114,7 +114,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         `Centres at ${c[0]} and ${c[1]}. To which one does the point ${X1} belong?`,
         f ? `The centre at ${c[0]}` : `The centre at ${c[1]}`,
         [f ? `The centre at ${c[1]}` : `The centre at ${c[0]}`, 'Both'],
-        `Distances: ${Math.abs(X1 - c[0])} and ${Math.abs(X1 - c[1])}.`,
+        `Compare the distances: |${X1} − ${c[0]}| = ${Math.abs(X1 - c[0])} and |${X1} − ${c[1]}| = ${Math.abs(X1 - c[1])}. The smaller one wins, so the point goes to the centre at ${f ? c[0] : c[1]}. In k-means, each point belongs to exactly one centre.`,
       );
     },
     () => {
@@ -125,7 +125,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
       return numberProblem(
         `One cluster holds the points ${a}, ${b}, ${d}, ${e}. Where does its centre move?`,
         (a + b + d + e) / 4,
-        `The mean: ${a + b + d + e}/4 = ${fmt((a + b + d + e) / 4)}.`,
+        `A centre moves to the mean of its points. Add them: ${a} + ${b} + ${d} + ${e} = ${a + b + d + e}, then divide by 4: ${fmt((a + b + d + e) / 4)}. All points count equally, not only the outer or the middle ones.`,
         [(b + d) / 2 + 0.25, (a + e) / 2 + 0.5],
       );
     },
@@ -135,7 +135,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
       return numberProblem(
         `A centre at ${c} has the points ${p.join(' and ')}. What does this cluster add to J?`,
         (p[0] - c) ** 2 + (p[1] - c) ** 2,
-        `${(p[0] - c) ** 2} + ${(p[1] - c) ** 2} = ${(p[0] - c) ** 2 + (p[1] - c) ** 2}.`,
+        `Take each distance to the centre and square it: |${p[0]} − ${c}| = ${c - p[0]} gives ${(p[0] - c) ** 2}, and |${p[1]} − ${c}| = ${p[1] - c} gives ${(p[1] - c) ** 2}. Together: ${(p[0] - c) ** 2} + ${(p[1] - c) ** 2} = ${(p[0] - c) ** 2 + (p[1] - c) ** 2}. Adding the distances without squaring is a common slip.`,
         [Math.abs(p[0] - c) + Math.abs(p[1] - c), p[0] + p[1]],
       );
     },
@@ -144,7 +144,7 @@ This is called <b>inertia</b>. Both steps can only lower J, so the algorithm alw
         'You increase k and J falls. Does that prove the larger k is better?',
         'No, J always falls when k grows',
         ['Yes, a lower J is always better', 'Yes, but only for even k', 'No, J should rise'],
-        'With one cluster per point J is 0, and nothing was learned.',
+        'More centres can always bring the points closer to one of them, so J falls even in pure noise. In the extreme, each point is its own cluster and J is 0, but nothing was learned. A lower J alone is no proof.',
       ),
   ],
 });

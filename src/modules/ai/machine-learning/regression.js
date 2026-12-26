@@ -18,7 +18,7 @@ mse = np.mean((X @ [w, b] - score) ** 2)`,
     question:
       'One patient has an error of 4 and another has an error of 2. How do their penalties compare under MSE?',
     options: ['4 times larger', '2 times larger', 'The same'],
-    why: '4² = 16 and 2² = 4. Large errors dominate, which is why one wrong lab value can tilt the whole line.',
+    why: 'MSE squares each error: 4² = 16 and 2² = 4, so the first penalty is 16/4 = 4 times larger, although the error is only twice as large. This is why a single wrong lab value can pull the whole line towards itself.',
   },
   sections: [
     [
@@ -30,7 +30,7 @@ mse = np.mean((X @ [w, b] - score) ** 2)`,
         'You predict the length of stay in days. What kind of task is it?',
         'Regression',
         ['Classification', 'Clustering'],
-        'The answer is a number.',
+        'A length of stay is a number, such as 4.5 days, and predicting numbers is called regression. Classification would choose between classes, like short or long stay. Clustering has no known answers to learn from.',
       ),
     ],
     [
@@ -38,7 +38,12 @@ mse = np.mean((X @ [w, b] - score) ** 2)`,
       `= ŷ = w₁x₁ + w₂x₂ + ... + b = w · x + b
 > Blood pressure = 0.5·age + 95. For age 60: 30 + 95 = 125
 w tells how much ŷ changes when that feature grows by 1 and all others stay fixed.`,
-      checkQuestion('ŷ = 2·x + 10. What is the prediction for x = 5?', '20', ['17', '10'], '2·5 + 10.'),
+      checkQuestion(
+        'ŷ = 2·x + 10. What is the prediction for x = 5?',
+        '20',
+        ['17', '10'],
+        'Put 5 in place of x and multiply first: 2·5 = 10. Then add the 10 at the end: 10 + 10 = 20. Stopping after the first step gives 10 and forgets the starting value b.',
+      ),
     ],
     [
       'Measure the error',
@@ -46,7 +51,12 @@ w tells how much ŷ changes when that feature grows by 1 and all others stay fix
 = MSE = (1/n)·Σ (yᵢ − ŷᵢ)²
 > Residuals 2, −1, 3: MSE = (4 + 1 + 9)/3 ≈ 4.67
 Squaring removes signs and punishes large errors strongly. RMSE = √MSE has the unit of y. MAE averages |y − ŷ| and is less sensitive to outliers.`,
-      checkQuestion('The residuals are 1, −1, 2. What is the MSE?', '2', ['0.67', '6'], '(1 + 1 + 4)/3 = 2.'),
+      checkQuestion(
+        'The residuals are 1, −1, 2. What is the MSE?',
+        '2',
+        ['0.67', '6'],
+        'Square each residual: 1² = 1, (−1)² = 1 and 2² = 4. Their sum is 6, and dividing by 3 patients gives 2. The value 0.67 averages without squaring, so plus and minus cancel. 6 forgets to divide.',
+      ),
     ],
     [
       'How good is it?',
@@ -56,7 +66,7 @@ R² compares your model with always predicting the mean. 1 is perfect, 0 is no b
         'R² = 0. How good is the model?',
         'No better than always predicting the mean',
         ['It is wrong for everyone', 'Perfect'],
-        '1 is perfect, and values below 0 are worse than the mean.',
+        'R² compares the errors of the model with those of always predicting the mean. A value of 0 means that both errors are equally large, so the features did not help. A perfect model would have 1.',
       ),
     ],
     [
@@ -67,7 +77,7 @@ R² compares your model with always predicting the mean. 1 is perfect, 0 is no b
         'Which two ways fit the best line?',
         'Normal equations or gradient descent',
         ['Clustering or voting', 'Sorting or searching'],
-        'One solves it exactly, the other walks downhill.',
+        'The normal equations give the best weights directly with a formula. Gradient descent starts anywhere and walks downhill step by step, which helps when there are very many features. Both search for the lowest MSE.',
       ),
     ],
     [
@@ -79,7 +89,7 @@ Lasso sets some weights exactly to 0 and so selects features. Choose λ on valid
         'Training error is tiny, error on new patients is large. What is it?',
         'Overfitting',
         ['Underfitting', 'Convergence'],
-        'The model learned noise by heart.',
+        'The model fits the training patients almost perfectly, including their random noise. This noise is different in new patients, so the error jumps there. An underfitting model would already have a large error on the training data.',
       ),
     ],
   ],
@@ -91,7 +101,7 @@ Lasso sets some weights exactly to 0 and so selects features. Choose λ on valid
       return numberProblem(
         `ŷ = ${w}·x + ${b}. What is the prediction for x = ${x}?`,
         w * x + b,
-        `${w}·${x} + ${b} = ${fmt(w * x + b)}.`,
+        `Multiply first, then add: ${w}·${x} = ${fmt(w * x)}, and ${fmt(w * x)} + ${b} = ${fmt(w * x + b)}. The weight ${w} belongs only to x, not to the ${b}. Adding ${b} to x before multiplying would give a wrong result.`,
         [w * (x + b), w * x],
       );
     },
@@ -100,7 +110,7 @@ Lasso sets some weights exactly to 0 and so selects features. Choose λ on valid
         'Training error is tiny, but validation error is large. What is this?',
         'Overfitting',
         ['Underfitting', 'A good model', 'Too much regularisation'],
-        'The model memorised the training data. Use more data, a simpler model or more regularisation.',
+        'A large gap between the two errors is the typical sign: the model knows the training patients by heart, with their noise. More data, a simpler model or stronger regularisation can help. An underfitting model would do badly on the training data too.',
       ),
     () => {
       const r = [randNonZero(-4, 4), randNonZero(-4, 4), randNonZero(-4, 4)],
@@ -108,7 +118,7 @@ Lasso sets some weights exactly to 0 and so selects features. Choose λ on valid
       return numberProblem(
         `The residuals are ${r.map((v) => fmt(v)).join(', ')}. What is the MSE?`,
         s / 3,
-        `(${r.map((v) => v * v).join(' + ')})/3 = ${fmt(s / 3)}.`,
+        `Square each residual, add, and divide by 3: (${r.map((v) => v * v).join(' + ')})/3 = ${s}/3 = ${fmt(s / 3)}. Squares are never negative, so errors in different directions cannot cancel. Taking the root as well would give the RMSE.`,
         [s, Math.abs(r.reduce((a, b) => a + b)) / 3, Math.sqrt(s / 3)],
       );
     },
@@ -118,7 +128,7 @@ Lasso sets some weights exactly to 0 and so selects features. Choose λ on valid
       return numberProblem(
         `Σ(y − ŷ)² = ${e} and Σ(y − ȳ)² = ${t}. What is R²?`,
         1 - e / t,
-        `1 − ${e}/${t} = ${fmt(1 - e / t)}.`,
+        `${e}/${t} = ${fmt(e / t)} is the share of the variation that the model does not explain. R² is the explained rest: 1 − ${fmt(e / t)} = ${fmt(1 - e / t)}. Giving ${fmt(e / t)} as the answer mixes up the two parts.`,
         [e / t, t / e],
       );
     },

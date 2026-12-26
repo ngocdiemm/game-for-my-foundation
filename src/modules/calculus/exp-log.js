@@ -22,7 +22,7 @@ half_life = np.log(2) / k      # np.log is the natural log`,
       'Logs make the model more accurate',
       'Probabilities cannot be multiplied',
     ],
-    why: 'This is called underflow. ln is increasing, so the best parameters stay the same.',
+    why: 'Each probability is below 1, so a product of thousands becomes so small that the computer rounds it to 0. This is called underflow. The sum of the logs stays a normal number. And since ln always rises, the best parameters stay the same.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ N₀ is the amount at the start, because 2⁰ = 1.`,
         'A culture starts with 100 cells and doubles every hour. How many after 3 hours?',
         '800',
         ['600', '300'],
-        '100·2³ = 800.',
+        'Doubling means multiplying by 2 every hour: 100, 200, 400, 800. In short: 100·2³ = 100·8 = 800. The 600 comes from 100·2·3, which uses times 3 instead of the power 3.',
       ),
     ],
     [
@@ -49,7 +49,7 @@ N₀ is the amount at the start, because 2⁰ = 1.`,
         'y = 5·e^(−0.2x). What does it do as x grows?',
         'It decays towards 0',
         ['It grows', 'It becomes negative'],
-        'The power is negative, so each step multiplies by a factor below 1.',
+        'The number in front of x is negative, so each step multiplies y by e^(−0.2) ≈ 0.82. So y shrinks again and again and comes close to 0. It never becomes negative, because a power of e is always positive.',
       ),
     ],
     [
@@ -60,7 +60,12 @@ N₀ is the amount at the start, because 2⁰ = 1.`,
 > ln(e) = 1 because e¹ = e
 > ln(0) does not exist: no power of e gives 0
 In machine learning and in most code, "log" means the natural logarithm ln.`,
-      checkQuestion('What is ln(e³)?', '3', ['e³', '1'], 'The logarithm undoes the exponential.'),
+      checkQuestion(
+        'What is ln(e³)?',
+        '3',
+        ['e³', '1'],
+        'ln asks: e to which power gives this number? For e³ the answer is 3. The logarithm and the exponential undo each other, so only the power is left. The 1 would be the answer for ln(e).',
+      ),
     ],
     [
       'Three rules of logarithms',
@@ -72,7 +77,7 @@ Logs turn multiplication into addition. A model multiplies thousands of small pr
         'What is ln 2 + ln 5?',
         'ln 10',
         ['ln 7', 'ln 2.5'],
-        'A sum of logs is the log of the product.',
+        'Adding logs means multiplying inside: ln 2 + ln 5 = ln(2·5) = ln 10. Check: 0.693 + 1.609 ≈ 2.303, which is ln 10. The ln 7 adds inside, and ln 2.5 belongs to a difference, ln 5 − ln 2.',
       ),
     ],
     [
@@ -86,14 +91,19 @@ Logs turn multiplication into addition. A model multiplies thousands of small pr
         'k doubles in C(t) = C₀·e^(−kt). What happens to the half-life?',
         'It halves',
         ['It doubles', 'It stays the same'],
-        'The half-life is ln 2 / k.',
+        'The half-life is ln 2 / k, so k stands below the line. If k is twice as large, the result is half as large. That makes sense: a drug that is removed faster needs less time to fall to half.',
       ),
     ],
     [
       'The sigmoid',
       `= σ(x) = 1 / (1 + e⁻ˣ)
 It squeezes any number into the range from 0 to 1, so we can read the output as a probability. σ(0) = 0.5, large x gives almost 1, very negative x gives almost 0. Its inverse is the <b>logit</b>: ln(p / (1 − p)), the log of the odds.`,
-      checkQuestion('What is σ(0)?', '0.5', ['0', '1'], '1 / (1 + e⁰) = 1/2.'),
+      checkQuestion(
+        'What is σ(0)?',
+        '0.5',
+        ['0', '1'],
+        'Put in x = 0: e⁰ = 1, so σ(0) = 1/(1 + 1) = 1/2 = 0.5. The score 0 leans to neither side. The sigmoid only comes close to 0 for very negative x, and close to 1 for very large x.',
+      ),
     ],
   ],
   problems: [
@@ -104,7 +114,7 @@ It squeezes any number into the range from 0 to 1, so we can read the output as 
         `Simplify e<sup>${a}</sup> · e<sup>${b}</sup>`,
         `e<sup>${a + b}</sup>`,
         [`e<sup>${a * b}</sup>`, `2e<sup>${a + b}</sup>`, `e<sup>${Math.abs(a - b)}</sup>`],
-        `Same base: add the powers. ${a} + ${b} = ${a + b}.`,
+        `Both have the base e, so the powers are added: ${a} + ${b} = ${a + b}. Think of counting factors: first ${a} times e, then ${b} more. Multiplying the powers belongs to a power of a power, (e<sup>${a}</sup>)<sup>${b}</sup>.`,
       );
     },
     () => {
@@ -113,7 +123,7 @@ It squeezes any number into the range from 0 to 1, so we can read the output as 
         `What is ln(e<sup>${n}</sup>)?`,
         n,
         [`e<sup>${n}</sup>`, 1, `${n}e`],
-        `ln undoes e to the power, so only the exponent ${n} is left.`,
+        `ln asks: e to which power gives this number? Here the power is already written there, ${n}. The logarithm and the exponential undo each other, so nothing else is left.`,
       );
     },
     () => {
@@ -123,7 +133,7 @@ It squeezes any number into the range from 0 to 1, so we can read the output as 
         `ln ${a} + ln ${b} = ?`,
         `ln ${a * b}`,
         [`ln ${a + b}`, `ln ${a} · ln ${b}`, `ln(${a}/${b})`],
-        `Adding logs means multiplying inside: ${a}·${b} = ${a * b}.`,
+        `Adding logs means multiplying inside: ln ${a} + ln ${b} = ln(${a}·${b}) = ln ${a * b}. The log turns a product into a sum, and here you read this rule backwards. The numbers inside are never added.`,
       );
     },
     () => {
@@ -133,7 +143,7 @@ It squeezes any number into the range from 0 to 1, so we can read the output as 
       return numberProblem(
         `A drug has a half-life of ${h} hours. You start with ${c} mg. How much is left after ${h * n} hours?`,
         c / 2 ** n,
-        `${h * n} hours are ${n} half-lives. ${c} divided by 2 exactly ${n} times gives ${fmt(c / 2 ** n)} mg.`,
+        `${h * n} hours are ${h * n}/${h} = ${n} half-lives. Each one halves what is there: ${Array.from({ length: n + 1 }, (_, i) => fmt(c / 2 ** i)).join(' → ')} mg. The drug does not lose the same amount each time, but the same share.`,
         [c / n, c / (2 * n), c / 2 ** (n + 1)],
         2,
         ' mg',
@@ -141,10 +151,12 @@ It squeezes any number into the range from 0 to 1, so we can read the output as 
     },
     () => {
       const k = pick([0.05, 0.1, 0.2, 0.35]);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `C(t) = 100·e<sup>−${k}t</sup>. What is the half-life? (ln 2 ≈ 0.693)`,
         0.693 / k,
-        `t = ln 2 / k = 0.693 / ${k} = ${fmt(0.693 / k, 1)}.`,
+        `Half is left when e<sup>−${k}t</sup> = 1/2. Taking ln on both sides gives ${k}·t = ln 2, so t = 0.693/${k} ${eq(0.693 / k, 1)}. A larger k would make this time shorter, because k stands below the line.`,
         [0.693 * k, 1 / k, 2 / k],
         1,
       );

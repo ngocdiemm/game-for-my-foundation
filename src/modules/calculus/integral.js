@@ -20,7 +20,7 @@ area = np.sum(f(mid) * dt)`,
     question:
       'A probability density p(x) has ∫ p(x) dx = 1 over all x. What does the area between 120 and 140 mean?',
     options: ['The probability that X lies between 120 and 140', 'The mean of X', 'The value of p at 130'],
-    why: 'For continuous variables, probability is area, not height.',
+    why: 'For a continuous variable, probability is the area under the density between two values. So the area from 120 to 140 is the chance that X falls in this range. The height p(130) is not a probability, and the mean needs ∫ x·p(x) dx.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ Read it as: from a to b, add up all the thin strips with height f(x) and width d
         'f is below the x axis from 0 to 2. What is its integral there?',
         'Negative',
         ['Positive', 'Always 0'],
-        'Area below the axis counts as negative.',
+        'The integral adds up strips with height f(x) and width dx. Below the axis the height is a negative number, so every strip counts as negative. The result could be 0 only if parts above and below the axis cancelled each other.',
       ),
     ],
     [
@@ -47,7 +47,7 @@ More strips give a better answer. The limit of infinitely many strips is the int
         'What makes a Riemann sum more accurate?',
         'More and thinner strips',
         ['Fewer strips', 'Wider strips'],
-        'The small gaps between rectangles and curve shrink.',
+        'Each rectangle has a flat top, but the curve does not, so small gaps remain between them. In a thinner strip the curve changes less, and the gaps shrink. Fewer or wider strips make the gaps larger.',
       ),
     ],
     [
@@ -60,7 +60,7 @@ More strips give a better answer. The limit of infinitely many strips is the int
         'F′ = f. What is the integral of f from 1 to 4?',
         'F(4) − F(1)',
         ['f(4) − f(1)', 'F(1) − F(4)'],
-        'This is the fundamental theorem.',
+        'The fundamental theorem says: take the antiderivative at the end and subtract its value at the start, so F(4) − F(1). With f instead of F you get a change in height, not an area. The reversed order gives the wrong sign.',
       ),
     ],
     [
@@ -69,7 +69,12 @@ More strips give a better answer. The limit of infinitely many strips is the int
 = ∫ 1/x dx = ln|x| + C
 = ∫ eᵏˣ dx = eᵏˣ/k + C
 C is any constant, because constants vanish when you differentiate. In F(b) − F(a) it cancels.`,
-      checkQuestion('What is an antiderivative of x³?', 'x⁴/4', ['3x²', 'x⁴'], 'Check: (x⁴/4)′ = x³.'),
+      checkQuestion(
+        'What is an antiderivative of x³?',
+        'x⁴/4',
+        ['3x²', 'x⁴'],
+        'Raise the power by one and divide by the new power: x⁴/4. Check by differentiating: 4x³/4 = x³. Without the division, x⁴ would give 4x³. The 3x² is the derivative, so it goes in the opposite direction.',
+      ),
     ],
     [
       'Why you need it in AI',
@@ -81,7 +86,7 @@ C is any constant, because constants vanish when you differentiate. In F(b) − 
         'What is the area under a complete probability density?',
         '1',
         ['0.5', 'It depends on the units'],
-        'Something must happen, with probability 1.',
+        'The whole area is the probability that X takes any value at all. That is certain, so it is 1. The height of a density depends on the units, but its total area does not.',
       ),
     ],
     [
@@ -93,7 +98,7 @@ The error shrinks like 1/√n. Four times more samples only halve the error. You
         'Monte Carlo uses 100 samples. How many for half the error?',
         '400',
         ['200', '1,000'],
-        'The error shrinks like 1/√n.',
+        'The error shrinks like 1/√n. To halve it, √n must double, so n must become 2² = 4 times as large: 4·100 = 400. With 200 samples the error is only divided by √2 ≈ 1.4.',
       ),
     ],
   ],
@@ -105,7 +110,7 @@ The error shrinks like 1/√n. Four times more samples only halve the error. You
       return numberProblem(
         `f(x) = ${m} is constant. What is the area under it from ${a} to ${a + w}?`,
         m * w,
-        `A rectangle: width ${w} times height ${m} = ${m * w}.`,
+        `Under a constant function the area is a rectangle. Its width is the end minus the start, ${a + w} − ${a} = ${w}, and its height is ${m}. So the area is ${w}·${m} = ${m * w}. Adding width and height would not give an area.`,
         [m * (a + w), m + w],
       );
     },
@@ -115,17 +120,18 @@ The error shrinks like 1/√n. Four times more samples only halve the error. You
         `Which function has the derivative x<sup>${n}</sup>?`,
         `x<sup>${n + 1}</sup>/${n + 1}`,
         [`${n}x<sup>${n - 1}</sup>`, `x<sup>${n + 1}</sup>`, `x<sup>${n + 1}</sup>/${n}`],
-        `Raise the power by one and divide by the new power ${n + 1}. Differentiate to check.`,
+        `Go backwards: raise the power by one, from ${n} to ${n + 1}, and divide by the new power. Check: the derivative of x<sup>${n + 1}</sup>/${n + 1} is ${n + 1}x<sup>${n}</sup>/${n + 1} = x<sup>${n}</sup>. Without the division you would get ${n + 1} times too much.`,
       );
     },
     () => {
       const n = randInt(1, 3),
         b = randInt(1, 3),
         k = (n + 1) * randInt(1, 2);
+      const area = fmt((k / (n + 1)) * b ** (n + 1));
       return numberProblem(
         `∫ from 0 to ${b} of ${polyHtml([k, ...Array(n).fill(0)])} dx = ?`,
         (k / (n + 1)) * b ** (n + 1),
-        `Antiderivative: ${polyHtml([k / (n + 1), ...Array(n + 1).fill(0)])}. At ${b}: ${fmt((k / (n + 1)) * b ** (n + 1))}. At 0: 0.`,
+        `First find a function whose derivative is the given one: F(x) = ${polyHtml([k / (n + 1), ...Array(n + 1).fill(0)])}. Then subtract its values at the two ends: F(${b}) − F(0) = ${area} − 0 = ${area}. The given function itself is only the height at each x.`,
         [k * b ** n, k * b ** (n + 1), k * n * b],
       );
     },
@@ -135,7 +141,7 @@ The error shrinks like 1/√n. Four times more samples only halve the error. You
       return numberProblem(
         `A drug level is ${y.join(', ')} mg/L in the middle of 4 time intervals of ${w} h each. What is the area under the curve?`,
         w * y.reduce((a, b) => a + b),
-        `Add the heights and multiply by the width: ${y.reduce((a, b) => a + b)}·${w} = ${w * y.reduce((a, b) => a + b)} mg·h/L.`,
+        `Each interval is a rectangle, level times ${w} h. All have the same width, so add the levels and multiply once: (${y.join(' + ')})·${w} = ${y.reduce((a, b) => a + b)}·${w} = ${w * y.reduce((a, b) => a + b)} mg·h/L. The mean level alone would ignore how long the drug was there.`,
         [y.reduce((a, b) => a + b) / 4, 4 * w * Math.max(...y)],
       );
     },

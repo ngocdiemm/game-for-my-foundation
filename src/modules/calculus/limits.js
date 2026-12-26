@@ -16,7 +16,7 @@ print(limit((3*x**2 + 1) / (x**2 - 5), x, oo)) # 3`,
   quiz: {
     question: 'f(2) is not defined. Can f still have a limit at 2?',
     options: ['Yes, the limit only looks at nearby points', 'No, never', 'Only if f is a polynomial'],
-    why: 'The value at the point itself plays no role for the limit.',
+    why: 'The limit asks which value f approaches when x gets close to 2 from both sides. The value at 2 itself is never used, so it may even be missing. Example: (x² − 4)/(x − 2) is not defined at 2, but it approaches 4.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ print(limit((3*x**2 + 1) / (x**2 - 5), x, oo)) # 3`,
         'What decides the limit at x = a?',
         'Values near a',
         ['The value at a', 'The value at 0'],
-        'You approach the point but never look at it.',
+        'A limit describes where f is heading when x comes closer and closer to a. So only values near a count. The value at a may be missing or different, and the value at 0 has nothing to do with it.',
       ),
     ],
     [
@@ -39,7 +39,7 @@ print(limit((3*x**2 + 1) / (x**2 - 5), x, oo)) # 3`,
         'Left limit 3, right limit 3, f(a) = 7. What is the limit at a?',
         '3',
         ['7', 'It does not exist'],
-        'Both sides agree. The value 7 does not matter.',
+        'From the left and from the right the function approaches 3, so the limit is 3. The value f(a) = 7 is a single point that sits apart from the curve. The limit would fail to exist only if left and right disagreed.',
       ),
     ],
     [
@@ -53,7 +53,7 @@ Limits of sums and products can be taken part by part.`,
         'Plugging in gives 0/0. What does that mean?',
         'You must simplify first',
         ['The limit is 0', 'There is no limit'],
-        '0/0 is undecided. Any answer is still possible.',
+        '0/0 does not tell you the answer: top and bottom both shrink, and it depends on which one shrinks faster. So simplify first, for example by factoring. (x² − 9)/(x − 3) gives 0/0 at 3, but its limit is 6.',
       ),
     ],
     [
@@ -67,7 +67,7 @@ It is not the quotient rule: top and bottom are differentiated separately.`,
         'What is lim(x→0) sin(5x)/x?',
         '5',
         ['1', '0'],
-        'Derivatives: 5·cos(5x)/1, which is 5 at 0.',
+        'Plugging in gives 0/0, so take the derivatives of top and bottom. The top becomes 5·cos(5x), because the inside adds a factor 5. The bottom becomes 1. At x = 0 this is 5·1/1 = 5. Forgetting the inside would give 1.',
       ),
     ],
     [
@@ -80,7 +80,7 @@ The order of growth is: ln x, then powers of x, then eˣ. So x¹⁰⁰/eˣ still
         'What is lim(x→∞) (4x + 1)/(2x − 3)?',
         '2',
         ['4', '∞'],
-        'Compare the leading terms: 4x/2x.',
+        'For huge x the + 1 and the − 3 hardly matter, so compare 4x with 2x: 4/2 = 2. Check with x = 1,000: 4,001/1,997 ≈ 2.004. The fraction does not grow forever, because the bottom grows too.',
       ),
       graphFigure({
         label: 'A curve approaching the value 3',
@@ -98,7 +98,7 @@ The order of growth is: ln x, then powers of x, then eˣ. So x¹⁰⁰/eˣ still
         'f is continuous, f(1) = −2 and f(3) = 4. What is certain?',
         'f has a zero between 1 and 3',
         ['f(2) = 1', 'f has no zero'],
-        'It must cross 0 on the way from −2 to 4.',
+        'A continuous function has no jumps. To get from −2 up to 4 it must pass every value between them, also 0. What happens exactly at x = 2 is open: f(2) = 1 is possible, but not certain.',
       ),
     ],
   ],
@@ -108,27 +108,31 @@ The order of growth is: ln x, then powers of x, then eˣ. So x¹⁰⁰/eˣ still
       return numberProblem(
         `What is lim(x→${a}) (x<sup>2</sup> − ${a * a})/(x − ${a})?`,
         2 * a,
-        `Factor: the fraction equals x + ${a}, which goes to ${2 * a}.`,
+        `Plugging in gives 0/0, so simplify: x<sup>2</sup> − ${a * a} = (x − ${a})(x + ${a}). The factor x − ${a} cancels, and x + ${a} is left. At x = ${a} this is ${a} + ${a} = ${2 * a}.`,
         [0, a, a * a],
       );
     },
     () => {
       const k = randInt(2, 6),
         m = randInt(2, 5);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `What is lim(x→0) sin(${k}x)/(${m}x)?`,
         k / m,
-        `L'Hôpital: ${k}·cos(${k}x)/${m} goes to ${k}/${m}.`,
+        `Top and bottom both go to 0, so differentiate each of them: ${k}·cos(${k}x) and ${m}. At x = 0 the cosine is 1, so the limit is ${k}/${m} ${eq(k / m)}. The two factors in front of x decide the result, not the sine itself.`,
         [1, m / k, 0],
       );
     },
     () => {
       const a = randInt(2, 9),
         b = pick([1, 2, 4, 5]);
+      const eq = (v, d = 2) =>
+        (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + fmt(v, d);
       return numberProblem(
         `What is lim(x→∞) (${a}x<sup>2</sup> + 3x)/(${b}x<sup>2</sup> + 1)?`,
         a / b,
-        `Only the highest powers count: ${a}/${b}.`,
+        `For very large x the terms with x<sup>2</sup> win, so 3x and 1 hardly matter. What stays is ${a}x<sup>2</sup> over ${b === 1 ? '' : b}x<sup>2</sup>, and x<sup>2</sup> cancels: ${a}/${b} ${eq(a / b)}. Top and bottom grow equally fast, so the limit is not 0.`,
         [a + 3, 0, 3],
       );
     },
@@ -139,7 +143,7 @@ The order of growth is: ln x, then powers of x, then eˣ. So x¹⁰⁰/eˣ still
       return numberProblem(
         `f(x) = ${k}x + ${b} for x < ${a}, and f(x) = c for x ≥ ${a}. Which c makes f continuous?`,
         k * a + b,
-        `The left limit is ${k}·${a} + ${b} = ${k * a + b}.`,
+        `Continuous means that there is no jump at x = ${a}. From the left the function approaches ${k}·${a} + ${b} = ${k * a + b}. At x = ${a} and to the right it is c, so c must have the same value, ${k * a + b}.`,
         [b, k * a, a],
       );
     },

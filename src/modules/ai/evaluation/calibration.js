@@ -16,7 +16,7 @@ print(brier_score_loss(y, p))`,
   quiz: {
     question: 'All predicted risks are halved. What happens to the AUROC?',
     options: ['Nothing, the ranking is the same', 'It halves', 'It rises'],
-    why: 'AUROC sees only the order. Calibration is ruined.',
+    why: 'AUROC only asks whether ill patients get higher scores than healthy ones. Halving all risks keeps this order, so it does not change. But a true risk of 20% is now shown as 10%, so the calibration is lost.',
   },
   sections: [
     [
@@ -26,7 +26,7 @@ print(brier_score_loss(y, p))`,
         '100 patients were told "10% risk". 30 became ill. What is wrong?',
         'The model underestimates the risk',
         ['The model overestimates the risk', 'Nothing'],
-        '30% happened, 10% was predicted.',
+        'Of 100 patients, 10 should have become ill, but it was 30. So the real risk was three times higher than the model said, and the predictions are too low. Overestimating would mean that fewer patients become ill than predicted.',
       ),
     ],
     [
@@ -36,7 +36,7 @@ print(brier_score_loss(y, p))`,
         'Mean prediction 0.8, observed 0.6. Where is the point?',
         'Below the diagonal',
         ['Above the diagonal', 'On the diagonal'],
-        'The model is too confident.',
+        'The prediction stands on the horizontal axis and the observed share on the vertical one. On the diagonal both are equal, so at 0.8 its height is 0.8. The observed 0.6 lies lower. The model predicts more risk than really occurs.',
       ),
       graphFigure({
         label: 'Calibration curve of an overconfident model',
@@ -58,7 +58,7 @@ The Brier score is the mean of (p − y)². It rewards calibration and good rank
         'p = 0.9 and the patient is ill (y = 1). What does this add to the Brier sum?',
         '0.01',
         ['0.1', '0.81'],
-        '(0.9 − 1)².',
+        'The Brier score squares the distance between prediction and result: (0.9 − 1)² = (−0.1)² = 0.01. The value 0.1 forgets to square. 0.81 would be right for a healthy patient, (0.9 − 0)².',
       ),
     ],
     [
@@ -68,7 +68,7 @@ The Brier score is the mean of (p − y)². It rewards calibration and good rank
         'A network says 99% again and again, but is right in 85% of these cases. It is...',
         'overconfident',
         ['underconfident', 'calibrated'],
-        'Confidence is above accuracy.',
+        'If a model says 99%, it should be right in about 99 of 100 such cases. Here it is right in only 85. It promises more than it delivers, which is called overconfident. Underconfident would be the reverse.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ T > 1 makes the model less sure. The order of the classes stays, so accuracy doe
         'What does temperature scaling change?',
         'The confidence, not the predicted class',
         ['The accuracy', 'The weights of all layers'],
-        'All logits are divided by the same number.',
+        'Dividing all logits by the same positive number keeps their order, so the class with the largest logit still wins. Only the probabilities move closer together or further apart. No layer is trained again, and the accuracy stays the same.',
       ),
     ],
     [
@@ -92,7 +92,7 @@ The net benefit (decision curve) shows whether using the model beats "treat all"
         'The ranking is still good at a new hospital, but all risks are too high. What do you do first?',
         'Recalibrate the model',
         ['Throw it away', 'Train a larger network'],
-        'Shifting the intercept may be enough.',
+        'The model still sorts patients in the right order, so it has learned something useful. Only the level of the risks is wrong, probably because fewer people are ill here. Shifting the intercept can repair this with little data, without a new network.',
       ),
     ],
   ],
@@ -104,7 +104,7 @@ The net benefit (decision curve) shows whether using the model beats "treat all"
       return numberProblem(
         `${n} patients with predicted risk ${p}. ${n * k} become ill. How large is the calibration gap?`,
         Math.abs(k - p),
-        `Observed ${k}, predicted ${p}.`,
+        `The observed share is ${n * k}/${n} = ${k}, and the prediction was ${p}. The gap is the distance between them: |${k} − ${p}| = ${fmt(Math.abs(k - p))}. ${k > p ? 'More patients became ill than predicted, so the model is too optimistic.' : 'Fewer patients became ill than predicted, so the model shows too much risk.'}`,
         [k, p, k * p],
       );
     },
@@ -114,7 +114,7 @@ The net benefit (decision curve) shows whether using the model beats "treat all"
       return numberProblem(
         `p = ${p}, y = ${y}. What is the Brier term (p − y)²?`,
         (p - y) ** 2,
-        `(${p} − ${y})².`,
+        `Take the difference between prediction and result, then square it: (${p} − ${y})² = (${fmt(p - y)})² = ${fmt((p - y) ** 2)}. ${y === 1 ? 'The patient is ill, so a prediction near 1 costs little.' : 'The patient is healthy, so a prediction near 0 costs little.'} The size of the difference alone is not squared yet.`,
         [Math.abs(p - y), (1 - y - p) ** 2, p],
       );
     },
@@ -125,7 +125,7 @@ The net benefit (decision curve) shows whether using the model beats "treat all"
       return numberProblem(
         `${w * 100}% of patients in a bin with gap ${a}, the rest with gap ${b}. What is the ECE?`,
         w * a + (1 - w) * b,
-        `${w}·${a} + ${1 - w}·${b}.`,
+        `Weight each gap by its share of patients: ${w}·${a} + ${fmt(1 - w)}·${b} = ${fmt(w * a, 3)} + ${fmt((1 - w) * b, 3)} = ${fmt(w * a + (1 - w) * b, 3)}. Simply adding the gaps would ignore how many patients are in each bin.`,
         [a + b, (a + b) / 2 === w * a + (1 - w) * b ? 0.01 : (a + b) / 2],
         3,
       );
@@ -136,7 +136,7 @@ The net benefit (decision curve) shows whether using the model beats "treat all"
       return numberProblem(
         `Logit ${z}, temperature T = ${t}. What is the probability σ(z/T)?`,
         sigmoid(z / t),
-        `σ(${fmt(z / t)}) = ${sigmoidText(z / t)}.`,
+        `Divide the logit by the temperature: ${z}/${t} = ${fmt(z / t)}. Then use the sigmoid: σ(${fmt(z / t)}) = ${sigmoidText(z / t)}. ${t > 1 ? `With T = 1 it would be ${sigmoidText(z)}, so T > 1 makes the model less sure.` : `With T = 1 it would be ${sigmoidText(z)}, so T below 1 makes the model even surer.`}`,
         [sigmoid(z), 1 - sigmoid(z / t), sigmoid(z * t)],
         3,
       );

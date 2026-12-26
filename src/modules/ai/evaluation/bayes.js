@@ -14,8 +14,8 @@ defineLesson({
 
 ppv(0.01, 0.90, 0.91)   # 0.092`,
   reading: [
-    'Hanley and McNeil (1982), The meaning and use of the area under a ROC curve, Radiology',
-    'https://doi.org/10.1148/radiology.143.1.7063747',
+    'OpenIntro Statistics (free book), section on conditional probability',
+    'https://www.openintro.org/book/os/',
   ],
   exercise:
     'Plot PPV against prevalence from 0.1% to 50% for a test you know. Find the prevalence where PPV passes 50%.',
@@ -23,7 +23,7 @@ ppv(0.01, 0.90, 0.91)   # 0.092`,
     question:
       'A hospital moves its AI from the cancer clinic (20% prevalence) to general screening (0.5%). Sensitivity and specificity stay the same. What happens?',
     options: ['PPV falls, so more alarms are false', 'PPV stays the same', 'Sensitivity falls to 0.5%'],
-    why: 'PPV depends on prevalence. With few true cases, false positives dominate.',
+    why: 'In 1,000 people, the clinic has 200 ill patients, but screening has only 5. The false alarms come from the healthy people, and there are now far more of them. So most positive results are false, although the test itself is as good as before.',
   },
   sections: [
     [
@@ -38,7 +38,7 @@ Together they form the <b>confusion matrix</b>.`,
         'A patient is ill and the test is negative. What is it?',
         'False negative',
         ['False positive', 'True negative'],
-        'The test said "negative", and that was false.',
+        'Read the second word first: the test said "negative". The patient is ill, so this result is false. Together that is a false negative, a missed patient. A false positive would be a healthy person with an alarm.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ Sensitivity looks only at ill people, specificity only at healthy people.`,
         '50 people are ill, 45 test positive. What is the sensitivity?',
         '90%',
         ['45%', '50%'],
-        '45/50, looking only at ill people.',
+        'Sensitivity asks which share of the ill people the test finds: 45/50 = 0.9 = 90%. Healthy people play no role here. The 45 is a number of people, not a percentage.',
       ),
     ],
     [
@@ -62,7 +62,7 @@ Sensitivity looks only at ill people, specificity only at healthy people.`,
         '"My test is positive. Am I ill?" Which number answers this?',
         'PPV',
         ['Sensitivity', 'Specificity'],
-        'It looks at positive people and asks how many are ill.',
+        'The patient already knows that the test is positive. So look at all positive people and ask how many of them are ill, and that is the PPV. Sensitivity starts from people who are known to be ill, which is the reverse question.',
       ),
     ],
     [
@@ -76,7 +76,7 @@ Most positives are healthy, simply because there are so many healthy people. Ign
         'A disease becomes rarer, the test stays the same. What happens to the PPV?',
         'It falls',
         ['It rises', 'It stays the same'],
-        'More of the positives now come from healthy people.',
+        'With a rarer disease there are fewer ill people, so fewer true positives. The healthy group grows, and with it the number of false alarms. So the share of ill people among the positives gets smaller, although the test has not changed.',
       ),
     ],
     [
@@ -89,7 +89,7 @@ This is Bayes' theorem. A shorter version uses odds:
         'Prior odds 1 : 99, likelihood ratio 20. What are the posterior odds?',
         '20 : 99',
         ['1 : 1980', '21 : 99'],
-        'Multiply the odds by the ratio.',
+        'With odds, Bayes\' theorem is a simple multiplication: the odds for "ill" are 1·20 = 20, and the 99 on the other side stays. So the odds are 20 : 99, a probability of 20/119 ≈ 17%. Adding 20 to get 21 : 99 is not the rule.',
       ),
     ],
     [
@@ -99,7 +99,7 @@ This is Bayes' theorem. A shorter version uses odds:
         'Trained with 50% ill patients, used where 1% are ill. What should you expect?',
         'Many false alarms',
         ['Many missed patients only', 'The same PPV'],
-        'The model must be recalibrated to the real prevalence.',
+        'In training, every second patient was ill, so the model expects illness far too often. In the clinic, 99 of 100 people are healthy, and many of them get an alarm. The model should be recalibrated to the real prevalence.',
       ),
     ],
   ],
@@ -117,7 +117,7 @@ This is Bayes' theorem. A shorter version uses odds:
       return numberProblem(
         `TP = ${a}, FN = ${b}, FP = ${c}, TN = ${d}. What is the ${q[0]}?`,
         q[1],
-        `${q[2]} = ${fmt(q[1])}.`,
+        `The formula is ${q[2]}, here ${q[0] === 'sensitivity' ? `${a}/(${a} + ${b})` : q[0] === 'specificity' ? `${d}/(${d} + ${c})` : `${a}/(${a} + ${c})`} = ${fmt(q[1])}. ${q[0] === 'sensitivity' ? 'It looks only at ill people, so TP and FN stand below the line.' : q[0] === 'specificity' ? 'It looks only at healthy people, so TN and FP stand below the line.' : 'It looks only at people with a positive test, so TP and FP stand below the line.'}`,
         [a / (a + b), d / (d + c), a / (a + c), (a + d) / (a + b + c + d)].filter(
           (v) => fmt(v) !== fmt(q[1]),
         ),
@@ -128,7 +128,7 @@ This is Bayes' theorem. A shorter version uses odds:
         'The same test moves from a specialist clinic to general screening. What changes most?',
         'The PPV falls, because the disease is rarer',
         ['The sensitivity falls to 0', 'The PPV rises', 'Nothing changes'],
-        'In general screening most people are healthy, so false positives dominate.',
+        'Among the patients of a specialist many are ill, but in general screening nearly everybody is healthy. So the false alarms from this large group outnumber the few true cases, and the PPV falls. Sensitivity depends only on ill people and stays about the same.',
       ),
     () => {
       const p = pick([1, 2, 5, 10, 20]),
@@ -139,7 +139,7 @@ This is Bayes' theorem. A shorter version uses odds:
       return numberProblem(
         `Prevalence ${p}%, sensitivity ${s}%, specificity ${q}%. What is the PPV?`,
         Math.round((tp / (tp + fp)) * 100),
-        `Of 1,000 people: TP = ${fmt(tp * 1000, 1)}, FP = ${fmt(fp * 1000, 1)}. PPV = ${fmt(tp * 1000, 1)}/${fmt((tp + fp) * 1000, 1)} ≈ ${Math.round((tp / (tp + fp)) * 100)}%.`,
+        `Imagine 1,000 people. ${p * 10} are ill, and ${s}% of them are found: ${fmt(tp * 1000, 1)}. ${1000 - p * 10} are healthy, and ${100 - q}% of them get a false alarm: ${fmt(fp * 1000, 1)}. So PPV = ${fmt(tp * 1000, 1)}/${fmt((tp + fp) * 1000, 1)} ≈ ${Math.round((tp / (tp + fp)) * 100)}%.`,
         [s, q === s ? 100 - q : q, p],
         0,
         '%',

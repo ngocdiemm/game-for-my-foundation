@@ -26,7 +26,7 @@ for k in range(1, 56, 2):
       'k-NN has no training step',
       'Validation sets are always too easy',
     ],
-    why: 'The winner is partly lucky. This selection bias is why the final number must come from an untouched test set.',
+    why: 'Each score is a bit too high or too low by chance. If you take the highest of 28, you probably pick one that was lucky. On new patients this luck is gone, so only an untouched test set gives an honest number.',
   },
   sections: [
     [
@@ -38,7 +38,7 @@ for k in range(1, 56, 2):
         'k = 3, neighbours: ill, healthy, ill. What is the prediction?',
         'Ill',
         ['Healthy', 'No decision'],
-        'Two of three votes.',
+        'The three nearest patients vote. Two of them are ill and one is healthy, so "ill" wins with 2 of 3 votes. With two classes and an odd k, there is never a tie.',
       ),
     ],
     [
@@ -50,7 +50,7 @@ Manhattan distance adds |aᵢ − bᵢ|, here 7. For text and images, cosine sim
         'What is the Euclidean distance between (0, 0) and (3, 4)?',
         '5',
         ['7', '25'],
-        '√(9 + 16).',
+        'Square the difference in each direction, add, and take the root: √(3² + 4²) = √(9 + 16) = √25 = 5. The value 7 adds the two sides directly (Manhattan distance), and 25 forgets the root.',
       ),
     ],
     [
@@ -61,7 +61,7 @@ Manhattan distance adds |aᵢ − bᵢ|, here 7. For text and images, cosine sim
         'Why standardise features before kNN?',
         'So that no feature dominates only because of its units',
         ['So that labels are balanced', 'To get more neighbours'],
-        'Distances mix all features together.',
+        'A distance adds up the differences of all features. If age runs from 0 to 100 and creatinine only from 0.5 to 5, age would decide almost alone. After standardising, each feature is counted in its own SDs. Labels are not affected.',
       ),
     ],
     [
@@ -73,7 +73,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
         'k = 1 usually gives...',
         'low bias and high variance',
         ['high bias and low variance', 'no error on new data'],
-        'The border follows every single point.',
+        'With k = 1, each training point decides alone about the area around it. The border can follow every detail, so bias is low. But it also follows random noise, and with other training patients it would look quite different. That is high variance.',
       ),
     ],
     [
@@ -83,7 +83,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
         'In 5-fold cross-validation, how often is each patient used for validation?',
         'Once',
         ['Five times', 'Never'],
-        'Each patient sits in exactly one fold.',
+        'The data are cut into 5 parts, and each patient sits in exactly one of them. Each part has one turn as the validation part, so every patient is validated once. In the other four rounds the patient is used for training.',
       ),
     ],
     [
@@ -93,7 +93,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
         'What happens to distances in very high dimensions?',
         'Almost all points are similarly far away',
         ['They go to 0', 'They become negative'],
-        '"Nearest" then means very little.',
+        'Each new feature adds another difference to the distance. With hundreds of features, all these sums become similar, so the nearest patient is hardly nearer than any other. Distances do not shrink to 0, and they can never be negative.',
       ),
     ],
   ],
@@ -104,7 +104,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
       return numberProblem(
         `k = ${k}. ${a} neighbours are ill, ${k - a} are healthy. What probability of "ill" does kNN report?`,
         a / k,
-        `${a}/${k} = ${fmt(a / k)}.`,
+        `The reported probability is the share of ill neighbours among the ${k} nearest: ${a}/${k} = ${fmt(a / k)}. ${2 * a > k ? 'That is more than half, so kNN predicts "ill".' : 'That is less than half, so kNN predicts "healthy".'}`,
         [(k - a) / k, a / (k + 1), 1 / k],
       );
     },
@@ -118,7 +118,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
       return numberProblem(
         `What is the Euclidean distance between (${a}) and (${[a[0] + p[0], a[1] + p[1]]})?`,
         p[2],
-        `√(${p[0] ** 2} + ${p[1] ** 2}) = ${p[2]}.`,
+        `The two points differ by ${p[0]} in the first number and by ${p[1]} in the second. Square, add and take the root: √(${p[0] ** 2} + ${p[1] ** 2}) = √${p[2] ** 2} = ${p[2]}. Adding ${p[0]} + ${p[1]} directly would be the Manhattan distance.`,
         [p[0] + p[1], p[2] ** 2],
       );
     },
@@ -129,7 +129,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
       return numberProblem(
         `Training mean ${m}, SD ${s}. What is the standardised value of ${m + z * s}?`,
         z,
-        `(${m + z * s} − ${m})/${s} = ${fmt(z)}.`,
+        `Subtract the training mean, then divide by the SD: (${m + z * s} − ${m})/${s} = ${fmt(z * s)}/${s} = ${fmt(z)}. So the value lies ${Math.abs(z)} SD${Math.abs(z) === 1 ? '' : 's'} ${z > 0 ? 'above' : 'below'} the mean. Without the division you would still be in the old unit.`,
         [z * s, -z],
       );
     },
@@ -138,7 +138,7 @@ This is the <b>bias-variance trade-off</b>. Bias is error from being too simple.
         'You raise k from 1 to 50. What happens?',
         'The border gets smoother: more bias, less variance',
         ['The border gets more wiggly', 'Training accuracy rises to 100%', 'The model needs fewer data'],
-        'More voters average out the noise, and also some real detail.',
+        'With 50 voters, one odd patient hardly matters, so the border gets smoother and depends less on chance (less variance). But small real groups are outvoted too, which adds bias. Training accuracy usually falls, since k = 1 already fits every training point.',
       ),
   ],
 });

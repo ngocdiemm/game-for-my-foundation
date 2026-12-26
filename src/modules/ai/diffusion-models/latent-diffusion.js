@@ -24,7 +24,7 @@ image = pipe('a watercolour mushroom house',
       'At the guidance scale',
       'At the text prompt',
     ],
-    why: 'What the code does not keep, the diffusion can never create.',
+    why: 'The diffusion works only on the small code. If the autoencoder drops tiny calcifications, they are missing from the code, and no prompt or guidance can bring them back. A quick test: encode and decode a real mammogram and see whether they survive.',
   },
   sections: [
     [
@@ -34,7 +34,7 @@ image = pipe('a watercolour mushroom house',
         'An encoder halves height and width three times. By which factor does each side shrink?',
         '8',
         ['6', '3'],
-        '2·2·2.',
+        'Every halving divides the side by 2, and this happens three times: 2·2·2 = 8. A side of 512 becomes 256, then 128, then 64. The answer 6 adds the twos instead of multiplying, and 3 only counts the halvings.',
       ),
       flowFigure({
         label: 'Latent diffusion pipeline',
@@ -56,7 +56,7 @@ One autoencoder can serve many diffusion models. But its errors stay forever, so
         'What is frozen while the diffusion part trains?',
         'The autoencoder',
         ['The denoising network', 'The noise'],
-        'The space must not move.',
+        'The diffusion learns to paint codes z. If the autoencoder changed at the same time, the meaning of the codes would keep moving, and what was learned before would no longer fit. The denoising network is the part that learns here.',
       ),
     ],
     [
@@ -66,7 +66,7 @@ One autoencoder can serve many diffusion models. But its errors stay forever, so
         'Why does the network need the time t?',
         'To know how much noise there is',
         ['To know the date of the scan', 'To choose the prompt'],
-        'Early and late steps are different tasks.',
+        'Early in sampling the code is almost pure noise, near the end it is almost clean. The network must know how much noise to expect, and t tells it. The time is a position in the process, not a date.',
       ),
     ],
     [
@@ -79,7 +79,7 @@ So each place in the image can ask: which word concerns me? The same door is ope
         'In cross-attention, where do the keys come from?',
         'The text',
         ['The image', 'The noise schedule'],
-        'The image asks, the text answers.',
+        'The queries come from the image: each place asks which word matters for it. The keys describe the words, so they come from the text, and so do the values. The noise schedule only says how much noise there is.',
       ),
     ],
     [
@@ -91,7 +91,7 @@ So each place in the image can ask: which word concerns me? The same door is ope
         'Image to image with very little noise. What happens?',
         'The picture hardly changes',
         ['It becomes a new picture', 'It becomes noise'],
-        'Most of the original is still visible to the model.',
+        'With very little noise most of the original can still be seen, so the model starts close to it and changes only details. More noise hides more of the picture and leaves more room for the new prompt.',
       ),
     ],
     [
@@ -105,7 +105,7 @@ Good practice: train a classifier on real data with and without synthetic images
         'How do you show that synthetic scans are useful?',
         'They improve a model on real test data',
         ['They look nice', 'The FID is low'],
-        'Only a real task counts.',
+        'Synthetic scans should help with a task, so test that task: train once with them and once without, and compare on real patients. A nice look or a low FID only says that the images seem similar, not that they are useful.',
       ),
     ],
   ],
@@ -116,7 +116,7 @@ Good practice: train a classifier on real data with and without synthetic images
       return numberProblem(
         `Image ${s} × ${s}, the encoder shrinks each side by ${f}. How wide is the code?`,
         s / f,
-        `${s}/${f}.`,
+        `The encoder divides each side by ${f}: ${s}/${f} = ${s / f}. The height shrinks in the same way, so the code has ${f}·${f} = ${f * f} times fewer places than the image. But the width alone is only ${f} times smaller.`,
         [s / f / f, (s / f) * 2, s],
       );
     },
@@ -126,7 +126,7 @@ Good practice: train a classifier on real data with and without synthetic images
       return numberProblem(
         `An RGB image becomes a code with ${c} channels and sides ${f} times smaller. How many times fewer numbers?`,
         (3 * f * f) / c,
-        `3·${f * f}/${c}.`,
+        `One place in the code stands for ${f}·${f} = ${f * f} pixels with 3 colours each: 3·${f * f} = ${3 * f * f} numbers. The code keeps ${c} numbers there. So ${3 * f * f}/${c} = ${fmt((3 * f * f) / c, 1)} times fewer. Forgetting the channels would give ${f * f}.`,
         [f * f, f, 3 * f],
         1,
       );
@@ -136,7 +136,7 @@ Good practice: train a classifier on real data with and without synthetic images
       return numberProblem(
         `${n} steps with classifier-free guidance. How often does the denoising network run?`,
         2 * n,
-        'Twice per step: with and without the prompt.',
+        `Guidance needs two noise predictions in every step, one with the prompt and one without it. So the denoising network runs 2·${n} = ${2 * n} times. The decoder runs only once, at the very end.`,
         [n, n * n],
       );
     },
@@ -150,7 +150,13 @@ Good practice: train a classifier on real data with and without synthetic images
         `${q}. Which tool?`,
         a,
         w,
-        'Region: inpainting. Outline: ControlNet. New style: LoRA.',
+        {
+          Inpainting:
+            'Inpainting paints only inside a mask and keeps the rest of the image. So the tumour region changes while the tissue around it stays the same. Distillation makes sampling faster, and β only sets how much noise is added.',
+          ControlNet:
+            'ControlNet takes a picture such as a mask or an outline as extra input, and the new image follows its shape. Temperature belongs to choosing words in language models, and early stopping belongs to training.',
+          LoRA: 'LoRA trains only a few small extra matrices and leaves the big model as it is. That is why a few images can be enough for a new style. Inpainting repaints a region, and the FID measures image quality.',
+        }[a],
       );
     },
   ],

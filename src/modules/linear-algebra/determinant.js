@@ -20,7 +20,7 @@ np.linalg.matrix_rank(A)     # 1`,
   quiz: {
     question: 'A 3 × 3 matrix has rank 2. What does it do to space?',
     options: ['It flattens 3D space onto a plane', 'It rotates space', 'It doubles all volumes'],
-    why: 'Two independent output directions remain, so the volume becomes 0.',
+    why: 'Rank 2 means that only 2 independent directions are left in the output. Everything from 3D space lands on a flat plane through the origin. A plane has no volume, so volumes become 0 instead of doubling. A rotation would keep all 3 directions.',
   },
   sections: [
     [
@@ -32,7 +32,7 @@ np.linalg.matrix_rank(A)     # 1`,
         'What is det ( 2 0 ; 0 5 )?',
         '10',
         ['7', '0'],
-        '2·5 − 0·0 = 10. A 1 by 1 square becomes a 2 by 5 rectangle.',
+        'Use a·d − b·c: 2·5 − 0·0 = 10. The 1 by 1 square becomes a rectangle of 2 by 5, and its area is 10. Adding 2 + 5 = 7 mixes up the area with the lengths of the sides.',
       ),
     ],
     [
@@ -42,7 +42,7 @@ np.linalg.matrix_rank(A)     # 1`,
         'det A = −3. What happens to areas?',
         'They grow 3 times and the plane is flipped',
         ['They shrink by 3', 'They become negative'],
-        'The sign shows the flip, the size shows the stretch.',
+        'Read the number in two parts. The size 3 says that every area becomes 3 times as large. The minus sign says that the plane is turned over, like a mirror image. An area itself can never be negative.',
       ),
     ],
     [
@@ -55,7 +55,7 @@ np.linalg.matrix_rank(A)     # 1`,
         'det A = 0. What is certain?',
         'A has no inverse',
         ['A is the zero matrix', 'A changes nothing'],
-        'Different inputs land on the same output, so there is no way back.',
+        'Determinant 0 means that the plane is pressed flat onto a line or a point. Then different inputs land on the same output, and there is no way back. The matrix need not be all zeros: ( 1 2 ; 2 4 ) also has determinant 0.',
       ),
     ],
     [
@@ -68,7 +68,7 @@ In data, height in cm and height in inches are dependent columns. One of them is
         'Which pair of vectors is independent?',
         '(1, 0) and (1, 1)',
         ['(1, 2) and (3, 6)', '(2, 2) and (−1, −1)'],
-        'In the other pairs one vector is a multiple of the other.',
+        'No number turns (1, 0) into (1, 1), so each has its own direction. In the other pairs one vector is a multiple of the other: (3, 6) = 3·(1, 2), and (2, 2) = −2·(−1, −1).',
       ),
     ],
     [
@@ -81,7 +81,7 @@ In data, height in cm and height in inches are dependent columns. One of them is
         'A 100 × 5 data matrix has rank 3. What does that mean?',
         'Two columns can be built from the others',
         ['Two rows are empty', 'Three patients are missing'],
-        'Only 3 of the 5 columns carry new directions.',
+        'Rank 3 means that only 3 of the 5 columns bring something new. The other 5 − 3 = 2 can be computed from them, like height in inches from height in cm. The rank does not count missing patients or empty rows.',
       ),
     ],
     [
@@ -92,7 +92,7 @@ Generative models called normalizing flows use the determinant to track how a tr
         'det A = 4 and det B = 0.5. What is det(A·B)?',
         '2',
         ['4.5', '8'],
-        'Stretch factors multiply.',
+        'B acts first and changes every area by the factor 0.5. Then A makes it 4 times as large. One after the other means multiply: 4·0.5 = 2. Adding would give 4.5, and 8 comes from dividing by 0.5.',
       ),
     ],
   ],
@@ -106,7 +106,7 @@ Generative models called normalizing flows use the determinant to track how a tr
       return numberProblem(
         `det ${matrixHtml(m)} = ?`,
         D,
-        `a·d − b·c = ${fmt(m[0][0] * m[1][1])} − (${fmt(m[0][1] * m[1][0])}) = ${fmt(D)}.`,
+        `Multiply along the main diagonal: a·d = ${fmt(m[0][0] * m[1][1])}. Multiply the other two: b·c = ${fmt(m[0][1] * m[1][0])}. Subtract: ${fmt(m[0][0] * m[1][1])} − (${fmt(m[0][1] * m[1][0])}) = ${fmt(D)}. Adding the products, or subtracting in the wrong order, are common mistakes.`,
         [m[0][0] * m[1][1] + m[0][1] * m[1][0], -D],
       );
     },
@@ -120,16 +120,17 @@ Generative models called normalizing flows use the determinant to track how a tr
           `Its area becomes ${2 + Math.abs(d)}`,
           'Its area stays 2',
         ],
-        'Multiply the area by |det|. A negative sign means a flip.',
+        `The size of the determinant is the stretch factor, so the area becomes ${Math.abs(d)}·2 = ${2 * Math.abs(d)}. ${d < 0 ? 'The minus sign says that the shape is also mirrored.' : 'The determinant is positive, so nothing is mirrored.'} The factor is multiplied with the area, not added to it.`,
       );
     },
     () => {
       const a = randInt(2, 5),
         b = randNonZero(-4, 4);
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return numberProblem(
         `det(A) = ${a} and det(B) = ${fmt(b)}. What is det(A·B)?`,
         a * b,
-        `Areas are scaled one after the other: ${a}·(${fmt(b)}) = ${fmt(a * b)}.`,
+        `B scales areas first, then A scales the result, so the factors multiply: ${a}·${br(b)} = ${fmt(a * b)}. ${b < 0 ? 'The minus sign says that the plane is flipped once.' : 'Both numbers are positive, so nothing is flipped.'} Adding them would be the wrong rule.`,
         [a + b, a - b],
       );
     },
@@ -138,6 +139,7 @@ Generative models called normalizing flows use the determinant to track how a tr
         k = randInt(2, 3),
         dep = random() < 0.5,
         v = dep ? [u[0] * k, u[1] * k] : [u[0] * k, u[1] * k + 1];
+      const br = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
       return textProblem(
         `What is the rank of ${matrixHtml([
           [u[0], v[0]],
@@ -145,9 +147,7 @@ Generative models called normalizing flows use the determinant to track how a tr
         ])}?`,
         dep ? 1 : 2,
         [dep ? 2 : 1, 0, 4],
-        dep
-          ? `The second column is ${k} times the first, so there is only one direction.`
-          : `det = ${fmt(u[0] * v[1] - v[0] * u[1])}, not zero, so both columns are independent.`,
+        `${dep ? `Multiply the first column by ${k} and you get the second. Both point along the same line, so there is only one direction and the rank is 1. The number of entries, 4, has nothing to do with it.` : `The determinant is ${fmt(u[0])}·${br(v[1])} − ${br(v[0])}·${br(u[1])} = ${fmt(u[0] * v[1] - v[0] * u[1])}, which is not 0. So neither column is a multiple of the other, and each brings its own direction. With 2 columns, 2 is also the largest possible rank.`}`,
       );
     },
   ],

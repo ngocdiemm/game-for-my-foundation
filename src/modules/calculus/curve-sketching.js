@@ -16,7 +16,7 @@ print(solve(diff(f, x)), solve(diff(f, x, 2)))   # [1, 3] [2]`,
   quiz: {
     question: 'f′ > 0 and f″ < 0. How does the curve look?',
     options: ['It rises, but slower and slower', 'It rises faster and faster', 'It falls'],
-    why: 'Positive slope that shrinks: like a learning curve that levels off.',
+    why: 'f′ > 0 means that the curve goes up. f″ < 0 means that the slope itself gets smaller. So it still rises, but each step brings less, like a learning curve that levels off. It would fall only with a negative f′.',
   },
   sections: [
     [
@@ -29,7 +29,7 @@ print(solve(diff(f, x)), solve(diff(f, x, 2)))   # [1, 3] [2]`,
         'A loss curve falls quickly, then slower and slower. Which signs?',
         'f′ < 0 and f″ > 0',
         ['f′ < 0 and f″ < 0', 'f′ > 0 and f″ > 0'],
-        'It falls, and the slope rises towards 0.',
+        'The curve falls, so f′ is negative. It falls slower and slower, so the slope moves from a large negative number up towards 0. A slope that goes up means f″ > 0. With f″ < 0 the curve would fall faster and faster.',
       ),
     ],
     [
@@ -43,7 +43,7 @@ Between two critical points the sign cannot change, so one test value is enough.
         'f′ changes from − to + at x = 3. What is there?',
         'A minimum',
         ['A maximum', 'An inflection point'],
-        'First down, then up.',
+        'Left of 3 the slope is negative, so the curve goes down. Right of 3 it is positive, so it goes up. Down and then up means that 3 is the bottom of a valley. A maximum has the signs the other way round.',
       ),
       graphFigure({
         label: 'x cubed minus 6 x squared plus 9 x',
@@ -67,7 +67,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
         'What happens at the inflection point of an S-shaped growth curve?',
         'Growth is fastest',
         ['Growth stops', 'The curve has its maximum'],
-        'The slope is at its peak there.',
+        'Before this point growth speeds up, and after it growth slows down. So exactly there the slope is largest. Growth stops only much later, when the curve is flat near its upper level.',
       ),
     ],
     [
@@ -81,7 +81,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
         'Where is the vertical asymptote of 1/(x + 5)?',
         'x = −5',
         ['x = 5', 'y = 0'],
-        'The denominator is 0 there.',
+        'You cannot divide by 0, and the denominator x + 5 is 0 at x = −5. Close to it you divide by tiny numbers, so the values explode. At x = 5 the value is a harmless 1/10. The line y = 0 is the horizontal asymptote.',
       ),
     ],
     [
@@ -94,7 +94,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
         'Why check the ends of the interval?',
         'The largest value may sit there with a slope that is not 0',
         ['The slope is always 0 there', 'They are always the minimum'],
-        'The curve is simply cut off at the end.',
+        'At an end the curve is simply cut off, so it can have its highest point there while it is still rising. Setting f′ = 0 does not find such a point. That is why you compare the ends with all critical points.',
       ),
     ],
   ],
@@ -105,7 +105,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
       return numberProblem(
         `f′(x) = (x − ${fmt(a)})(x − ${fmt(b)}). Where is the minimum of f?`.replace(/− −(\d)/g, '+ $1'),
         b,
-        `f′ changes from − to + at the larger zero, x = ${fmt(b)}.`,
+        `f′ is zero at ${fmt(a)} and at ${fmt(b)}. Between them the product is negative, and to the right of ${fmt(b)} it is positive. So at x = ${fmt(b)} the curve changes from falling to rising, which is a minimum. At x = ${fmt(a)} it is the other way round, a maximum.`,
         [a, (a + b) / 2],
       );
     },
@@ -114,7 +114,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
       return numberProblem(
         `f(x) = x<sup>3</sup> − ${3 * a}x<sup>2</sup>. Where is the inflection point?`,
         a,
-        `f″(x) = 6x − ${6 * a} = 0 gives x = ${a}.`,
+        `Here f″ must change its sign. f′(x) = 3x<sup>2</sup> − ${6 * a}x, and f″(x) = 6x − ${6 * a}. This is 0 at x = ${6 * a}/6 = ${a}, negative before it and positive after it. At x = ${2 * a} only f′ is 0, so that is a minimum.`,
         [2 * a, 3 * a, 0],
       );
     },
@@ -125,7 +125,7 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
         `Which asymptotes has (${a}x + 1)/(x − ${b})?`,
         `y = ${a} and x = ${b}`,
         [`y = ${b} and x = ${a}`, `y = 0 and x = ${b}`, `y = ${a} and x = −${b}`],
-        `Far out: ${a}x/x = ${a}. The denominator is 0 at ${b}.`,
+        `Far out, the + 1 and the − ${b} hardly matter, so the value comes close to ${a}x/x = ${a}. That is the horizontal line y = ${a}. The denominator x − ${b} is 0 at x = ${b}, and there the curve explodes, so x = ${b} is the vertical line.`,
       );
     },
     () => {
@@ -135,11 +135,18 @@ f″ = 0 alone is not enough: x⁴ has f″(0) = 0 but stays a cup.`,
         ['f′ < 0, f″ > 0', 'falls but slows down', ['falls faster and faster', 'rises but slows down']],
         ['f′ < 0, f″ < 0', 'falls faster and faster', ['falls but slows down', 'rises faster and faster']],
       ]);
+      const second = {
+        'rises faster and faster': 'positive, so the slope grows and the curve gets steeper',
+        'rises but slows down': 'negative, so the slope gets smaller and the rise slows down',
+        'falls but slows down': 'positive, so the negative slope moves towards 0 and the fall slows down',
+        'falls faster and faster':
+          'negative, so the slope becomes even more negative and the fall gets steeper',
+      };
       return textProblem(
         `${s.replace(/</g, '&lt;')}: what does the curve do?`,
         'It ' + a,
         w.map((x) => 'It ' + x),
-        'The first sign gives the direction, the second tells how the slope changes.',
+        `The first sign gives the direction: f′ is ${a.startsWith('rises') ? 'positive, so the curve goes up' : 'negative, so the curve goes down'}. The second sign tells how the slope changes: f″ is ${second[a]}.`,
       );
     },
   ],
